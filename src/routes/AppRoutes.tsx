@@ -5,6 +5,7 @@ import MutualFundLanding from "@/features/mutual-fund/pages/dashbaord";
 import SignUp from "@/features/auth/pages/signup";
 import Login from "@/features/auth/pages/login";
 import LayoutWrapper from "@/components/layouts/layout-wrapper";
+import ProfilePage from "@/features/profile/pages/profile";
 
 export default function AppRoutes() {
 	return (
@@ -15,6 +16,7 @@ export default function AppRoutes() {
 
 
 			<Route path="/" element={<LayoutWrapper />}>
+			    <Route path="/profile" element={<ProfilePage />} />
 				<Route index element={<HomePage />} />
 				<Route path="/mutual-fund" element={<MutualFundLanding />} />
 

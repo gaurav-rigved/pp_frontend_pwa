@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { SignUpSchema, type SignUpFormData } from "../types/signup"
+import { Link } from "react-router-dom"
 
 export function RegistrationForm() {
   const [formData, setFormData] = useState<SignUpFormData>({
@@ -70,10 +71,10 @@ export function RegistrationForm() {
   <div className="w-full mx-auto px-3 sm:px-4">
       {/* Logo */}
   <div className="text-center mb-4">
-        <h1 className="text-2xl font-semibold text-[color:var(--ef-primary)]">edufund</h1>
+        <h1 className="text-2xl font-bold text-[color:var(--ef-primary)]">edufund</h1>
       </div>
 
-      <Card className="max-w-[520px] mx-auto">
+      <Card className="max-w-[520px] mx-auto bg-white">
         <CardHeader>
           <CardTitle className="text-xl">Let's get started</CardTitle>
           <CardDescription>Grow with confidence, partner with EduFund.</CardDescription>
@@ -243,12 +244,12 @@ export function RegistrationForm() {
           )}
 
           {/* Login Link */}
-          <div className="text-center pt-3">
-            <p className="text-xs text-muted-foreground">
+          <div className=" pt-3">
+            <p className="text-xs text-black">
               Already have an account?{" "}
-              <a href="#" className="font-medium underline underline-offset-2 text-primary">
+              <Link to="/login" className="font-medium underline underline-offset-2 text-primary">
                 Login
-              </a>
+              </Link>
             </p>
           </div>
           </form>

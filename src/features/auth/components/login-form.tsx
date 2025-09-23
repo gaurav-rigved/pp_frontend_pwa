@@ -57,18 +57,19 @@ export default function LoginForm() {
                 <h1 className="text-2xl font-semibold text-[color:var(--ef-primary)]">edufund</h1>
             </div>
 
-            <Card className="max-w-[520px] mx-auto">
-                <CardHeader>
-                    <CardTitle className="text-xl">Sign in</CardTitle>
-                    <CardDescription>Grow with confidence, partner with EduFund</CardDescription>
+            {/* Card width tuned to reference (≈530px) */}
+            <Card className="max-w-[530px] mx-auto bg-white">
+                <CardHeader className="p-5 pb-3">
+                    <CardTitle className="text-base">Sign in</CardTitle>
+                    <CardDescription className="text-xs">Grow with confidence, partner with EduFund.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-5 pt-3">
                     {stage === "mobile" && (
                         <form onSubmit={onMobileSubmit} className="space-y-3">
                             <div className="space-y-2">
                                 <Label htmlFor="mobile" className="text-xs">Mobile number <span className="text-destructive">*</span></Label>
                                 <div className="flex">
-                                    <span className="flex select-none items-center px-2 rounded-l-md text-xs border border-input bg-input/30 text-muted-foreground" aria-hidden>
+                                    <span className="flex select-none items-center px-2 rounded-l-md text-xs h-9 border border-input bg-input/30 text-muted-foreground" aria-hidden>
                                         +91
                                     </span>
                                     <Input
@@ -82,7 +83,7 @@ export default function LoginForm() {
                                         onBlur={() => validate("mobile")}
                                         aria-invalid={!!errors.mobile_number}
                                         aria-describedby={errors.mobile_number ? "mobile-error" : "mobile-help"}
-                                        className="flex-1 rounded-l-none"
+                                        className="flex-1 rounded-l-none h-9"
                                         required
                                         autoComplete="tel-national"
                                     />
@@ -93,7 +94,7 @@ export default function LoginForm() {
                                 )}
                             </div>
 
-                            <Button type="submit" className="w-full mt-2">Continue</Button>
+                            <Button type="submit" className="w-full mt-2 h-9 text-[13px]">Continue</Button>
 
                             <div className="text-xs text-muted-foreground pt-2">
                                 Join us as EduFund Partner. <a href="#" className="underline text-primary">Sign up</a>
@@ -106,28 +107,39 @@ export default function LoginForm() {
                             <div className="space-y-2">
                                 <Label className="text-xs">Enter OTP</Label>
                                 <p className="text-[11px] text-muted-foreground">Please enter OTP sent to your email or mobile</p>
-                                                <InputOTP
-                                    maxLength={6}
-                                    value={data.otp}
-                                    onChange={(val) => setData((p) => ({ ...p, otp: val.replace(/\D/g, "").slice(0, 6) }))}
-                                    aria-invalid={!!errors.otp}
-                                    aria-describedby={errors.otp ? "otp-error" : undefined}
-                                >
-                                    <InputOTPGroup>
-                                                        <InputOTPSlot index={0} aria-invalid={!!errors.otp} />
-                                                        <InputOTPSlot index={1} aria-invalid={!!errors.otp} />
-                                                        <InputOTPSlot index={2} aria-invalid={!!errors.otp} />
-                                                        <InputOTPSlot index={3} aria-invalid={!!errors.otp} />
-                                                        <InputOTPSlot index={4} aria-invalid={!!errors.otp} />
-                                                        <InputOTPSlot index={5} aria-invalid={!!errors.otp} />
-                                    </InputOTPGroup>
-                                </InputOTP>
+
+                                {/* Framed OTP group to match screenshot */}
+                                <div className="rounded-md border border-input bg-input/20 px-3 py-3">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <InputOTP
+                                            maxLength={6}
+                                            value={data.otp}
+                                            onChange={(val) => setData((p) => ({ ...p, otp: val.replace(/\D/g, "").slice(0, 6) }))}
+                                            aria-invalid={!!errors.otp}
+                                            aria-describedby={errors.otp ? "otp-error" : undefined}
+                                            containerClassName="w-full"
+                                        >
+                                            <InputOTPGroup className="gap-2">
+                                                <InputOTPSlot index={0} className="h-9 w-9" aria-invalid={!!errors.otp} />
+                                                <InputOTPSlot index={1} className="h-9 w-9" aria-invalid={!!errors.otp} />
+                                                <InputOTPSlot index={2} className="h-9 w-9" aria-invalid={!!errors.otp} />
+                                                <InputOTPSlot index={3} className="h-9 w-9" aria-invalid={!!errors.otp} />
+                                                <InputOTPSlot index={4} className="h-9 w-9" aria-invalid={!!errors.otp} />
+                                                <InputOTPSlot index={5} className="h-9 w-9" aria-invalid={!!errors.otp} />
+                                            </InputOTPGroup>
+                                        </InputOTP>
+
+                                        {/* Placeholder resend timer aligned to right */}
+                                        <span className="text-[11px] text-muted-foreground shrink-0">Resend in: 12 sec</span>
+                                    </div>
+                                </div>
+
                                 {errors.otp && (
                                     <p id="otp-error" className="text-xs text-destructive">{errors.otp}</p>
                                 )}
                             </div>
 
-                            <Button type="submit" className="w-full mt-2">Verify mobile number</Button>
+                            <Button type="submit" className="w-full mt-2 h-9 text-[13px]">Verify mobile number</Button>
                         </form>
                     )}
                 </CardContent>
