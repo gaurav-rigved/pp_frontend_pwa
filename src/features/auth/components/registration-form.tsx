@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { SignUpSchema, type SignUpFormData } from "../types/signup"
 import { Link } from "react-router-dom"
+import { VerificationStep } from "./verification-step"
 
 export function RegistrationForm() {
   const [formData, setFormData] = useState<SignUpFormData>({
@@ -20,6 +21,7 @@ export function RegistrationForm() {
   })
   const [errors, setErrors] = useState<Partial<Record<keyof SignUpFormData, string>>>({})
   const [summaryVisible, setSummaryVisible] = useState(false)
+  const [showVerification, setShowVerification] = useState(false)
 
   const handleInputChange = (field: keyof SignUpFormData, value: string | boolean) => {
     setFormData((prev) => ({
@@ -64,7 +66,18 @@ export function RegistrationForm() {
       return
     }
     setSummaryVisible(false)
-    console.log("Form submitted:", formData)
+    // Simulate successful registration
+    setShowVerification(true)
+  }
+
+  // Show verification step after successful registration
+  if (showVerification) {
+    return (
+      <VerificationStep
+        userEmail={formData.emailId}
+        userMobile={`+91${formData.mobileNumber}`}
+      />
+    )
   }
 
   return (
