@@ -16,12 +16,14 @@ import {
     SidebarMenuSubItem,
     SidebarMenuSubButton,
 } from "@/components/ui/sidebar"
-import { Home, GraduationCap, PiggyBank, ChevronDown } from "lucide-react"
+import { Home, ChevronDown } from "lucide-react"
 import * as React from "react"
 import { useLocation } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import Header from "@/components/layouts/header"
 import AutoBreadcrumb from "@/components/layouts/auto-breadcrumb"
+import WalletIcon from "@/assets/Wallet.png"
+import EducationIcon from "@/assets/images/landing/Layer 2.png"
 
 type AppSidebarProps = {
     children?: React.ReactNode
@@ -83,7 +85,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                             isParentActive(['/mutual-fund']) && "bg-[#e6eeff] text-[#2f52eb] hover:bg-[#e6eeff] hover:text-[#2f52eb]"
                                         )}
                                     >
-                                        <PiggyBank />
+                                        <img src={WalletIcon} alt="Wallet" className="w-5 h-5" />
                                         <span>Mutual funds</span>
                                     </SidebarMenuButton>
                                     <SidebarMenuAction onClick={() => setMfOpen((o) => !o)}>
@@ -177,7 +179,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                             isParentActive(['/edu-loan']) && "bg-[#e6eeff] text-[#2f52eb] hover:bg-[#e6eeff] hover:text-[#2f52eb]"
                                         )}
                                     >
-                                        <GraduationCap />
+                                        <img src={EducationIcon} alt="Education" className="w-5 h-5" />
                                         <span>Education loans</span>
                                     </SidebarMenuButton>
                                     <SidebarMenuAction onClick={() => setElOpen((o) => !o)}>

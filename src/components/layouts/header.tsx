@@ -29,9 +29,12 @@ function UserMenu() {
 				<button className="flex items-center gap-2 rounded-md px-2 py-1.5 text-white/90 outline-hidden transition hover:bg-white/10 hover:text-white">
 					<Avatar className="size-8">
 						<AvatarImage src="" alt="User avatar" />
-						<AvatarFallback>UG</AvatarFallback>
+						<AvatarFallback>YG</AvatarFallback>
 					</Avatar>
-					<span className="hidden text-sm font-medium sm:inline">User</span>
+					<div className="hidden sm:block">
+						<div className="text-sm font-medium">Yash Gupta</div>
+						<div className="text-xs text-white/70">Partner</div>
+					</div>
 					<ChevronDown className="size-4" />
 				</button>
 			</DropdownMenu.Trigger>
