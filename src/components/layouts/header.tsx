@@ -1,18 +1,25 @@
-import { SidebarTrigger } from "@/components/ui/sidebar"
+import { useSidebar } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 import { ChevronDown, LogOut, Settings, User } from "lucide-react"
+import { HamburgerMenu } from "@/components/ui/hamburger-menu"
 
 type HeaderProps = {
 	title?: string
 }
 
 export default function Header({ title = "edufund" }: HeaderProps) {
+	const { isMobile, openMobile, toggleSidebar } = useSidebar()
+
 	return (
 		<header className="bg-[#05055D] text-white relative z-40 ">
 			<div className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-3 px-3 sm:px-6">
 				<div className="flex items-center gap-3">
-					<SidebarTrigger className="text-white/90 hover:text-white md:hidden" />
+					<HamburgerMenu 
+						isOpen={openMobile} 
+						onClick={toggleSidebar}
+						className="text-white/90 hover:text-white md:hidden"
+					/>
 					<span className="text-xl font-semibold tracking-tight">{title}</span>
 				</div>
 
