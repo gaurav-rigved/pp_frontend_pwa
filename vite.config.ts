@@ -11,5 +11,10 @@ export default defineConfig({
     alias: {
       '@': '/src',
     }
+  },
+  server: {
+    host: '0.0.0.0', // Exposes the server to the network
+port: 3000, // Sets the desired port
+strictPort: true // Ensures the server exits if the port is in use
   }
 })

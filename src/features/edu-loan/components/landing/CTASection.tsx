@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import logo from "@/assets/images/landing/logo.png";
 
 export default function CTASection() {
   return (
@@ -17,7 +18,7 @@ export default function CTASection() {
             
             <div className="flex justify-center md:justify-end">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white">
-               <img src="src/assets/images/landing/logo.png" alt="edufund logo" />
+               <img src={logo} alt="edufund logo" />
               </div>
             </div>
           </div>

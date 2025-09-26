@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import campusImage from "@/assets/images/landing/campus.png";
 
 export default function HeroSection() {
   return (
@@ -17,7 +18,7 @@ export default function HeroSection() {
             <div className="relative flex items-center justify-center">
               <div className="relative h-40 w-full max-w-sm overflow-hidden rounded-lg bg-gradient-to-br from-blue-100 to-indigo-100 sm:h-48">
                 {/* Placeholder for university image */}
-              <img src="src/assets/images/landing/campus.png" alt="college campus image" />
+              <img src={campusImage} alt="college campus image" />
               </div>
             </div>
           </div>

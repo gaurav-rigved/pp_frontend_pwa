@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Check, ArrowRight, GraduationCap, Clock, DollarSign, FileText, Zap, Users, Globe, Shield } from "lucide-react";
+import { Check, ArrowRight, GraduationCap, Clock, DollarSign, FileText, Zap, Globe, Shield } from "lucide-react";
 import EduDesktopBanner from "@/assets/images/landing/edu-loan-hero-desktop.png";
 import EduMobileBanner from "@/assets/images/landing/edu-loan-hero-mobile.png";
 

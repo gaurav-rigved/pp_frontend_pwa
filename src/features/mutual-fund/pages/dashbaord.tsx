@@ -1,5 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle2,CheckSquare2Icon } from "lucide-react";
+import logo from "@/assets/images/landing/logo.png";
+import dashboardSnippet from "@/assets/images/landing/dashboard-snippet.png";
 
 export default function EduHome() {
 	return (
@@ -137,9 +139,9 @@ function Benefits() {
 						))}
 					</ul>
                     <div className="mx-auto w-full max-w-md rounded-xl border border-[var(--ef-card)] bg-white p-4 shadow-sm">
-                        <img 
-                            src="/src/assets/images/landing/dashboard-snippet.png" 
-                            alt="Sample dashboard preview" 
+                        <img
+                            src={dashboardSnippet}
+                            alt="Sample dashboard preview"
                             className="h-48 w-full rounded-lg object-cover"
                         />
                     </div>
@@ -228,9 +230,9 @@ function CTA() {
                         </div>
                         <div className="flex items-center justify-center md:justify-end">
                             <div className="flex size-16 items-center justify-center rounded-full ">
-                                <img 
-                                    src="/src/assets/images/landing/logo.png" 
-                                    alt="EduFund Logo" 
+                                <img
+                                    src={logo}
+                                    alt="EduFund Logo"
                                     className="size-10"
                                 />
                             </div>

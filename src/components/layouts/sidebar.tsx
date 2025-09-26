@@ -4,7 +4,6 @@ import {
     SidebarFooter,
     SidebarGroup,
     SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarInset,
     SidebarMenu,
     SidebarMenuButton,
@@ -16,14 +15,13 @@ import {
     SidebarMenuSubItem,
     SidebarMenuSubButton,
 } from "@/components/ui/sidebar"
-import { Home, ChevronDown } from "lucide-react"
+import { Home, ChartLine,GraduationCap,ChevronDown } from "lucide-react"
 import * as React from "react"
 import { useLocation } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import Header from "@/components/layouts/header"
 import AutoBreadcrumb from "@/components/layouts/auto-breadcrumb"
-import WalletIcon from "@/assets/Wallet.png"
-import EducationIcon from "@/assets/images/landing/Layer 2.png"
+
 
 type AppSidebarProps = {
     children?: React.ReactNode
@@ -51,20 +49,22 @@ export default function AppLayout({ children }: AppSidebarProps) {
     return (
         <SidebarProvider>
             <div className="flex h-screen w-full flex-col">
-                <Header title="edufund" />
+                <Header />
                 <div className="flex flex-1 overflow-hidden">
                     <UISidebar collapsible="offcanvas" side="left" variant="sidebar" className="bg-white relative z-[60]">
-                        <SidebarContent className="pt-4 overflow-y-auto">
+                        <SidebarContent className="overflow-y-auto p-0">
+                    {/* Brand bar */}
+                   
                     <SidebarGroup>
-                        <SidebarGroupLabel>Home</SidebarGroupLabel>
+                      
                         <SidebarGroupContent>
                             <SidebarMenu>
                                 <SidebarMenuItem>
                                     <SidebarMenuSubButton 
                                         href="/"
                                         className={cn(
-                                            "transition-colors duration-200",
-                                            isActive('/') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                            "transition-colors duration-200 h-12",
+                                            isActive('/') && "bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]"
                                         )}
                                     >
                                         <Home />
@@ -81,11 +81,12 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                 <SidebarMenuItem>
                                     <SidebarMenuButton 
                                         className={cn(
-                                            "transition-colors duration-200",
-                                            isParentActive(['/mutual-fund']) && "bg-[#e6eeff] text-[#2f52eb] hover:bg-[#e6eeff] hover:text-[#2f52eb]"
+                                            "transition-colors duration-200 h-12",
+                                            isParentActive(['/mutual-fund']) && " font-semibold text-[#2f52eb]  hover:bg-[#e6eeff] hover:text-[#2f52eb]"
                                         )}
                                     >
-                                        <img src={WalletIcon} alt="Wallet" className="w-5 h-5" />
+                                        {/* <img src={WalletIcon} alt="Wallet" className="w-5 h-5" /> */}
+                                        <ChartLine />
                                         <span>Mutual funds</span>
                                     </SidebarMenuButton>
                                     <SidebarMenuAction onClick={() => setMfOpen((o) => !o)}>
@@ -100,8 +101,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/mutual-fund"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/mutual-fund') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/mutual-fund') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Dashboard
@@ -111,8 +112,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/mutual-fund/clients"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/mutual-fund/clients') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/mutual-fund/clients') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Clients
@@ -122,8 +123,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/mutual-fund/proposal"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/mutual-fund/proposal') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/mutual-fund/proposal') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Proposal
@@ -133,8 +134,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/mutual-fund/transactions"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/mutual-fund/transactions') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/mutual-fund/transactions') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Transactions
@@ -144,8 +145,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/mutual-fund/earnings"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/mutual-fund/earnings') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/mutual-fund/earnings') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Earnings
@@ -155,8 +156,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/mutual-fund/payout"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/mutual-fund/payout') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/mutual-fund/payout') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Payout
@@ -175,11 +176,12 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                 <SidebarMenuItem>
                                     <SidebarMenuButton
                                         className={cn(
-                                            "transition-colors duration-200",
-                                            isParentActive(['/edu-loan']) && "bg-[#e6eeff] text-[#2f52eb] hover:bg-[#e6eeff] hover:text-[#2f52eb]"
+                                            "transition-colors duration-200 h-12",
+                                            isParentActive(['/edu-loan']) && "font-semibold text-[#2f52eb] hover:bg-[#e6eeff] hover:text-[#2f52eb]"
                                         )}
                                     >
-                                        <img src={EducationIcon} alt="Education" className="w-5 h-5" />
+                                        {/* <img src={EducationIcon} alt="Education" className="w-5 h-5" /> */}
+                                        <GraduationCap />
                                         <span>Education loans</span>
                                     </SidebarMenuButton>
                                     <SidebarMenuAction onClick={() => setElOpen((o) => !o)}>
@@ -194,8 +196,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/edu-loan"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/edu-loan') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/edu-loan') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Dashboard
@@ -205,8 +207,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/edu-loan/clients"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/edu-loan/clients') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/edu-loan/clients') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Clients
@@ -216,8 +218,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/edu-loan/proposal"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/edu-loan/proposal') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/edu-loan/proposal') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Proposal
@@ -227,8 +229,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/edu-loan/transactions"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/edu-loan/transactions') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/edu-loan/transactions') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Transactions
@@ -238,8 +240,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/edu-loan/earnings"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/edu-loan/earnings') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/edu-loan/earnings') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Earnings
@@ -249,8 +251,8 @@ export default function AppLayout({ children }: AppSidebarProps) {
                                                 <SidebarMenuSubButton 
                                                     href="/edu-loan/payout"
                                                     className={cn(
-                                                        "transition-colors duration-200",
-                                                        isActive('/edu-loan/payout') && "bg-[#2f52eb] text-white hover:bg-[#2f52eb] hover:text-white"
+                                                        "transition-colors duration-200 h-12",
+                                                        isActive('/edu-loan/payout') && "bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]"
                                                     )}
                                                 >
                                                     Payout

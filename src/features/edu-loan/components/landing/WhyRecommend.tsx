@@ -1,4 +1,5 @@
 import { CheckCircle } from "lucide-react";
+import graduationImage from "@/assets/images/landing/graduation.png";
 
 export default function WhyRecommend() {
   const features = [
@@ -26,8 +27,8 @@ export default function WhyRecommend() {
           {/* Image */}
           <div className="flex justify-center lg:justify-start">
             <div className="relative w-full max-w-md">
-              <img 
-                src="src/assets/images/landing/graduation.png" 
+              <img
+                src={graduationImage}
                 alt="graduation image"
                 className="w-full h-auto rounded-lg shadow-sm"
               />

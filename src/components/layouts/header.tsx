@@ -3,13 +3,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 import { ChevronDown, LogOut, Settings, User } from "lucide-react"
 import { HamburgerMenu } from "@/components/ui/hamburger-menu"
+import logo from "@/assets/logo.png"
 
-type HeaderProps = {
-	title?: string
-}
 
-export default function Header({ title = "edufund" }: HeaderProps) {
-	const { isMobile, openMobile, toggleSidebar } = useSidebar()
+
+export default function Header() {
+	const {  openMobile, toggleSidebar } = useSidebar()
 
 	return (
 		<header className="bg-[#05055D] text-white relative z-40 ">
@@ -20,7 +19,7 @@ export default function Header({ title = "edufund" }: HeaderProps) {
 						onClick={toggleSidebar}
 						className="text-white/90 hover:text-white md:hidden"
 					/>
-					<span className="text-xl font-semibold tracking-tight">{title}</span>
+					<img src={logo} alt="EduFund Logo" style={{ width: '100px', height: 'auto' }} />
 				</div>
 
 				<UserMenu />
