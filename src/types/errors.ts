@@ -58,6 +58,8 @@ export const ErrorCodes = {
   RESOURCE_NOT_FOUND: 'RESOURCE_NOT_FOUND',
   OPERATION_NOT_ALLOWED: 'OPERATION_NOT_ALLOWED',
   QUOTA_EXCEEDED: 'QUOTA_EXCEEDED',
+  MOBILE_ALREADY_EXISTS: 'MOBILE_ALREADY_EXISTS',
+  EMAIL_ALREADY_EXISTS: 'EMAIL_ALREADY_EXISTS',
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
@@ -66,6 +68,7 @@ export interface ErrorMessage {
   title: string;
   message: string;
   action?: string;
+  actionUrl?: string;
   severity: 'error' | 'warning' | 'info';
 }
 
@@ -229,6 +232,20 @@ export const ERROR_MESSAGES: Record<ErrorCode, ErrorMessage> = {
     title: 'Quota Exceeded',
     message: 'You have exceeded your quota. Please try again later.',
     severity: 'warning',
+  },
+  [ErrorCodes.MOBILE_ALREADY_EXISTS]: {
+    title: 'Mobile Number Already Exists',
+    message: 'A partner with this mobile number is already registered.',
+    action: 'Try Login',
+    actionUrl: '/login',
+    severity: 'error',
+  },
+  [ErrorCodes.EMAIL_ALREADY_EXISTS]: {
+    title: 'Email Already Exists',
+    message: 'A partner with this email is already registered.',
+    action: 'Try Login',
+    actionUrl: '/login',
+    severity: 'error',
   },
 };
 

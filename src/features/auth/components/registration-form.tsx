@@ -1,74 +1,63 @@
-"use client"
+'use client';
 
-import type React from "react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
-import { SignUpSchema, type SignUpFormData } from "../types/signup"
-import { Link } from "react-router-dom"
-import { VerificationStep } from "./verification-step"
+import type React from 'react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { type SignUpFormData } from '../types/signup';
+import { Link } from 'react-router-dom';
+import { VerificationStep } from './verification-step';
+import { useSignup } from '../hooks/useSignup';
 
 export function RegistrationForm() {
-  const [formData, setFormData] = useState<SignUpFormData>({
-    firstName: "",
-    lastName: "",
-    mobileNumber: "",
-    emailId: "",
-    agreeToTerms: false,
-  })
-  const [errors, setErrors] = useState<Partial<Record<keyof SignUpFormData, string>>>({})
-  const [summaryVisible, setSummaryVisible] = useState(false)
-  const [showVerification, setShowVerification] = useState(false)
+  const {
+    formData,
+    setFormData,
+    errors,
+    validateField,
+    validateAll,
+    mobileOtp,
+    setMobileOtp,
+    emailOtp,
+    setEmailOtp,
+    mobileVerified,
+    emailVerified,
+    isVerifying,
+    isMobileVerifying,
+    showVerification,
+    handleSignup,
+    handleRequestMobileOtp,
+    handleVerifyMobile,
+    handleRequestEmailOtp,
+    handleVerifyEmail,
+    requestMobileOtpMutation,
+    verifyMobileOtpMutation,
+    requestEmailOtpMutation,
+    verifyEmailOtpMutation,
+  } = useSignup();
+
+  const [summaryVisible, setSummaryVisible] = useState(false);
 
   const handleInputChange = (field: keyof SignUpFormData, value: string | boolean) => {
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       [field]: value,
-    }))
-  }
-
-  const validateAll = (data: SignUpFormData) => {
-    const result = SignUpSchema.safeParse(data)
-    if (result.success) {
-      setErrors({})
-      return true
-    }
-    const flat = result.error.flatten()
-    setErrors({
-      firstName: flat.fieldErrors.firstName?.[0],
-      lastName: flat.fieldErrors.lastName?.[0],
-      mobileNumber: flat.fieldErrors.mobileNumber?.[0],
-      emailId: flat.fieldErrors.emailId?.[0],
-      agreeToTerms: flat.fieldErrors.agreeToTerms?.[0],
-    })
-    return false
-  }
-
-  const validateField = (field: keyof SignUpFormData) => {
-    const result = SignUpSchema.safeParse(formData)
-    if (result.success) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }))
-      return
-    }
-  const flat = result.error.flatten()
-  const fieldErrors = flat.fieldErrors as Record<keyof SignUpFormData, string[] | undefined>
-  const msg = fieldErrors[field]?.[0]
-    setErrors((prev) => ({ ...prev, [field]: msg }))
-  }
+    }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     if (!validateAll(formData)) {
-      setSummaryVisible(true)
-      return
+      setSummaryVisible(true);
+      return;
     }
-    setSummaryVisible(false)
-    // Simulate successful registration
-    setShowVerification(true)
-  }
+    setSummaryVisible(false);
+    handleSignup();
+    // Don't set showVerification here - let the success callback handle it
+  };
 
   // Show verification step after successful registration
   if (showVerification) {
@@ -76,198 +65,221 @@ export function RegistrationForm() {
       <VerificationStep
         userEmail={formData.emailId}
         userMobile={`+91${formData.mobileNumber}`}
+        mobileOtp={mobileOtp}
+        setMobileOtp={setMobileOtp}
+        emailOtp={emailOtp}
+        setEmailOtp={setEmailOtp}
+        mobileVerified={mobileVerified}
+        emailVerified={emailVerified}
+        isVerifying={isVerifying}
+        isMobileVerifying={isMobileVerifying}
+        onRequestMobileOtp={handleRequestMobileOtp}
+        onVerifyMobile={handleVerifyMobile}
+        onRequestEmailOtp={handleRequestEmailOtp}
+        onVerifyEmail={handleVerifyEmail}
+        requestMobileOtpMutation={requestMobileOtpMutation}
+        verifyMobileOtpMutation={verifyMobileOtpMutation}
+        requestEmailOtpMutation={requestEmailOtpMutation}
+        verifyEmailOtpMutation={verifyEmailOtpMutation}
       />
-    )
+    );
   }
 
   return (
-  <div className="w-full mx-auto px-3 sm:px-4">
+    <div className='w-full mx-auto px-3 sm:px-4'>
       {/* Logo */}
-  <div className="text-center mb-4">
-        <h1 className="text-2xl font-bold text-[color:var(--ef-primary)]">edufund</h1>
+      <div className='text-center mb-4'>
+        <h1 className='text-2xl font-bold text-[color:var(--ef-primary)]'>edufund</h1>
       </div>
 
-      <Card className="max-w-[520px] mx-auto bg-white">
+      <Card className='max-w-[520px] mx-auto bg-white'>
         <CardHeader>
-          <CardTitle className="text-xl">Let's get started</CardTitle>
+          <CardTitle className='text-xl'>Let's get started</CardTitle>
           <CardDescription>Grow with confidence, partner with EduFund.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-3">
-          {/* First Name */}
-          <div className="space-y-2">
-            <Label htmlFor="firstName" className="text-xs">
-              First name <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="firstName"
-              type="text"
-              placeholder="Enter first name"
-              value={formData.firstName}
-              onChange={(e) => handleInputChange("firstName", e.target.value)}
-              onBlur={() => validateField("firstName")}
-              aria-invalid={!!errors.firstName}
-              aria-describedby={errors.firstName ? "firstName-error" : undefined}
-              required
-              autoComplete="given-name"
-            />
-            {errors.firstName && (
-              <p id="firstName-error" className="text-xs text-red-600">
-                {errors.firstName}
-              </p>
-            )}
-          </div>
-
-          {/* Last Name */}
-          <div className="space-y-2">
-            <Label htmlFor="lastName" className="text-xs">
-              Last name <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              
-              id="lastName"
-              type="text"
-              placeholder="Enter last name"
-              value={formData.lastName}
-              onChange={(e) => handleInputChange("lastName", e.target.value)}
-              onBlur={() => validateField("lastName")}
-              aria-invalid={!!errors.lastName}
-              aria-describedby={errors.lastName ? "lastName-error" : undefined}
-              required
-              autoComplete="family-name"
-            />
-            {errors.lastName && (
-              <p id="lastName-error" className="text-xs text-red-600">
-                {errors.lastName}
-              </p>
-            )}
-          </div>
-
-          {/* Mobile Number */}
-          <div className="space-y-2">
-            <Label htmlFor="mobileNumber" className="text-xs">
-              Mobile number <span className="text-destructive">*</span>
-            </Label>
-            <div className="flex">
-              <span
-                className="flex select-none items-center px-2 rounded-l-md text-xs border border-input bg-input/30 text-muted-foreground"
-                aria-hidden
-              >
-                +91
-              </span>
+          <form onSubmit={handleSubmit} className='space-y-3'>
+            {/* First Name */}
+            <div className='space-y-2'>
+              <Label htmlFor='firstName' className='text-xs'>
+                First name <span className='text-destructive'>*</span>
+              </Label>
               <Input
-                id="mobileNumber"
-                type="tel"
-                inputMode="numeric"
-                pattern="[0-9]{10}"
-                placeholder="Enter mobile number"
-                value={formData.mobileNumber}
-                onChange={(e) => handleInputChange("mobileNumber", e.target.value)}
-                onBlur={() => validateField("mobileNumber")}
-                aria-invalid={!!errors.mobileNumber}
-                aria-describedby={errors.mobileNumber ? "mobileNumber-error" : "mobileHelp"}
-                className="flex-1 rounded-l-none"
+                id='firstName'
+                type='text'
+                placeholder='Enter first name'
+                value={formData.firstName}
+                onChange={e => handleInputChange('firstName', e.target.value)}
+                onBlur={() => validateField('firstName')}
+                aria-invalid={!!errors.firstName}
+                aria-describedby={errors.firstName ? 'firstName-error' : undefined}
                 required
-                autoComplete="tel-national"
+                autoComplete='given-name'
               />
+              {errors.firstName && (
+                <p id='firstName-error' className='text-xs text-red-600'>
+                  {errors.firstName}
+                </p>
+              )}
             </div>
-            <p id="mobileHelp" className="text-[11px] text-muted-foreground">Enter 10-digit mobile number.</p>
-            {errors.mobileNumber && (
-              <p id="mobileNumber-error" className="text-xs text-red-600">
-                {errors.mobileNumber}
+
+            {/* Last Name */}
+            <div className='space-y-2'>
+              <Label htmlFor='lastName' className='text-xs'>
+                Last name <span className='text-destructive'>*</span>
+              </Label>
+              <Input
+                id='lastName'
+                type='text'
+                placeholder='Enter last name'
+                value={formData.lastName}
+                onChange={e => handleInputChange('lastName', e.target.value)}
+                onBlur={() => validateField('lastName')}
+                aria-invalid={!!errors.lastName}
+                aria-describedby={errors.lastName ? 'lastName-error' : undefined}
+                required
+                autoComplete='family-name'
+              />
+              {errors.lastName && (
+                <p id='lastName-error' className='text-xs text-red-600'>
+                  {errors.lastName}
+                </p>
+              )}
+            </div>
+
+            {/* Mobile Number */}
+            <div className='space-y-2'>
+              <Label htmlFor='mobileNumber' className='text-xs'>
+                Mobile number <span className='text-destructive'>*</span>
+              </Label>
+              <div className='flex'>
+                <span
+                  className='flex select-none items-center px-2 rounded-l-md text-xs border border-input bg-input/30 text-muted-foreground'
+                  aria-hidden
+                >
+                  +91
+                </span>
+                <Input
+                  id='mobileNumber'
+                  type='tel'
+                  inputMode='numeric'
+                  pattern='[0-9]{10}'
+                  placeholder='Enter mobile number'
+                  value={formData.mobileNumber}
+                  onChange={e => handleInputChange('mobileNumber', e.target.value)}
+                  onBlur={() => validateField('mobileNumber')}
+                  aria-invalid={!!errors.mobileNumber}
+                  aria-describedby={errors.mobileNumber ? 'mobileNumber-error' : 'mobileHelp'}
+                  className='flex-1 rounded-l-none'
+                  required
+                  autoComplete='tel-national'
+                />
+              </div>
+              <p id='mobileHelp' className='text-[11px] text-muted-foreground'>
+                Enter 10-digit mobile number.
               </p>
-            )}
-          </div>
+              {errors.mobileNumber && (
+                <p id='mobileNumber-error' className='text-xs text-red-600'>
+                  {errors.mobileNumber}
+                </p>
+              )}
+            </div>
 
-          {/* Email ID */}
-          <div className="space-y-2">
-            <Label htmlFor="emailId" className="text-xs">
-              Email ID <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="emailId"
-              type="email"
-              placeholder="Enter email ID"
-              value={formData.emailId}
-              onChange={(e) => handleInputChange("emailId", e.target.value)}
-              onBlur={() => validateField("emailId")}
-              aria-invalid={!!errors.emailId}
-              aria-describedby={errors.emailId ? "emailId-error" : undefined}
-              required
-              autoComplete="email"
-            />
-            {errors.emailId && (
-              <p id="emailId-error" className="text-xs text-red-600">
-                {errors.emailId}
-              </p>
-            )}
-          </div>
+            {/* Email ID */}
+            <div className='space-y-2'>
+              <Label htmlFor='emailId' className='text-xs'>
+                Email ID <span className='text-destructive'>*</span>
+              </Label>
+              <Input
+                id='emailId'
+                type='email'
+                placeholder='Enter email ID'
+                value={formData.emailId}
+                onChange={e => handleInputChange('emailId', e.target.value)}
+                onBlur={() => validateField('emailId')}
+                aria-invalid={!!errors.emailId}
+                aria-describedby={errors.emailId ? 'emailId-error' : undefined}
+                required
+                autoComplete='email'
+              />
+              {errors.emailId && (
+                <p id='emailId-error' className='text-xs text-red-600'>
+                  {errors.emailId}
+                </p>
+              )}
+            </div>
 
-          {/* Terms and Conditions */}
-          <div className="flex items-start gap-2 pt-1">
-            <Checkbox
-              id="agreeToTerms"
-              className="border-slate-300"
-              checked={formData.agreeToTerms}
-              onCheckedChange={(checked) => handleInputChange("agreeToTerms", Boolean(checked))}
-              onBlur={() => validateField("agreeToTerms")}
-              required
-            />
-            <Label htmlFor="agreeToTerms" className="block flex-1 min-w-0 text-left text-xs leading-relaxed text-muted-foreground">
-              <span className="mr-1">I agree to edufund</span>
-              <a href="#" className="underline text-primary whitespace-nowrap mr-1">T&C</a>
-              <span className="mr-1">and</span>
-              <a href="#" className="underline text-primary whitespace-nowrap mr-1">Privacy Policy</a>
-              <span>and agree to receive messages on WhatsApp.</span>
-            </Label>
-          </div>
-          {errors.agreeToTerms && (
-            <p className="text-xs text-red-600">{errors.agreeToTerms}</p>
-          )}
+            {/* Terms and Conditions */}
+            <div className='flex items-start gap-2 pt-1'>
+              <Checkbox
+                id='agreeToTerms'
+                className='border-slate-300'
+                checked={formData.agreeToTerms}
+                onCheckedChange={checked => handleInputChange('agreeToTerms', Boolean(checked))}
+                onBlur={() => validateField('agreeToTerms')}
+                required
+              />
+              <Label
+                htmlFor='agreeToTerms'
+                className='block flex-1 min-w-0 text-left text-xs leading-relaxed text-muted-foreground'
+              >
+                <span className='mr-1'>I agree to edufund</span>
+                <a href='#' className='underline text-primary whitespace-nowrap mr-1'>
+                  T&C
+                </a>
+                <span className='mr-1'>and</span>
+                <a href='#' className='underline text-primary whitespace-nowrap mr-1'>
+                  Privacy Policy
+                </a>
+                <span>and agree to receive messages on WhatsApp.</span>
+              </Label>
+            </div>
+            {errors.agreeToTerms && <p className='text-xs text-red-600'>{errors.agreeToTerms}</p>}
 
-          {/* Continue Button */}
-          <Button type="submit" className="w-full mt-4" disabled={!formData.agreeToTerms}>Continue</Button>
+            {/* Continue Button */}
+            <Button type='submit' className='w-full mt-4' disabled={!formData.agreeToTerms}>
+              Continue
+            </Button>
 
-          {/* Zod error summary below button */}
-          {summaryVisible && Object.values(errors).filter(Boolean).length > 0 && (
-            <div
-              role="alert"
-              aria-live="polite"
-              className="mt-2 rounded-md border border-red-200 bg-red-50 text-red-700 p-2.5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  {Array.from(new Set(Object.values(errors).filter(Boolean)))
-                    .map((msg, idx) => (
-                      <p key={idx} className="text-xs">
+            {/* Zod error summary below button */}
+            {summaryVisible && Object.values(errors).filter(Boolean).length > 0 && (
+              <div
+                role='alert'
+                aria-live='polite'
+                className='mt-2 rounded-md border border-red-200 bg-red-50 text-red-700 p-2.5'
+              >
+                <div className='flex items-start justify-between gap-3'>
+                  <div className='space-y-1'>
+                    {Array.from(new Set(Object.values(errors).filter(Boolean))).map((msg, idx) => (
+                      <p key={idx} className='text-xs'>
                         {msg}
                       </p>
                     ))}
+                  </div>
+                  <button
+                    type='button'
+                    onClick={() => setSummaryVisible(false)}
+                    className='shrink-0 inline-flex items-center justify-center h-5 w-5 rounded-md text-red-600 hover:bg-red-100'
+                    aria-label='Dismiss errors'
+                  >
+                    ×
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSummaryVisible(false)}
-                  className="shrink-0 inline-flex items-center justify-center h-5 w-5 rounded-md text-red-600 hover:bg-red-100"
-                  aria-label="Dismiss errors"
-                >
-                  ×
-                </button>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Login Link */}
-          <div className=" pt-3">
-            <p className="text-xs text-black">
-              Already have an account?{" "}
-              <Link to="/login" className="font-medium underline underline-offset-2 text-primary">
-                Login
-              </Link>
-            </p>
-          </div>
+            {/* Login Link */}
+            <div className=' pt-3'>
+              <p className='text-xs text-black'>
+                Already have an account?{' '}
+                <Link to='/login' className='font-medium underline underline-offset-2 text-primary'>
+                  Login
+                </Link>
+              </p>
+            </div>
           </form>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

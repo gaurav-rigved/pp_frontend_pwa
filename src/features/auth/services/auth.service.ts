@@ -1,5 +1,5 @@
-import api from "@/utils/api";
-import { authApiEndpoints } from "@/api/auth";
+import api from '@/utils/api';
+import { authApiEndpoints } from '@/api/auth';
 
 export interface RequestOtpRequest {
   mobile: string;
@@ -18,28 +18,51 @@ export interface ApiResponse<T = unknown> {
 }
 
 export interface AuthTokenResponse {
-  token: string;
-  user?: {
-    id: string;
-    name?: string;
-    email?: string;
+  user: {
+    userId: string;
+    email: string;
+    mobile: string;
+    username: string;
+    firstName: string;
+    lastName: string;
+    fullName: string;
+    userType: string;
+    lastLogin: string;
   };
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: string;
+  loginMethod: string;
 }
 
 export const authService = {
   async requestOtp(mobile: string): Promise<ApiResponse> {
-    const response = await api.post(
-      authApiEndpoints.requestOtp,
-      { mobile }
-    );
+    const response = await api.post(authApiEndpoints.requestOtp, { mobile });
     return response as unknown as ApiResponse;
   },
 
   async verifyOtp(mobile: string, otp: string): Promise<ApiResponse<AuthTokenResponse>> {
-    const response = await api.post(
-      authApiEndpoints.verifyOtp,
-      { mobile, otp }
-    );
+    const response = await api.post(authApiEndpoints.verifyOtp, { mobile, otp });
     return response as unknown as ApiResponse<AuthTokenResponse>;
+  },
+
+  async requestMobileOtp(mobile: string): Promise<ApiResponse> {
+    const response = await api.post(authApiEndpoints.requestMobileOtp, { mobile });
+    return response as unknown as ApiResponse;
+  },
+
+  async verifyMobile(mobile: string, otp: string): Promise<ApiResponse> {
+    const response = await api.post(authApiEndpoints.verifyMobile, { mobile, otp });
+    return response as unknown as ApiResponse;
+  },
+
+  async requestEmailOtp(email: string): Promise<ApiResponse> {
+    const response = await api.post(authApiEndpoints.requestEmailOtp, { email });
+    return response as unknown as ApiResponse;
+  },
+
+  async verifyEmail(email: string, otp: string): Promise<ApiResponse> {
+    const response = await api.post(authApiEndpoints.verifyEmail, { email, otp });
+    return response as unknown as ApiResponse;
   },
 };

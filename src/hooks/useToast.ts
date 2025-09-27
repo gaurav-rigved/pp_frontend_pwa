@@ -1,22 +1,20 @@
-import { toast } from "sonner";
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 export interface ToastOptions {
   title?: string;
   description?: string;
   severity?: 'error' | 'warning' | 'info' | 'success';
   action?: string;
+  actionUrl?: string;
   duration?: number;
 }
 
 export const useToast = () => {
+  const navigate = useNavigate();
+
   const showToast = (message: string, options: ToastOptions = {}) => {
-    const {
-      title,
-      description,
-      severity = 'info',
-      action,
-      duration = 5000,
-    } = options;
+    const { title, description, severity = 'info', action, actionUrl, duration = 5000 } = options;
 
     const toastMessage = title ? `${title}: ${message}` : message;
     const toastDescription = description || '';
@@ -26,24 +24,30 @@ export const useToast = () => {
         toast.error(toastMessage, {
           description: toastDescription,
           duration,
-          action: action ? {
-            label: action,
-            onClick: () => {
-              // Handle action click if needed
-            },
-          } : undefined,
+          action: action
+            ? {
+                label: action,
+                onClick: () => {
+                  if (actionUrl) {
+                    navigate(actionUrl);
+                  }
+                },
+              }
+            : undefined,
         });
         break;
       case 'warning':
         toast.warning(toastMessage, {
           description: toastDescription,
           duration,
-          action: action ? {
-            label: action,
-            onClick: () => {
-              // Handle action click if needed
-            },
-          } : undefined,
+          action: action
+            ? {
+                label: action,
+                onClick: () => {
+                  // Handle action click if needed
+                },
+              }
+            : undefined,
         });
         break;
       case 'success':

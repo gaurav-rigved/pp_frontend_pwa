@@ -84,10 +84,15 @@ export class ErrorHandler {
     const status = error.response?.status;
     const responseData = error.response?.data as Record<string, unknown>;
 
-    // Determine error code based on status
+    // Determine error code based on status or response data
     let errorCode: ErrorCode;
 
-    if (status) {
+    // Check for specific error codes in response data first
+    if (responseData?.code === 'MOBILE_ALREADY_EXISTS') {
+      errorCode = ErrorCodes.MOBILE_ALREADY_EXISTS;
+    } else if (responseData?.code === 'EMAIL_ALREADY_EXISTS') {
+      errorCode = ErrorCodes.EMAIL_ALREADY_EXISTS;
+    } else if (status) {
       errorCode = getErrorCodeFromStatus(status);
     } else if (error.code === 'ECONNABORTED') {
       errorCode = ErrorCodes.TIMEOUT_ERROR;
@@ -198,11 +203,13 @@ export class ErrorHandler {
     if (!this.toast) return;
 
     const errorMessage = ERROR_MESSAGES[error.code as ErrorCode];
+
     if (errorMessage) {
       this.toast(errorMessage.message, {
         title: errorMessage.title,
         severity: errorMessage.severity,
         action: errorMessage.action,
+        actionUrl: errorMessage.actionUrl,
       });
     } else {
       this.toast(error.message, {

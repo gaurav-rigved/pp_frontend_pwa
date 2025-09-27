@@ -2,6 +2,7 @@ import axios, { AxiosError } from 'axios';
 import ENV from '../config/constant';
 import { useAuthStore } from '@/store/useAuthStore';
 import { errorHandler } from './errorHandler';
+import { ApiError } from '@/types/errors';
 
 console.log('🚀 Creating API instance with baseURL:', ENV.BASE_URL);
 
@@ -30,18 +31,35 @@ api.interceptors.request.use(config => {
 
 api.interceptors.response.use(
   response => {
-    // If API wraps payload: { data, message }
+    // For auth endpoints, return the full response structure
+    // For other endpoints, extract data if wrapped
     if (response && typeof response.data === 'object' && response.data !== null) {
-      if (Object.prototype.hasOwnProperty.call(response.data, 'data')) {
+      // Check if this is an auth endpoint
+      const isAuthEndpoint = response.config.url?.includes('/auth/');
+
+      if (isAuthEndpoint) {
+        // For auth endpoints, return the full response structure
+        return response.data;
+      } else if (Object.prototype.hasOwnProperty.call(response.data, 'data')) {
+        // For other endpoints, extract data if wrapped
         return response.data.data;
       }
     }
     return response.data;
   },
   (error: AxiosError<unknown>) => {
+    // Check if this is an OTP-related error (but allow registration errors to show toasts)
+    const isOtpError =
+      error.config?.url?.includes('/auth/partner/request-otp') ||
+      error.config?.url?.includes('/auth/partner/verify-otp') ||
+      error.config?.url?.includes('/auth/partner/request-mobile-otp') ||
+      error.config?.url?.includes('/auth/partner/verify-mobile') ||
+      error.config?.url?.includes('/auth/partner/request-email-otp') ||
+      error.config?.url?.includes('/auth/partner/verify-email');
+
     // Use the centralized error handler
-    const apiError = errorHandler.handleApiError(error, {
-      showToast: true,
+    const apiError: ApiError = errorHandler.handleApiError(error, {
+      showToast: !isOtpError, // Don't show automatic toast for OTP errors, but show for registration errors
       logError: true,
       redirectOnAuthError: true,
     });
