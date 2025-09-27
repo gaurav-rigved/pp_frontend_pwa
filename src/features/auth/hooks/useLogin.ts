@@ -4,11 +4,14 @@ import { useMutation } from "@tanstack/react-query";
 import { LoginSchema, type LoginFormData } from "../types/login";
 import { authService } from "../services/auth.service";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useToast } from "@/hooks/useToast";
+import { ApiError } from "@/types/errors";
 
 export const useLogin = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { setToken } = useAuthStore();
+    const { toast } = useToast();
 
     const [stage, setStage] = useState<"mobile" | "otp">("mobile");
     const [data, setData] = useState<LoginFormData>({ mobile: "", otp: "" });
@@ -48,6 +51,9 @@ export const useLogin = () => {
             if (response.success) {
                 setStage("otp");
                 setResendTimer(30); // Start 30 second timer
+                toast.success("OTP sent successfully", {
+                    description: "Please check your mobile for the verification code"
+                });
                 // Start countdown timer
                 const timer = setInterval(() => {
                     setResendTimer((prev) => {
@@ -60,6 +66,11 @@ export const useLogin = () => {
                 }, 1000);
             }
         },
+        onError: (error: ApiError) => {
+            // Error handling is already done by the API interceptor
+            // This is just for any additional component-specific handling
+            console.error('Request OTP error:', error);
+        },
     });
 
     // Verify OTP mutation
@@ -70,10 +81,17 @@ export const useLogin = () => {
         onSuccess: (response) => {
             if (response.success && response.data) {
                 setToken(response.data.token);
+                toast.success("Login successful", {
+                    description: "Welcome to EduFund Partner Portal"
+                });
                 // Redirect to the page they were trying to access, or home
                 const from = location.state?.from?.pathname || "/";
                 navigate(from, { replace: true });
             }
+        },
+        onError: (error: ApiError) => {
+            // Error handling is already done by the API interceptor
+            console.error('Verify OTP error:', error);
         },
     });
 
@@ -84,6 +102,9 @@ export const useLogin = () => {
         onSuccess: (response) => {
             if (response.success) {
                 setResendTimer(30); // Reset timer
+                toast.success("OTP resent successfully", {
+                    description: "Please check your mobile for the new verification code"
+                });
                 const timer = setInterval(() => {
                     setResendTimer((prev) => {
                         if (prev <= 1) {
@@ -94,6 +115,10 @@ export const useLogin = () => {
                     });
                 }, 1000);
             }
+        },
+        onError: (error: ApiError) => {
+            // Error handling is already done by the API interceptor
+            console.error('Resend OTP error:', error);
         },
     });
 

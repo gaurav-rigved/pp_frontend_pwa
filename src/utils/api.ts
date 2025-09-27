@@ -1,6 +1,10 @@
 import axios, { AxiosError } from "axios";
 import ENV from "../config/constant";
 import { useAuthStore } from "@/store/useAuthStore";
+import { errorHandler } from "./errorHandler";
+import { ApiError } from "@/types/errors";
+
+console.log('🚀 Creating API instance with baseURL:', ENV.BASE_URL);
 
 const api = axios.create({
   baseURL: ENV.BASE_URL,
@@ -8,6 +12,8 @@ const api = axios.create({
   timeout: 15000,
   withCredentials: true,
 });
+
+console.log('✅ API instance created. BaseURL:', api.defaults.baseURL);
 
 api.interceptors.request.use((config) => {
   // Access token from Zustand store if available (without React hooks)
@@ -34,15 +40,14 @@ api.interceptors.response.use(
     return response.data;
   },
   (error: AxiosError<unknown>) => {
-    const status = error.response?.status;
-    const data = error.response?.data as { message?: string } | undefined;
-    const message = data?.message ?? error.message ?? "Request failed";
-    type NormalizedError = Error & { status?: number; raw?: unknown };
-    const normalized: NormalizedError = Object.assign(new Error(message), {
-      status,
-      raw: error,
+    // Use the centralized error handler
+    const apiError = errorHandler.handleApiError(error, {
+      showToast: true,
+      logError: true,
+      redirectOnAuthError: true,
     });
-    return Promise.reject(normalized);
+    
+    return Promise.reject(apiError);
   }
 );
 

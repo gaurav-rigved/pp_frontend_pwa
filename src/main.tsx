@@ -4,6 +4,7 @@ import {BrowserRouter} from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import queryClient from './config/queryClient'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import ErrorProvider from './providers/ErrorProvider'
 import './index.css'
 import App from './App.tsx'
 
@@ -11,8 +12,10 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
-        <App />
-        <ReactQueryDevtools initialIsOpen={false} />
+        <ErrorProvider>
+          <App />
+          <ReactQueryDevtools initialIsOpen={false} />
+        </ErrorProvider>
       </QueryClientProvider>
     </BrowserRouter>
   </StrictMode>,
