@@ -1,6 +1,7 @@
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { CheckCircle2, Loader2, Phone, Mail } from "lucide-react"
+import { CheckCircle2, Loader2, Phone, Mail, X } from "lucide-react"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 
 interface VerificationStepProps {
@@ -44,14 +45,44 @@ export function VerificationStep({
   requestEmailOtpMutation,
   verifyEmailOtpMutation
 }: VerificationStepProps) {
+  const [mobileVerificationFailed, setMobileVerificationFailed] = useState(false)
+  const [emailVerificationFailed, setEmailVerificationFailed] = useState(false)
+
+  // Reset failure states when OTP changes
+  useEffect(() => {
+    if (mobileOtp.length > 0) {
+      setMobileVerificationFailed(false)
+    }
+  }, [mobileOtp])
+
+  useEffect(() => {
+    if (emailOtp.length > 0) {
+      setEmailVerificationFailed(false)
+    }
+  }, [emailOtp])
+
+  // Track verification failures
+  useEffect(() => {
+    if (verifyMobileOtpMutation.error) {
+      setMobileVerificationFailed(true)
+    }
+  }, [verifyMobileOtpMutation.error])
+
+  useEffect(() => {
+    if (verifyEmailOtpMutation.error) {
+      setEmailVerificationFailed(true)
+    }
+  }, [verifyEmailOtpMutation.error])
 
   const handleVerifyMobile = async () => {
     if (mobileOtp.length !== 6) return
+    setMobileVerificationFailed(false) // Reset failure state before verification
     onVerifyMobile()
   }
 
   const handleVerifyEmail = async () => {
     if (emailOtp.length !== 6) return
+    setEmailVerificationFailed(false) // Reset failure state before verification
     onVerifyEmail()
   }
 
@@ -98,6 +129,8 @@ export function VerificationStep({
                   </div>
                   {mobileVerified ? (
                     <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
+                  ) : mobileVerificationFailed ? (
+                    <X className="w-5 h-5 text-red-600 shrink-0" />
                   ) : isMobileVerifying ? (
                     <Loader2 className="w-5 h-5 text-pink-500 shrink-0 animate-spin" />
                   ) : (
@@ -185,6 +218,8 @@ export function VerificationStep({
                   </div>
                   {emailVerified ? (
                     <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
+                  ) : emailVerificationFailed ? (
+                    <X className="w-5 h-5 text-red-600 shrink-0" />
                   ) : isVerifying ? (
                     <Loader2 className="w-5 h-5 text-blue-500 shrink-0 animate-spin" />
                   ) : mobileVerified ? (
