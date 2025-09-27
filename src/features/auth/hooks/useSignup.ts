@@ -26,6 +26,7 @@ export const useSignup = () => {
     const [emailVerified, setEmailVerified] = useState(false);
     const [isVerifying, setIsVerifying] = useState(false);
     const [isMobileVerifying, setIsMobileVerifying] = useState(false);
+    const [showVerification, setShowVerification] = useState(false);
 
     const validateAll = (data: SignUpFormData) => {
         const result = SignUpSchema.safeParse(data);
@@ -72,6 +73,7 @@ export const useSignup = () => {
         onSuccess: (response) => {
             if (response.success && response.data) {
                 setUserId(response.data.userId);
+                setShowVerification(true); // Only show verification step on successful registration
                 toast.success("Registration initiated", {
                     description: "Please verify your mobile number first"
                 });
@@ -81,15 +83,12 @@ export const useSignup = () => {
             }
         },
         onError: (error: ApiError) => {
-            if (error.message) {
-                toast.error("Registration Failed", {
-                    description: error.message
-                });
-            } else {
-                toast.error("Registration Failed", {
-                    description: "Please check your information and try again"
-                });
-            }
+            // The centralized error handler will show the appropriate toast
+            // We just need to handle any additional logic here if needed
+            console.error('Registration failed:', error);
+            
+            // Don't proceed to verification step if registration fails
+            // The showVerification state will remain false
         },
     });
 
@@ -251,6 +250,7 @@ export const useSignup = () => {
         emailVerified,
         isVerifying,
         isMobileVerifying,
+        showVerification,
         handleSignup,
         handleRequestMobileOtp,
         handleVerifyMobile,

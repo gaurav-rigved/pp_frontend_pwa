@@ -48,7 +48,7 @@ api.interceptors.response.use(
     return response.data;
   },
   (error: AxiosError<unknown>) => {
-    // Check if this is an OTP-related error or signup-related error
+    // Check if this is an OTP-related error (but allow registration errors to show toasts)
     const isOtpError = error.config?.url?.includes('/auth/partner/request-otp') || 
                       error.config?.url?.includes('/auth/partner/verify-otp') ||
                       error.config?.url?.includes('/auth/partner/request-mobile-otp') ||
@@ -58,7 +58,7 @@ api.interceptors.response.use(
     
     // Use the centralized error handler
     const apiError = errorHandler.handleApiError(error, {
-      showToast: !isOtpError, // Don't show automatic toast for OTP/signup errors
+      showToast: !isOtpError, // Don't show automatic toast for OTP errors, but show for registration errors
       logError: true,
       redirectOnAuthError: true,
     });

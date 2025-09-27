@@ -27,6 +27,7 @@ export function RegistrationForm() {
     emailVerified,
     isVerifying,
     isMobileVerifying,
+    showVerification,
     handleSignup,
     handleRequestMobileOtp,
     handleVerifyMobile,
@@ -39,7 +40,6 @@ export function RegistrationForm() {
   } = useSignup();
 
   const [summaryVisible, setSummaryVisible] = useState(false)
-  const [showVerification, setShowVerification] = useState(false)
 
   const handleInputChange = (field: keyof SignUpFormData, value: string | boolean) => {
     setFormData((prev) => ({
@@ -57,7 +57,7 @@ export function RegistrationForm() {
     }
     setSummaryVisible(false)
     handleSignup()
-    setShowVerification(true)
+    // Don't set showVerification here - let the success callback handle it
   }
 
   // Show verification step after successful registration

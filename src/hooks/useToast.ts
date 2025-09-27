@@ -1,20 +1,25 @@
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 export interface ToastOptions {
   title?: string;
   description?: string;
   severity?: 'error' | 'warning' | 'info' | 'success';
   action?: string;
+  actionUrl?: string;
   duration?: number;
 }
 
 export const useToast = () => {
+  const navigate = useNavigate();
+  
   const showToast = (message: string, options: ToastOptions = {}) => {
     const {
       title,
       description,
       severity = 'info',
       action,
+      actionUrl,
       duration = 5000,
     } = options;
 
@@ -29,7 +34,9 @@ export const useToast = () => {
           action: action ? {
             label: action,
             onClick: () => {
-              // Handle action click if needed
+              if (actionUrl) {
+                navigate(actionUrl);
+              }
             },
           } : undefined,
         });
