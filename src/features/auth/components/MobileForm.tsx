@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type LoginFormData } from "../types/login";
+import { Link } from "react-router-dom";
 
 interface MobileFormProps {
     data: LoginFormData;
@@ -83,7 +84,7 @@ export default function MobileForm({
             </Button>
 
             <div className="text-xs text-muted-foreground pt-2">
-                Join us as EduFund Partner. <a href="#" className="underline text-primary">Sign up</a>
+                Join us as EduFund Partner. <Link to="/signup" className="underline text-primary">Sign up</Link>
             </div>
         </form>
     );

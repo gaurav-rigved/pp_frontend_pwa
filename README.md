@@ -9,7 +9,37 @@ pnpm install
 pnpm dev
 ```
 
-Optional: create `.env` with `VITE_BASE_URL`.
+## Environment Configuration
+
+Create a `.env` file in the root directory (copy from `.env.example`):
+
+```bash
+cp .env.example .env
+```
+
+### Environment Variables
+
+- `VITE_BASE_URL`: API base URL (default: http://localhost:5000/api)
+- `VITE_APP_URL`: Frontend URL (default: http://localhost:3000)
+- `VITE_AUTH_STORE_KEY`: Authentication storage key
+- `VITE_NODE_ENV`: Environment mode (development/production)
+
+### Switching Environments
+
+For **development**:
+```bash
+# Uses .env file
+npm run dev
+```
+
+For **production**:
+```bash
+# Update .env with production URLs
+VITE_BASE_URL=https://api.edufund.com/api
+VITE_APP_URL=https://partner.edufund.com
+VITE_NODE_ENV=production
+npm run build
+```
 
 ## Architecture Overview
 

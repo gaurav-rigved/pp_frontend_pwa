@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { LoginSchema, type LoginFormData } from "../types/login";
 import { authService } from "../services/auth.service";
@@ -7,6 +7,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 
 export const useLogin = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { setToken } = useAuthStore();
 
     const [stage, setStage] = useState<"mobile" | "otp">("mobile");
@@ -69,7 +70,9 @@ export const useLogin = () => {
         onSuccess: (response) => {
             if (response.success && response.data) {
                 setToken(response.data.token);
-                navigate("/"); // Navigate to home/dashboard
+                // Redirect to the page they were trying to access, or home
+                const from = location.state?.from?.pathname || "/";
+                navigate(from, { replace: true });
             }
         },
     });

@@ -3,6 +3,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { type LoginFormData } from "../types/login";
+import { Link } from "react-router-dom";
 
 interface OtpFormProps {
     data: LoginFormData;
@@ -99,6 +100,10 @@ export default function OtpForm({
                     "Verify mobile number"
                 )}
             </Button>
+
+            <div className="text-xs text-muted-foreground pt-2">
+                Join us as EduFund Partner. <Link to="/signup" className="underline text-primary">Sign up</Link>
+            </div>
         </form>
     );
 }
