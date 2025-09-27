@@ -1,5 +1,11 @@
 import { AxiosError } from 'axios';
-import { ApiError, ErrorCodes, ErrorCode, ERROR_MESSAGES, getErrorCodeFromStatus } from '@/types/errors';
+import {
+  ApiError,
+  ErrorCodes,
+  ErrorCode,
+  ERROR_MESSAGES,
+  getErrorCodeFromStatus,
+} from '@/types/errors';
 
 /**
  * Centralized error handler for the EduFund Partner Portal
@@ -13,7 +19,7 @@ export interface ErrorHandlerOptions {
 
 export class ErrorHandler {
   private static instance: ErrorHandler;
-  private toast?: (message: string, options?: any) => void;
+  private toast?: (message: string, options?: Record<string, unknown>) => void;
 
   private constructor() {}
 
@@ -24,22 +30,17 @@ export class ErrorHandler {
     return ErrorHandler.instance;
   }
 
-  public setToastHandler(toastHandler: (message: string, options?: any) => void) {
+  public setToastHandler(
+    toastHandler: (message: string, options?: Record<string, unknown>) => void
+  ) {
     this.toast = toastHandler;
   }
 
   /**
    * Handle API errors with comprehensive error mapping
    */
-  public handleApiError(
-    error: unknown,
-    options: ErrorHandlerOptions = {}
-  ): ApiError {
-    const {
-      showToast = true,
-      logError = true,
-      redirectOnAuthError = true,
-    } = options;
+  public handleApiError(error: unknown, options: ErrorHandlerOptions = {}): ApiError {
+    const { showToast = true, logError = true, redirectOnAuthError = true } = options;
 
     let apiError: ApiError;
 
@@ -63,7 +64,7 @@ export class ErrorHandler {
 
     // Handle authentication errors
     if (this.isAuthError(apiError) && redirectOnAuthError) {
-      this.handleAuthError(apiError);
+      this.handleAuthError();
     }
 
     return apiError;
@@ -81,11 +82,11 @@ export class ErrorHandler {
    */
   private handleAxiosError(error: AxiosError): ApiError {
     const status = error.response?.status;
-    const responseData = error.response?.data as any;
-    
+    const responseData = error.response?.data as Record<string, unknown>;
+
     // Determine error code based on status
     let errorCode: ErrorCode;
-    
+
     if (status) {
       errorCode = getErrorCodeFromStatus(status);
     } else if (error.code === 'ECONNABORTED') {
@@ -98,13 +99,14 @@ export class ErrorHandler {
 
     // Extract message from response or use default
     const message = this.extractErrorMessage(responseData, error.message);
-    
+
     // Create normalized error
     const apiError: ApiError = {
+      name: 'ApiError',
       message,
       status,
       code: errorCode,
-      details: responseData?.details,
+      details: responseData?.details as Record<string, unknown> | undefined,
       timestamp: new Date().toISOString(),
       path: error.config?.url,
       raw: error,
@@ -118,6 +120,7 @@ export class ErrorHandler {
    */
   private handleGenericError(error: Error): ApiError {
     return {
+      name: 'ApiError',
       message: error.message,
       code: ErrorCodes.INTERNAL_SERVER_ERROR,
       timestamp: new Date().toISOString(),
@@ -131,6 +134,7 @@ export class ErrorHandler {
   private handleUnknownError(error: unknown): ApiError {
     const message = typeof error === 'string' ? error : 'An unknown error occurred';
     return {
+      name: 'ApiError',
       message,
       code: ErrorCodes.INTERNAL_SERVER_ERROR,
       timestamp: new Date().toISOString(),
@@ -141,14 +145,17 @@ export class ErrorHandler {
   /**
    * Extract error message from API response
    */
-  private extractErrorMessage(responseData: any, fallbackMessage: string): string {
-    if (responseData?.message) {
+  private extractErrorMessage(
+    responseData: Record<string, unknown>,
+    fallbackMessage: string
+  ): string {
+    if (responseData?.message && typeof responseData.message === 'string') {
       return responseData.message;
     }
-    if (responseData?.error) {
+    if (responseData?.error && typeof responseData.error === 'string') {
       return responseData.error;
     }
-    if (responseData?.detail) {
+    if (responseData?.detail && typeof responseData.detail === 'string') {
       return responseData.detail;
     }
     return fallbackMessage;
@@ -158,25 +165,25 @@ export class ErrorHandler {
    * Check if error is authentication-related
    */
   private isAuthError(error: ApiError): boolean {
-    const authErrorCodes = [
+    const authErrorCodes: ErrorCode[] = [
       ErrorCodes.UNAUTHORIZED,
       ErrorCodes.TOKEN_EXPIRED,
       ErrorCodes.TOKEN_INVALID,
       ErrorCodes.ACCOUNT_LOCKED,
       ErrorCodes.ACCOUNT_DISABLED,
     ];
-    return error.code ? authErrorCodes.includes(error.code as any) : false;
+    return error.code ? authErrorCodes.includes(error.code as ErrorCode) : false;
   }
 
   /**
    * Handle authentication errors (logout, redirect, etc.)
    */
-  private handleAuthError(_error: ApiError): void {
+  private handleAuthError(): void {
     // Import here to avoid circular dependencies
     import('@/store/useAuthStore').then(({ useAuthStore }) => {
       const { logout } = useAuthStore.getState();
       logout();
-      
+
       // Redirect to login page
       if (typeof window !== 'undefined') {
         window.location.href = '/login';
@@ -232,7 +239,7 @@ export class ErrorHandler {
    * Check if error is retryable
    */
   public isRetryableError(error: ApiError): boolean {
-    const retryableCodes = [
+    const retryableCodes: ErrorCode[] = [
       ErrorCodes.NETWORK_ERROR,
       ErrorCodes.TIMEOUT_ERROR,
       ErrorCodes.CONNECTION_ERROR,
@@ -241,8 +248,8 @@ export class ErrorHandler {
       ErrorCodes.SERVICE_UNAVAILABLE,
       ErrorCodes.GATEWAY_TIMEOUT,
     ];
-    
-    return error.code ? retryableCodes.includes(error.code as any) : false;
+
+    return error.code ? retryableCodes.includes(error.code as ErrorCode) : false;
   }
 
   /**
@@ -250,7 +257,7 @@ export class ErrorHandler {
    */
   public getRetryDelay(_error: ApiError, attempt: number): number {
     if (!this.isRetryableError(_error)) return 0;
-    
+
     // Exponential backoff: 1s, 2s, 4s, 8s, 16s
     return Math.min(1000 * Math.pow(2, attempt - 1), 16000);
   }

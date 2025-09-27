@@ -10,7 +10,7 @@ export interface ApiErrorResponse {
   path?: string;
 }
 
-export interface ApiError {
+export interface ApiError extends Error {
   message: string;
   status?: number;
   code?: string;
@@ -25,7 +25,7 @@ export const ErrorCodes = {
   NETWORK_ERROR: 'NETWORK_ERROR',
   TIMEOUT_ERROR: 'TIMEOUT_ERROR',
   CONNECTION_ERROR: 'CONNECTION_ERROR',
-  
+
   // HTTP status codes
   BAD_REQUEST: 'BAD_REQUEST',
   UNAUTHORIZED: 'UNAUTHORIZED',
@@ -39,20 +39,20 @@ export const ErrorCodes = {
   BAD_GATEWAY: 'BAD_GATEWAY',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
   GATEWAY_TIMEOUT: 'GATEWAY_TIMEOUT',
-  
+
   // Authentication errors
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   TOKEN_EXPIRED: 'TOKEN_EXPIRED',
   TOKEN_INVALID: 'TOKEN_INVALID',
   ACCOUNT_LOCKED: 'ACCOUNT_LOCKED',
   ACCOUNT_DISABLED: 'ACCOUNT_DISABLED',
-  
+
   // Validation errors
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   REQUIRED_FIELD: 'REQUIRED_FIELD',
   INVALID_FORMAT: 'INVALID_FORMAT',
   DUPLICATE_ENTRY: 'DUPLICATE_ENTRY',
-  
+
   // Business logic errors
   INSUFFICIENT_PERMISSIONS: 'INSUFFICIENT_PERMISSIONS',
   RESOURCE_NOT_FOUND: 'RESOURCE_NOT_FOUND',
@@ -60,7 +60,7 @@ export const ErrorCodes = {
   QUOTA_EXCEEDED: 'QUOTA_EXCEEDED',
 } as const;
 
-export type ErrorCode = typeof ErrorCodes[keyof typeof ErrorCodes];
+export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
 
 export interface ErrorMessage {
   title: string;
@@ -89,7 +89,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, ErrorMessage> = {
     action: 'Retry',
     severity: 'error',
   },
-  
+
   // HTTP status codes
   [ErrorCodes.BAD_REQUEST]: {
     title: 'Invalid Request',
@@ -157,7 +157,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, ErrorMessage> = {
     action: 'Retry',
     severity: 'error',
   },
-  
+
   // Authentication errors
   [ErrorCodes.INVALID_CREDENTIALS]: {
     title: 'Invalid Credentials',
@@ -186,7 +186,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, ErrorMessage> = {
     message: 'Your account has been disabled. Please contact support.',
     severity: 'error',
   },
-  
+
   // Validation errors
   [ErrorCodes.VALIDATION_ERROR]: {
     title: 'Validation Error',
@@ -208,7 +208,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, ErrorMessage> = {
     message: 'This entry already exists.',
     severity: 'error',
   },
-  
+
   // Business logic errors
   [ErrorCodes.INSUFFICIENT_PERMISSIONS]: {
     title: 'Insufficient Permissions',

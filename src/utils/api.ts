@@ -1,21 +1,20 @@
-import axios, { AxiosError } from "axios";
-import ENV from "../config/constant";
-import { useAuthStore } from "@/store/useAuthStore";
-import { errorHandler } from "./errorHandler";
-import { ApiError } from "@/types/errors";
+import axios, { AxiosError } from 'axios';
+import ENV from '../config/constant';
+import { useAuthStore } from '@/store/useAuthStore';
+import { errorHandler } from './errorHandler';
 
 console.log('🚀 Creating API instance with baseURL:', ENV.BASE_URL);
 
 const api = axios.create({
   baseURL: ENV.BASE_URL,
-  headers: { "Content-Type": "application/json" },
+  headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
   withCredentials: true,
 });
 
 console.log('✅ API instance created. BaseURL:', api.defaults.baseURL);
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use(config => {
   // Access token from Zustand store if available (without React hooks)
   try {
     const token = useAuthStore.getState().token;
@@ -30,10 +29,10 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => {
+  response => {
     // If API wraps payload: { data, message }
-    if (response && typeof response.data === "object" && response.data !== null) {
-      if (Object.prototype.hasOwnProperty.call(response.data, "data")) {
+    if (response && typeof response.data === 'object' && response.data !== null) {
+      if (Object.prototype.hasOwnProperty.call(response.data, 'data')) {
         return response.data.data;
       }
     }
@@ -46,7 +45,7 @@ api.interceptors.response.use(
       logError: true,
       redirectOnAuthError: true,
     });
-    
+
     return Promise.reject(apiError);
   }
 );
