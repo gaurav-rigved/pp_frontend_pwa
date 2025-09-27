@@ -18,12 +18,21 @@ export interface ApiResponse<T = unknown> {
 }
 
 export interface AuthTokenResponse {
-  token: string;
-  user?: {
-    id: string;
-    name?: string;
-    email?: string;
+  user: {
+    userId: string;
+    email: string;
+    mobile: string;
+    username: string;
+    firstName: string;
+    lastName: string;
+    fullName: string;
+    userType: string;
+    lastLogin: string;
   };
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: string;
+  loginMethod: string;
 }
 
 export const authService = {

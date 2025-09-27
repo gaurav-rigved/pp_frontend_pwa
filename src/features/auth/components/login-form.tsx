@@ -14,6 +14,7 @@ export default function LoginForm() {
         requestOtp,
         verifyOtp,
         handleResendOtp,
+        handleBackToMobile,
         requestOtpMutation,
         verifyOtpMutation,
         resendOtpMutation,
@@ -53,6 +54,7 @@ export default function LoginForm() {
                             resendOtpMutation={resendOtpMutation}
                             verifyOtp={verifyOtp}
                             handleResendOtp={handleResendOtp}
+                            onBackToMobile={handleBackToMobile}
                         />
                     )}
                 </CardContent>

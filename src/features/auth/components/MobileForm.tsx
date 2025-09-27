@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type LoginFormData } from "../types/login";
 import { Link } from "react-router-dom";
+import { formatMobileWithCountryCode } from "@/utils/phoneUtils";
 
 interface MobileFormProps {
     data: LoginFormData;
@@ -14,9 +15,9 @@ interface MobileFormProps {
     requestOtpMutation: {
         mutate: (mobile: string) => void;
         isPending: boolean;
-        error: Error | null;
+        error: unknown;
     };
-    requestOtp: () => void;
+    requestOtp: (mobile: string) => void;
 }
 
 export default function MobileForm({
@@ -31,7 +32,9 @@ export default function MobileForm({
 
     const onSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        requestOtp();
+        // Send mobile number with +91 prefix to backend
+        const mobileWithCountryCode = formatMobileWithCountryCode(data.mobile);
+        requestOtp(mobileWithCountryCode);
     };
 
     return (
@@ -79,7 +82,7 @@ export default function MobileForm({
                         Sending OTP...
                     </>
                 ) : (
-                    "Continue"
+                    "Send OTP"
                 )}
             </Button>
 

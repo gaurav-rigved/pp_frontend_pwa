@@ -1,5 +1,3 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { CheckCircle2, Loader2, Phone, Mail } from "lucide-react"
@@ -8,40 +6,53 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 interface VerificationStepProps {
   userEmail: string
   userMobile: string
+  mobileOtp: string
+  setMobileOtp: (otp: string) => void
+  emailOtp: string
+  setEmailOtp: (otp: string) => void
+  mobileVerified: boolean
+  emailVerified: boolean
+  isVerifying: boolean
+  isMobileVerifying: boolean
+  onRequestMobileOtp: () => void
+  onVerifyMobile: () => void
+  onRequestEmailOtp: () => void
+  onVerifyEmail: () => void
+  requestMobileOtpMutation: any
+  verifyMobileOtpMutation: any
+  requestEmailOtpMutation: any
+  verifyEmailOtpMutation: any
 }
 
-export function VerificationStep({ userEmail, userMobile }: VerificationStepProps) {
-  const navigate = useNavigate()
-  const [mobileVerified, setMobileVerified] = useState(false)
-  const [emailVerified, setEmailVerified] = useState(false)
-  const [mobileOtp, setMobileOtp] = useState("")
-  const [emailOtp, setEmailOtp] = useState("")
-  const [isVerifying, setIsVerifying] = useState(false)
-  const [isMobileVerifying, setIsMobileVerifying] = useState(false)
+export function VerificationStep({ 
+  userEmail, 
+  userMobile, 
+  mobileOtp, 
+  setMobileOtp, 
+  emailOtp, 
+  setEmailOtp, 
+  mobileVerified, 
+  emailVerified, 
+  isVerifying, 
+  isMobileVerifying, 
+  onRequestMobileOtp, 
+  onVerifyMobile, 
+  onRequestEmailOtp, 
+  onVerifyEmail,
+  requestMobileOtpMutation,
+  verifyMobileOtpMutation,
+  requestEmailOtpMutation,
+  verifyEmailOtpMutation
+}: VerificationStepProps) {
 
   const handleVerifyMobile = async () => {
     if (mobileOtp.length !== 6) return
-    
-    setIsMobileVerifying(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    setMobileVerified(true)
-    setIsMobileVerifying(false)
+    onVerifyMobile()
   }
 
   const handleVerifyEmail = async () => {
     if (emailOtp.length !== 6) return
-    
-    setIsVerifying(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    setEmailVerified(true)
-    setIsVerifying(false)
-    
-    // Navigate to login after successful verification
-    setTimeout(() => {
-      navigate('/login')
-    }, 1000)
+    onVerifyEmail()
   }
 
   // Format mobile for display (mask middle digits)
@@ -99,12 +110,17 @@ export function VerificationStep({ userEmail, userMobile }: VerificationStepProp
                 {/* Mobile OTP Input - Inside the card */}
                 {!mobileVerified && (
                   <div className="space-y-4">
+                    {requestMobileOtpMutation.isPending && (
+                      <div className="text-center py-2">
+                        <p className="text-xs text-blue-600">Sending OTP...</p>
+                      </div>
+                    )}
                     <div className="flex justify-center">
                       <InputOTP
                         maxLength={6}
                         value={mobileOtp}
                         onChange={(val) => setMobileOtp(val.replace(/\D/g, "").slice(0, 6))}
-                        disabled={isMobileVerifying}
+                        disabled={isMobileVerifying || requestMobileOtpMutation.isPending}
                       >
                         <InputOTPGroup className="gap-1 sm:gap-2 max-[360px]:gap-0.5">
                           <InputOTPSlot index={0} className="h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500" />
@@ -117,12 +133,19 @@ export function VerificationStep({ userEmail, userMobile }: VerificationStepProp
                       </InputOTP>
                     </div>
                       <div className="flex justify-end">
-                      <span className="text-xs text-gray-500">Resend in: 12 sec</span>
+                      <Button
+                        variant="link"
+                        onClick={onRequestMobileOtp}
+                        disabled={requestMobileOtpMutation.isPending}
+                        className="text-xs text-blue-600 p-0 h-auto"
+                      >
+                        {requestMobileOtpMutation.isPending ? "Sending..." : "Resend OTP"}
+                      </Button>
                     </div>
                     <div className="flex justify-center">
                       <Button 
                         onClick={handleVerifyMobile}
-                        disabled={mobileOtp.length !== 6 || isMobileVerifying}
+                        disabled={mobileOtp.length !== 6 || isMobileVerifying || requestMobileOtpMutation.isPending}
                         className="w-full h-11 sm:h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm font-medium border border-blue-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200"
                         variant="outline"
                       >
@@ -178,12 +201,17 @@ export function VerificationStep({ userEmail, userMobile }: VerificationStepProp
                 {/* Email OTP Input - Inside the card when mobile is verified */}
                 {mobileVerified && !emailVerified && (
                   <div className="space-y-4">
+                    {requestEmailOtpMutation.isPending && (
+                      <div className="text-center py-2">
+                        <p className="text-xs text-blue-600">Sending OTP...</p>
+                      </div>
+                    )}
                     <div className="flex justify-center">
                       <InputOTP
                         maxLength={6}
                         value={emailOtp}
                         onChange={(val) => setEmailOtp(val.replace(/\D/g, "").slice(0, 6))}
-                        disabled={isVerifying}
+                        disabled={isVerifying || requestEmailOtpMutation.isPending}
                       >
                         <InputOTPGroup className="gap-1 sm:gap-2 max-[360px]:gap-0.5">
                           <InputOTPSlot index={0} className="h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500" />
@@ -195,13 +223,20 @@ export function VerificationStep({ userEmail, userMobile }: VerificationStepProp
                         </InputOTPGroup>
                       </InputOTP>
                     </div>
-                         <div className="flex justify-end">
-                      <span className="text-xs text-gray-500">Resend in: 39 sec</span>
+                    <div className="flex justify-end">
+                      <Button
+                        variant="link"
+                        onClick={onRequestEmailOtp}
+                        disabled={requestEmailOtpMutation.isPending}
+                        className="text-xs text-blue-600 p-0 h-auto"
+                      >
+                        {requestEmailOtpMutation.isPending ? "Sending..." : "Resend OTP"}
+                      </Button>
                     </div>
                     <div className="flex justify-center">
                       <Button 
                         onClick={handleVerifyEmail}
-                        disabled={emailOtp.length !== 6 || isVerifying}
+                        disabled={emailOtp.length !== 6 || isVerifying || requestEmailOtpMutation.isPending}
                         className="w-full h-11 sm:h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm font-medium border border-blue-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200"
                         variant="outline"
                       >

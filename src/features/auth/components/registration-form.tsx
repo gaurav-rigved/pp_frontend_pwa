@@ -7,19 +7,37 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { SignUpSchema, type SignUpFormData } from "../types/signup"
+import { type SignUpFormData } from "../types/signup"
 import { Link } from "react-router-dom"
 import { VerificationStep } from "./verification-step"
+import { useSignup } from "../hooks/useSignup"
 
 export function RegistrationForm() {
-  const [formData, setFormData] = useState<SignUpFormData>({
-    firstName: "",
-    lastName: "",
-    mobileNumber: "",
-    emailId: "",
-    agreeToTerms: false,
-  })
-  const [errors, setErrors] = useState<Partial<Record<keyof SignUpFormData, string>>>({})
+  const {
+    formData,
+    setFormData,
+    errors,
+    validateField,
+    validateAll,
+    mobileOtp,
+    setMobileOtp,
+    emailOtp,
+    setEmailOtp,
+    mobileVerified,
+    emailVerified,
+    isVerifying,
+    isMobileVerifying,
+    handleSignup,
+    handleRequestMobileOtp,
+    handleVerifyMobile,
+    handleRequestEmailOtp,
+    handleVerifyEmail,
+    requestMobileOtpMutation,
+    verifyMobileOtpMutation,
+    requestEmailOtpMutation,
+    verifyEmailOtpMutation,
+  } = useSignup();
+
   const [summaryVisible, setSummaryVisible] = useState(false)
   const [showVerification, setShowVerification] = useState(false)
 
@@ -30,34 +48,6 @@ export function RegistrationForm() {
     }))
   }
 
-  const validateAll = (data: SignUpFormData) => {
-    const result = SignUpSchema.safeParse(data)
-    if (result.success) {
-      setErrors({})
-      return true
-    }
-    const flat = result.error.flatten()
-    setErrors({
-      firstName: flat.fieldErrors.firstName?.[0],
-      lastName: flat.fieldErrors.lastName?.[0],
-      mobileNumber: flat.fieldErrors.mobileNumber?.[0],
-      emailId: flat.fieldErrors.emailId?.[0],
-      agreeToTerms: flat.fieldErrors.agreeToTerms?.[0],
-    })
-    return false
-  }
-
-  const validateField = (field: keyof SignUpFormData) => {
-    const result = SignUpSchema.safeParse(formData)
-    if (result.success) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }))
-      return
-    }
-  const flat = result.error.flatten()
-  const fieldErrors = flat.fieldErrors as Record<keyof SignUpFormData, string[] | undefined>
-  const msg = fieldErrors[field]?.[0]
-    setErrors((prev) => ({ ...prev, [field]: msg }))
-  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,7 +56,7 @@ export function RegistrationForm() {
       return
     }
     setSummaryVisible(false)
-    // Simulate successful registration
+    handleSignup()
     setShowVerification(true)
   }
 
@@ -76,6 +66,22 @@ export function RegistrationForm() {
       <VerificationStep
         userEmail={formData.emailId}
         userMobile={`+91${formData.mobileNumber}`}
+        mobileOtp={mobileOtp}
+        setMobileOtp={setMobileOtp}
+        emailOtp={emailOtp}
+        setEmailOtp={setEmailOtp}
+        mobileVerified={mobileVerified}
+        emailVerified={emailVerified}
+        isVerifying={isVerifying}
+        isMobileVerifying={isMobileVerifying}
+        onRequestMobileOtp={handleRequestMobileOtp}
+        onVerifyMobile={handleVerifyMobile}
+        onRequestEmailOtp={handleRequestEmailOtp}
+        onVerifyEmail={handleVerifyEmail}
+        requestMobileOtpMutation={requestMobileOtpMutation}
+        verifyMobileOtpMutation={verifyMobileOtpMutation}
+        requestEmailOtpMutation={requestEmailOtpMutation}
+        verifyEmailOtpMutation={verifyEmailOtpMutation}
       />
     )
   }

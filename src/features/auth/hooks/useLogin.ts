@@ -6,11 +6,12 @@ import { authService } from "../services/auth.service";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/types/errors";
+import { formatMobileWithCountryCode } from "@/utils/phoneUtils";
 
 export const useLogin = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { setToken } = useAuthStore();
+    const { setToken, setUser } = useAuthStore();
     const { toast } = useToast();
 
     const [stage, setStage] = useState<"mobile" | "otp">("mobile");
@@ -47,29 +48,35 @@ export const useLogin = () => {
     const requestOtpMutation = useMutation({
         mutationKey: ['auth', 'requestOtp'],
         mutationFn: (mobile: string) => authService.requestOtp(mobile),
-        onSuccess: (response) => {
-            if (response.success) {
-                setStage("otp");
-                setResendTimer(30); // Start 30 second timer
-                toast.success("OTP sent successfully", {
-                    description: "Please check your mobile for the verification code"
+        onSuccess: (_response) => {
+            // Always proceed to OTP screen if we get here (onSuccess means no error)
+            setStage("otp");
+            setResendTimer(30); // Start 30 second timer
+            toast.success("OTP sent successfully", {
+                description: "Please check your mobile and enter the 6-digit code below"
+            });
+            // Start countdown timer
+            const timer = setInterval(() => {
+                setResendTimer((prev) => {
+                    if (prev <= 1) {
+                        clearInterval(timer);
+                        return 0;
+                    }
+                    return prev - 1;
                 });
-                // Start countdown timer
-                const timer = setInterval(() => {
-                    setResendTimer((prev) => {
-                        if (prev <= 1) {
-                            clearInterval(timer);
-                            return 0;
-                        }
-                        return prev - 1;
-                    });
-                }, 1000);
-            }
+            }, 1000);
         },
         onError: (error: ApiError) => {
-            // Error handling is already done by the API interceptor
-            // This is just for any additional component-specific handling
-            console.error('Request OTP error:', error);
+            // Display specific error message to user
+            if (error.message) {
+                toast.error("OTP Request Failed", {
+                    description: error.message
+                });
+            } else {
+                toast.error("OTP Request Failed", {
+                    description: "Please check your mobile number and try again"
+                });
+            }
         },
     });
 
@@ -80,9 +87,16 @@ export const useLogin = () => {
             authService.verifyOtp(mobile, otp),
         onSuccess: (response) => {
             if (response.success && response.data) {
-                setToken(response.data.token);
+                // Store the access token
+                setToken(response.data.accessToken);
+                // Store user information
+                setUser({
+                    id: response.data.user.userId,
+                    name: response.data.user.fullName,
+                    email: response.data.user.email,
+                });
                 toast.success("Login successful", {
-                    description: "Welcome to EduFund Partner Portal"
+                    description: `Welcome back, ${response.data.user.firstName}!`
                 });
                 // Redirect to the page they were trying to access, or home
                 const from = location.state?.from?.pathname || "/";
@@ -90,8 +104,16 @@ export const useLogin = () => {
             }
         },
         onError: (error: ApiError) => {
-            // Error handling is already done by the API interceptor
-            console.error('Verify OTP error:', error);
+            // Display specific error message to user
+            if (error.message) {
+                toast.error("OTP Verification Failed", {
+                    description: error.message
+                });
+            } else {
+                toast.error("OTP Verification Failed", {
+                    description: "Please check your OTP and try again"
+                });
+            }
         },
     });
 
@@ -117,25 +139,44 @@ export const useLogin = () => {
             }
         },
         onError: (error: ApiError) => {
-            // Error handling is already done by the API interceptor
-            console.error('Resend OTP error:', error);
+            // Display specific error message to user
+            if (error.message) {
+                toast.error("Resend OTP Failed", {
+                    description: error.message
+                });
+            } else {
+                toast.error("Resend OTP Failed", {
+                    description: "Please try again later"
+                });
+            }
         },
     });
 
-    const requestOtp = () => {
+    const requestOtp = (mobileWithCountryCode?: string) => {
         const ok = validate("mobile");
         if (!ok) return;
-        requestOtpMutation.mutate(data.mobile);
+        // Use provided mobile with country code or format with +91 prefix
+        const mobileToSend = mobileWithCountryCode || formatMobileWithCountryCode(data.mobile);
+        requestOtpMutation.mutate(mobileToSend);
     };
 
     const verifyOtp = () => {
         const ok = validate("otp");
         if (!ok) return;
-        verifyOtpMutation.mutate({ mobile: data.mobile, otp: data.otp });
+        // Send mobile number with +91 prefix to backend
+        const mobileWithCountryCode = formatMobileWithCountryCode(data.mobile);
+        verifyOtpMutation.mutate({ mobile: mobileWithCountryCode, otp: data.otp });
     };
 
     const handleResendOtp = () => {
-        resendOtpMutation.mutate(data.mobile);
+        // Send mobile number with +91 prefix to backend
+        const mobileWithCountryCode = formatMobileWithCountryCode(data.mobile);
+        resendOtpMutation.mutate(mobileWithCountryCode);
+    };
+
+    const handleBackToMobile = () => {
+        setStage("mobile");
+        setData(prev => ({ ...prev, otp: "" })); // Clear OTP when going back
     };
 
     return {
@@ -148,6 +189,7 @@ export const useLogin = () => {
         requestOtp,
         verifyOtp,
         handleResendOtp,
+        handleBackToMobile,
         // Mutation states
         requestOtpMutation,
         verifyOtpMutation,
