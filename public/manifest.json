@@ -1,0 +1,88 @@
+{
+  "name": "EduFund Partner Platform",
+  "short_name": "EduFund",
+  "description": "EduFund Partner Platform - Your gateway to educational financing and mutual fund investments",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e40af",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "categories": ["finance", "education", "business"],
+  "icons": [
+    {
+      "src": "/src/assets/images/landing/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/src/assets/images/landing/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/src/assets/images/landing/logo.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/src/assets/images/landing/logo.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/src/assets/images/landing/logo.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/src/assets/images/landing/logo.png",
+      "sizes": "48x48",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/src/assets/images/landing/dashboard-snippet.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "EduFund Dashboard"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Education Loan",
+      "short_name": "Edu Loan",
+      "description": "Access education loan services",
+      "url": "/edu-loan",
+      "icons": [
+        {
+          "src": "/src/assets/images/landing/logo.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Mutual Fund",
+      "short_name": "Mutual Fund",
+      "description": "Access mutual fund services",
+      "url": "/mutual-fund",
+      "icons": [
+        {
+          "src": "/src/assets/images/landing/logo.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}
