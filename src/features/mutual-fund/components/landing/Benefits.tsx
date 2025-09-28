@@ -12,25 +12,25 @@ export default function Benefits() {
   ];
 
   return (
-    <section className='py-12 sm:py-16'>
-      <div className='mx-auto max-w-screen-2xl px-4 sm:px-6'>
+    <section className='py-12 sm:py-16 bg-white'>
+      <div className='px-8 sm:px-10'>
         <h3 className='mb-8 text-center text-xl font-bold text-slate-900 sm:text-xl'>
           Earn more. Spend less.
         </h3>
-        <div className='grid grid-cols-1 items-start gap-8 md:grid-cols-2'>
-          <ul className='space-y-3'>
+        <div className='grid grid-cols-1 items-start gap-8 md:grid-cols-5'>
+          <ul className='space-y-3 md:col-span-3'>
             {points.map(p => (
               <li key={p} className='flex items-start gap-3'>
                 <CheckSquare2Icon className='mt-0.5 size-5 shrink-0 text-green-400' />
-                <span className='text-sm text-slate-700'>{p}</span>
+                <span className='text-base text-slate-700'>{p}</span>
               </li>
             ))}
           </ul>
-          <div className='mx-auto w-full max-w-md rounded-xl border border-[var(--ef-card)] bg-white p-4 shadow-sm'>
+          <div className=' w-full  md:col-span-2 md:justify-end'>
             <img
               src={dashboardSnippet}
               alt='Sample dashboard preview'
-              className='h-48 w-full rounded-lg object-cover'
+              className='w-full max-w-[420px] h-auto rounded-xl '
             />
           </div>
         </div>

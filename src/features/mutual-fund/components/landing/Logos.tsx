@@ -11,7 +11,7 @@ export default function Logos() {
   ];
   return (
     <section className='py-12 sm:py-16'>
-      <div className='mx-auto max-w-screen-2xl px-4 sm:px-6'>
+      <div className='px-8 sm:px-10'>
         <h3 className='text-center text-lg font-semibold text-slate-900'>
           One platform. 5,000+ regular mutual funds!
         </h3>

@@ -26,19 +26,33 @@ export default function WhyChoose() {
   ];
 
   return (
-    <section className='py-12 sm:py-16'>
-      <div className='mx-auto max-w-screen-2xl px-4 sm:px-6'>
+    <section className='py-12 sm:py-16 bg-[#FDFAFF]'>
+      <div className='px-8 sm:px-10'>
         <h2 className='mb-6 text-center text-xl font-semibold text-[var(--ef-primary)] sm:mb-10 sm:text-2xl'>
           Why choose EduFund for mutual funds?
         </h2>
-        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-          {items.map(({ title, desc }) => (
+        {/* First row with 3 cards */}
+        <div className='mx-auto grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+          {items.slice(0, 3).map(({ title, desc }) => (
             <Card key={title} className='border-[var(--ef-card)] bg-white'>
               <CardHeader>
-                <div className='flex items-center gap-3'>
-                  <CheckCircle2 className='mt-0.5 size-7 shrink-0 text-green-300' />
-                  <CardTitle className='text-base font-semibold'>{title}</CardTitle>
-                </div>
+                <CheckCircle2 className='mb-3 size-7 shrink-0 text-green-400' />
+                <CardTitle className='text-base font-semibold'>{title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className='text-sm text-slate-600'>{desc}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Second row centered with 2 cards */}
+        <div className='mx-auto mt-4 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2'>
+          {items.slice(3).map(({ title, desc }) => (
+            <Card key={title} className='border-[var(--ef-card)] bg-white'>
+              <CardHeader>
+                <CheckCircle2 className='mb-3 size-7 shrink-0 text-green-400' />
+                <CardTitle className='text-base font-semibold'>{title}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className='text-sm text-slate-600'>{desc}</p>

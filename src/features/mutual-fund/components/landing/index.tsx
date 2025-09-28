@@ -27,7 +27,7 @@ export default function LandingIndex() {
 
   switch (currentScreen) {
     case 'landing':
-      return <FullLanding onBack={handleBackToDefault} />;
+      return <FullLanding />;
     case 'onboarding':
       return <OnboardingForm onComplete={handleOnboardingComplete} />;
     case 'dashboard':

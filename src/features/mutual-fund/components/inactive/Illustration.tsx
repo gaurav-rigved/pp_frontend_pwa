@@ -2,10 +2,10 @@ import walletIcon from '@/assets/Wallet.png';
 
 export default function Illustration() {
   return (
-    <div className='flex justify-center lg:justify-end'>
+    <div className='absolute top-6 right-6'>
       <div className='relative'>
-        <div className='w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-xl flex items-center justify-center shadow-md'>
-          <img src={walletIcon} alt='Wallet Icon' className='w-12 h-12 object-contain' />
+        <div className='w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center shadow-md'>
+          <img src={walletIcon} alt='Wallet Icon' className='w-10 h-10 object-contain' />
         </div>
         {/* Arrow pointing up */}
         <div className='absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center'>

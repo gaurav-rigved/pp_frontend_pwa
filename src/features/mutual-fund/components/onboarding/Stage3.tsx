@@ -11,8 +11,8 @@ export default function Stage3({ onNext, onPrevious }: Omit<Stage3Props, 'data' 
   const upiPaymentUrl = 'upi://pay?pa=9833293260@ybl&pn=hasan%20Khan&am=11&cu=INR';
 
   return (
-    <Card className='bg-white shadow-sm rounded-2xl'>
-      <CardContent className='py-6 px-6 md:px-8'>
+    <Card className='bg-white shadow-sm rounded-2xl w-full'>
+      <CardContent className='py-6 px-6'>
         <div className='space-y-4'>
           {/* Stage Title */}
           <div className='flex items-center gap-3'>
@@ -27,41 +27,34 @@ export default function Stage3({ onNext, onPrevious }: Omit<Stage3Props, 'data' 
             </div>
           </div>
 
-          {/* Payment Section */}
+          {/* Payment Section - Left-aligned compact design */}
           <div className='bg-white rounded-lg p-4 border border-gray-100'>
-            <div className='text-center space-y-3'>
+            <div className='space-y-4'>
               {/* Payment Amount */}
-              <div className='text-xl font-semibold text-slate-900'>Pay ₹11.00</div>
+              <div className='text-lg font-semibold text-slate-900'>Pay ₹11.00</div>
 
               {/* UPI Instructions */}
               <div className='space-y-3'>
                 <p className='text-sm text-slate-600'>Scan QR code with any UPI app</p>
 
-                {/* UPI App Logos */}
-                <div className='flex justify-center gap-2'>
+                {/* UPI App Logos - Left aligned */}
+                <div className='flex gap-2'>
                   <img
                     src={paymentAppsIcon}
                     alt='UPI Payment Apps'
-                    className='h-6 w-auto object-contain'
+                    className='h-5 w-auto object-contain'
                   />
                 </div>
 
-                {/* QR Code - Desktop */}
-                <div className='hidden md:flex justify-center'>
-                  <div className='w-36 h-36 bg-white rounded-lg flex items-center justify-center border-2 border-gray-200 p-2'>
+                {/* QR Code - Left aligned, compact size */}
+                <div className='flex'>
+                  <div className='w-24 h-24 bg-white rounded-lg flex items-center justify-center border-2 border-gray-200 p-1'>
                     <QRCode
                       value={upiPaymentUrl}
-                      size={140}
+                      size={90}
                       style={{ height: 'auto', maxWidth: '100%', width: '100%' }}
                     />
                   </div>
-                </div>
-
-                {/* Mobile UPI Button */}
-                <div className='md:hidden'>
-                  <Button className='bg-[var(--ef-primary)] hover:bg-[var(--ef-primary)]/90 text-white px-6 py-2'>
-                    Select UPI app
-                  </Button>
                 </div>
               </div>
 
@@ -79,7 +72,7 @@ export default function Stage3({ onNext, onPrevious }: Omit<Stage3Props, 'data' 
         </div>
 
         {/* Navigation Buttons */}
-        <div className='mt-6 flex flex-col sm:flex-row justify-between gap-3'>
+        <div className='mt-4 flex flex-col sm:flex-row justify-between gap-3'>
           <Button
             variant='outline'
             onClick={onPrevious}

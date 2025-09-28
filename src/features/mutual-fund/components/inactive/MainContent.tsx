@@ -5,9 +5,9 @@ interface MainContentProps {
 
 export default function MainContent({ onLearnMore, onActivate }: MainContentProps) {
   return (
-    <div className='space-y-4 '>
+    <div className='space-y-4 pr-20'>
       <div>
-        <h1 className='text-2xl font-bold text-slate-900 mb-3'>Mutual funds.</h1>
+        <h1 className='text-3xl font-bold text-slate-900 mb-3'>Mutual funds</h1>
         <p className='text-base text-slate-600'>
           Ready to boost your income? Activate mutual funds on EduFund and start earning high
           commissions.
