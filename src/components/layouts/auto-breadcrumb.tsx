@@ -1,69 +1,86 @@
-import { useMemo } from "react"
-import { Link, useLocation } from "react-router-dom"
-import { Home as HomeIcon, ChevronRight } from "lucide-react"
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
+import { useMemo } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Home as HomeIcon, ChevronRight } from 'lucide-react';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 
 // Friendly labels for known routes. Add more as needed.
 const LABELS: Record<string, string> = {
-  "/": "Home",
-  "/mutual-fund": "Mutual Funds",
-  "/edu-loan": "Education Loan",
-  "/dashboard": "Dashboard",
-  "/settings": "Settings",
-  "/profile": "Profile",
-  "/help": "Help",
-"/clients": "Clients",
-"/proposal": "Proposal", 
-"/transactions": "Transactions",
-"/earnings": "Earnings",
-"/payout": "Payout",
+  '/': 'Home',
+  '/mutual-fund': 'Mutual Funds',
+  '/edu-loan': 'Education Loan',
+  '/dashboard': 'Dashboard',
+  '/settings': 'Settings',
+  '/profile': 'Profile',
+  '/help': 'Help',
+  '/clients': 'Clients',
+  '/proposal': 'Proposal',
+  '/transactions': 'Transactions',
+  '/earnings': 'Earnings',
+  '/payout': 'Payout',
   // Add more known routes here
+};
+
+// Special handling for dynamic routes
+function getDynamicLabel(path: string): string | null {
+  // Handle client detail route: /mutual-fund/clients/:clientId
+  if (path.match(/^\/mutual-fund\/clients\/[^/]+$/)) {
+    return 'Client details';
+  }
+
+  // Add more dynamic route patterns here
+  return null;
 }
 
 function toTitleCase(slug: string) {
-  return slug
-    .replace(/[-_]/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase())
+  return slug.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
 export default function AutoBreadcrumb() {
-  const location = useLocation()
+  const location = useLocation();
 
   const crumbs = useMemo(() => {
-    const { pathname } = location
-    const segments = pathname.split("/").filter(Boolean)
+    const { pathname } = location;
+    const segments = pathname.split('/').filter(Boolean);
 
-    const paths: { href: string; label: string }[] = []
-    let acc = ""
+    const paths: { href: string; label: string }[] = [];
+    let acc = '';
 
     // Always include root as first item
-    paths.push({ href: "/", label: LABELS["/"] || "Home" })
+    paths.push({ href: '/', label: LABELS['/'] || 'Home' });
 
-    segments.forEach((seg) => {
-      acc += `/${seg}`
-      const label = LABELS[acc] || toTitleCase(seg)
-      paths.push({ href: acc, label })
-    })
+    segments.forEach(seg => {
+      acc += `/${seg}`;
+      const dynamicLabel = getDynamicLabel(acc);
+      const label = dynamicLabel || LABELS[acc] || toTitleCase(seg);
+      paths.push({ href: acc, label });
+    });
 
-    return paths
-  }, [location])
+    return paths;
+  }, [location]);
 
   // Last item is current page
-  const lastIndex = crumbs.length - 1
+  const lastIndex = crumbs.length - 1;
 
   return (
-    <nav className="bg-white border-b border-gray-200 py-3">
-      <div className="mx-auto max-w-screen-2xl px-4 sm:px-6">
+    <nav className='bg-white border-b border-gray-200 py-3'>
+      <div className='mx-auto max-w-screen-2xl px-4 sm:px-6'>
         <Breadcrumb>
           <BreadcrumbList>
             {crumbs.map((c, idx) => {
-              const isLast = idx === lastIndex
+              const isLast = idx === lastIndex;
               return (
                 <BreadcrumbItem key={c.href}>
                   {idx === 0 ? (
                     <BreadcrumbLink asChild>
-                      <Link to={c.href} className="flex items-center gap-1">
-                        <HomeIcon className="h-4 w-4" />
+                      <Link to={c.href} className='flex items-center gap-1'>
+                        <HomeIcon className='h-4 w-4' />
                         {c.label}
                       </Link>
                     </BreadcrumbLink>
@@ -76,15 +93,15 @@ export default function AutoBreadcrumb() {
                   )}
                   {idx < lastIndex && (
                     <BreadcrumbSeparator>
-                      <ChevronRight className="h-4 w-4" />
+                      <ChevronRight className='h-4 w-4' />
                     </BreadcrumbSeparator>
                   )}
                 </BreadcrumbItem>
-              )
+              );
             })}
           </BreadcrumbList>
         </Breadcrumb>
       </div>
     </nav>
-  )
+  );
 }
