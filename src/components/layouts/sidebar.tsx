@@ -45,6 +45,13 @@ export default function AppLayout({ children }: AppSidebarProps) {
   const isParentActive = (paths: string[]) =>
     paths.some(path => location.pathname.startsWith(path));
 
+  // Helper function to check if a submenu item is active (including nested routes)
+  const isSubMenuActive = (path: string) => {
+    if (location.pathname === path) return true;
+    // Check if current path starts with the submenu path (for nested routes)
+    return location.pathname.startsWith(path + '/');
+  };
+
   // Save dropdown states to localStorage when they change
   React.useEffect(() => {
     localStorage.setItem('sidebar-mf-open', JSON.stringify(mfOpen));
@@ -80,7 +87,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
             variant='sidebar'
             className='bg-white relative z-[60]'
           >
-            <SidebarContent className='overflow-y-auto p-0'>
+            <SidebarContent className='overflow-y-auto p-0 pb-4 scrollbar-hide'>
               {/* Brand bar */}
 
               <SidebarGroup>
@@ -145,7 +152,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                               onClick={() => handleNavigation('/mutual-fund/clients')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/mutual-fund/clients') &&
+                                isSubMenuActive('/mutual-fund/clients') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >
@@ -157,7 +164,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                               onClick={() => handleNavigation('/mutual-fund/proposal')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/mutual-fund/proposal') &&
+                                isSubMenuActive('/mutual-fund/proposal') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >
@@ -169,7 +176,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                               onClick={() => handleNavigation('/mutual-fund/transactions')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/mutual-fund/transactions') &&
+                                isSubMenuActive('/mutual-fund/transactions') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >
@@ -181,7 +188,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                               onClick={() => handleNavigation('/mutual-fund/earnings')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/mutual-fund/earnings') &&
+                                isSubMenuActive('/mutual-fund/earnings') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >
@@ -193,7 +200,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                               onClick={() => handleNavigation('/mutual-fund/payout')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/mutual-fund/payout') &&
+                                isSubMenuActive('/mutual-fund/payout') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >
@@ -207,7 +214,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                 </SidebarGroupContent>
               </SidebarGroup>
 
-              <SidebarGroup>
+              <SidebarGroup className='mb-4'>
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <SidebarMenuItem>
@@ -249,7 +256,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                               onClick={() => handleNavigation('/edu-loan/leads')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/edu-loan/leads') &&
+                                isSubMenuActive('/edu-loan/leads') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >
@@ -261,7 +268,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                               onClick={() => handleNavigation('/edu-loan/earnings')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/edu-loan/earnings') &&
+                                isSubMenuActive('/edu-loan/earnings') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >
@@ -273,7 +280,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
                               onClick={() => handleNavigation('/edu-loan/payout')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/edu-loan/payout') &&
+                                isSubMenuActive('/edu-loan/payout') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >

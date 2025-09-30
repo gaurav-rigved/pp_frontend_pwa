@@ -13,28 +13,58 @@ import {
 // Friendly labels for known routes. Add more as needed.
 const LABELS: Record<string, string> = {
   '/': 'Home',
+  '/profile': 'Profile',
+
+  // Mutual Fund routes
   '/mutual-fund': 'Mutual Funds',
+  '/mutual-fund/clients': 'Clients',
+  '/mutual-fund/proposal': 'Proposal',
+  '/mutual-fund/transactions': 'Transactions',
+  '/mutual-fund/earnings': 'Earnings',
+  '/mutual-fund/payout': 'Payout',
+
+  // Education Loan routes
   '/edu-loan': 'Education Loan',
+  '/edu-loan/leads': 'Leads',
+  '/edu-loan/leads/new': 'Add Lead',
+  '/edu-loan/earnings': 'Earnings',
+  '/edu-loan/payout': 'Payout',
+
+  // Auth routes
+  '/login': 'Login',
+  '/signup': 'Sign Up',
+
+  // Common terms
   '/dashboard': 'Dashboard',
   '/settings': 'Settings',
-  '/profile': 'Profile',
   '/help': 'Help',
   '/clients': 'Clients',
   '/proposal': 'Proposal',
   '/transactions': 'Transactions',
   '/earnings': 'Earnings',
   '/payout': 'Payout',
-  // Add more known routes here
+  '/leads': 'Leads',
 };
 
 // Special handling for dynamic routes
 function getDynamicLabel(path: string): string | null {
   // Handle client detail route: /mutual-fund/clients/:clientId
   if (path.match(/^\/mutual-fund\/clients\/[^/]+$/)) {
-    return 'Client details';
+    return 'Client Details';
   }
 
-  // Add more dynamic route patterns here
+  // Handle lead detail route: /edu-loan/leads/:leadId (if exists)
+  if (path.match(/^\/edu-loan\/leads\/[^/]+$/)) {
+    return 'Lead Details';
+  }
+
+  // Handle any other dynamic routes with IDs
+  if (path.match(/\/[^/]+\/[^/]+\/[^/]+$/)) {
+    const segments = path.split('/');
+    const parent = segments[segments.length - 2];
+    return `${toTitleCase(parent)} Details`;
+  }
+
   return null;
 }
 
