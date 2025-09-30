@@ -178,3 +178,26 @@ export interface ProfileApiResponse {
     lastUpdated: string;
   };
 }
+
+// Update personal details request
+export interface UpdatePersonalDetailsRequest {
+  personalDetails: {
+    firstName: string;
+    lastName: string;
+    mobile: string;
+    dob: string;
+  };
+}
+
+// GST details request
+export interface UpdateGstDetailsRequest {
+  gstNumber: string;
+  businessName: string;
+}
+
+// API response for updates
+export interface UpdateApiResponse {
+  success: boolean;
+  message: string;
+  timestamp: string;
+}

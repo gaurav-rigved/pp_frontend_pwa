@@ -1,5 +1,7 @@
 import { SectionShell } from './SectionShell';
 import { DetailRow } from './DetailRow';
+import { EditPersonalDetailsDialog } from './EditPersonalDetailsDialog';
+import { AddGstDialog } from './AddGstDialog';
 import { Partner } from '../types/profile';
 import { formatDate, formatAddress } from '../utils/formatters';
 
@@ -41,7 +43,16 @@ export function BasicDetailsSection({ partner, isLoading }: BasicDetailsSectionP
   const formattedDob = basicDetails.dob ? formatDate(basicDetails.dob) : 'Not provided';
 
   return (
-    <SectionShell title='Basic details' defaultOpen>
+    <SectionShell
+      title='Basic details'
+      defaultOpen
+      action={
+        <div className='flex gap-2'>
+          <EditPersonalDetailsDialog partner={partner} />
+          <AddGstDialog partner={partner} />
+        </div>
+      }
+    >
       <div className='grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6'>
         <div className='space-y-3 text-sm'>
           <DetailRow label='Mobile number:' value={basicDetails.mobile} />
