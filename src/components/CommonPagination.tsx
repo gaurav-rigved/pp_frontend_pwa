@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/select';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-interface ClientsPaginationProps {
+interface CommonPaginationProps {
   currentPage: number;
   totalPages: number;
   itemsPerPage: number;
@@ -16,49 +16,35 @@ interface ClientsPaginationProps {
   onItemsPerPageChange: (itemsPerPage: number) => void;
 }
 
-export default function ClientsPagination({
+export default function CommonPagination({
   currentPage,
   totalPages,
   itemsPerPage,
   onPageChange,
   onItemsPerPageChange,
-}: ClientsPaginationProps) {
+}: CommonPaginationProps) {
   const generatePageNumbers = () => {
-    const pages = [];
+    const pages: Array<number | string> = [];
     const maxVisiblePages = 7;
 
     if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
     } else {
-      // Always show first page
       pages.push(1);
-
       if (currentPage <= 4) {
-        // Show first 5 pages + ellipsis + last page
-        for (let i = 2; i <= 5; i++) {
-          pages.push(i);
-        }
+        for (let i = 2; i <= 5; i++) pages.push(i);
         pages.push('...');
         pages.push(totalPages);
       } else if (currentPage >= totalPages - 3) {
-        // Show first page + ellipsis + last 5 pages
         pages.push('...');
-        for (let i = totalPages - 4; i <= totalPages; i++) {
-          pages.push(i);
-        }
+        for (let i = totalPages - 4; i <= totalPages; i++) pages.push(i);
       } else {
-        // Show first page + ellipsis + current-1, current, current+1 + ellipsis + last page
         pages.push('...');
-        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
-          pages.push(i);
-        }
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i);
         pages.push('...');
         pages.push(totalPages);
       }
     }
-
     return pages;
   };
 
@@ -66,7 +52,7 @@ export default function ClientsPagination({
 
   return (
     <div className='flex justify-end'>
-      {/* Mobile Pagination */}
+      {/* Mobile */}
       <div className='flex items-center sm:hidden'>
         <div className='flex items-center border border-gray-200 rounded-md overflow-hidden'>
           <Button
@@ -78,12 +64,10 @@ export default function ClientsPagination({
           >
             <ChevronLeft className='h-4 w-4 text-blue-600' />
           </Button>
-
           <div className='px-4 py-2 text-sm text-gray-700 min-w-[80px] text-center'>
             <span className='font-medium'>{currentPage}</span>
             <span className='text-gray-500'> of {totalPages}</span>
           </div>
-
           <Button
             variant='ghost'
             size='sm'
@@ -96,7 +80,7 @@ export default function ClientsPagination({
         </div>
       </div>
 
-      {/* Desktop Pagination */}
+      {/* Desktop */}
       <div className='hidden sm:flex items-center gap-3'>
         <Button
           variant='outline'
@@ -139,14 +123,14 @@ export default function ClientsPagination({
 
         <Select
           value={itemsPerPage.toString()}
-          onValueChange={value => onItemsPerPageChange(parseInt(value))}
+          onValueChange={v => onItemsPerPageChange(parseInt(v))}
         >
           <SelectTrigger className='h-8 w-28'>
             <div className='flex w-full items-center justify-between'>
-              <span className='tabular-nums'>
+              <span className='tabular-nums text-sm'>
                 <SelectValue />
               </span>
-              <span className='ml-1 text-gray-600'>per page</span>
+              <span className='ml-1 text-gray-600 text-sm'>per page</span>
             </div>
           </SelectTrigger>
           <SelectContent>

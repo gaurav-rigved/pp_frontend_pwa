@@ -246,38 +246,14 @@ export default function AppLayout({ children }: AppSidebarProps) {
                           </SidebarMenuSubItem>
                           <SidebarMenuSubItem>
                             <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/edu-loan/clients')}
+                              onClick={() => handleNavigation('/edu-loan/leads')}
                               className={cn(
                                 'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/edu-loan/clients') &&
+                                isActive('/edu-loan/leads') &&
                                   'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                               )}
                             >
-                              Clients
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/edu-loan/proposal')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/edu-loan/proposal') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Proposal
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/edu-loan/transactions')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/edu-loan/transactions') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Transactions
+                              Leads
                             </SidebarMenuSubButton>
                           </SidebarMenuSubItem>
                           <SidebarMenuSubItem>

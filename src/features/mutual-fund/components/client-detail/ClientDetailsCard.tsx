@@ -36,12 +36,12 @@ export default function ClientDetailsCard({
               <div className='flex items-center gap-2 mt-1'>
                 <Badge
                   variant='secondary'
-                  className={`px-2 py-0.5 text-xs ${
+                  className={`px-2 py-0.5 text-[10px] rounded-md ${
                     client.status === 'verified'
-                      ? 'bg-green-100 text-green-800'
+                      ? 'bg-green-50 text-green-700 border border-green-200'
                       : client.status === 'active'
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-orange-100 text-orange-800'
+                        ? 'bg-green-50 text-green-700 border border-green-200'
+                        : 'bg-orange-50 text-orange-700 border border-orange-200'
                   }`}
                 >
                   {client.status}
@@ -55,7 +55,7 @@ export default function ClientDetailsCard({
           </div>
 
           {/* Contact Details */}
-          <div className='bg-yellow-50 border border-yellow-200 rounded-lg p-3'>
+          <div className='bg-[#FFFCF0] rounded-md p-3'>
             <h3 className='text-sm font-medium text-gray-900 mb-2'>Contact details</h3>
 
             <div className='space-y-2'>
@@ -71,7 +71,7 @@ export default function ClientDetailsCard({
                   variant='ghost'
                   size='sm'
                   onClick={onCopyEmail}
-                  className='h-5 w-5 p-0 hover:bg-yellow-100 flex-shrink-0'
+                  className='h-5 w-5 p-0 hover:bg-blue-50 text-blue-600 flex-shrink-0'
                 >
                   <Copy className='h-2.5 w-2.5' />
                 </Button>
@@ -103,12 +103,12 @@ export default function ClientDetailsCard({
                   <div className='flex items-center gap-3'>
                     <Badge
                       variant='secondary'
-                      className={`px-2 py-0.5 text-xs ${
+                      className={`px-2 py-0.5 text-[10px] rounded-md ${
                         client.status === 'verified'
-                          ? 'bg-green-100 text-green-800'
+                          ? 'bg-green-50 text-green-700 border border-green-200'
                           : client.status === 'active'
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-orange-100 text-orange-800'
+                            ? 'bg-green-50 text-green-700 border border-green-200'
+                            : 'bg-orange-50 text-orange-700 border border-orange-200'
                       }`}
                     >
                       {client.status}
@@ -122,7 +122,7 @@ export default function ClientDetailsCard({
               </div>
 
               {/* Contact Details */}
-              <div className='bg-yellow-50 border border-yellow-200 rounded-lg p-2'>
+              <div className='bg-[#FFFCF0] rounded-md p-2'>
                 <h3 className='text-sm font-medium text-gray-900 mb-2'>Contact details</h3>
 
                 <div className='flex items-center gap-6'>
@@ -138,7 +138,7 @@ export default function ClientDetailsCard({
                       variant='ghost'
                       size='sm'
                       onClick={onCopyEmail}
-                      className='h-5 w-5 p-0 hover:bg-yellow-100'
+                      className='h-5 w-5 p-0 hover:bg-blue-50 text-blue-600'
                     >
                       <Copy className='h-2.5 w-2.5' />
                     </Button>

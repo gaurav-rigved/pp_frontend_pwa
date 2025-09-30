@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ClientsHeader from '../components/clients/ClientsHeader';
 import ClientsMetrics from '../components/clients/ClientsMetrics';
 import ClientsTable, { type Client } from '../components/clients/ClientsTable';
-import ClientsPagination from '../components/clients/ClientsPagination';
+import CommonPagination from '@/components/CommonPagination';
 import SortFiltersDialog from '../components/clients/SortFiltersDialog';
 import ActiveFilters from '../components/clients/ActiveFilters';
 import { Button } from '@/components/ui/button';
@@ -296,7 +296,7 @@ export default function ClientsPage() {
         <ClientsTable clients={clients} onClientClick={handleClientClick} />
 
         {/* Pagination */}
-        <ClientsPagination
+        <CommonPagination
           currentPage={currentPage}
           totalPages={99}
           itemsPerPage={itemsPerPage}

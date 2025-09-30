@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import CommonList, { type CommonListItem } from '@/components/CommonList';
 import { useNavigate } from 'react-router-dom';
 
 export interface Client {
@@ -19,10 +19,10 @@ interface ClientsTableProps {
 }
 
 const kycStatusConfig = {
-  verified: { label: 'Verified', className: 'bg-green-100 text-green-800' },
-  submitted: { label: 'Submitted', className: 'bg-blue-100 text-blue-800' },
-  rejected: { label: 'Rejected', className: 'bg-red-100 text-red-800' },
-  pending: { label: 'Pending', className: 'bg-orange-100 text-orange-800' },
+  verified: { label: 'Verified', badgeVariant: 'success' as const },
+  submitted: { label: 'Submitted', badgeVariant: 'secondary' as const },
+  rejected: { label: 'Rejected', badgeVariant: 'destructive' as const },
+  pending: { label: 'Pending', badgeVariant: 'warning' as const },
 };
 
 export default function ClientsTable({ clients, onClientClick }: ClientsTableProps) {
@@ -33,64 +33,28 @@ export default function ClientsTable({ clients, onClientClick }: ClientsTablePro
     onClientClick?.(client);
   };
 
+  const items: CommonListItem[] = clients.map(client => ({
+    id: client.id,
+    title: client.name,
+    fields: [
+      { label: 'Created date', value: client.createdDate },
+      { label: 'Mobile number', value: client.mobileNumber },
+      { label: 'Current value', value: client.currentValue },
+      { label: 'Invested value', value: client.investedValue },
+      { label: 'Active SIP', value: client.activeSip },
+      { label: 'SIP value', value: client.sipValue },
+      {
+        label: 'KYC status',
+        value: kycStatusConfig[client.kycStatus].label,
+        badgeVariant: kycStatusConfig[client.kycStatus].badgeVariant,
+      },
+    ],
+  }));
+
   return (
-    <div className='space-y-3'>
-      {clients.map(client => (
-        <div
-          key={client.id}
-          className='cursor-pointer hover:shadow-md transition-shadow border border-gray-200 rounded-lg bg-white'
-          onClick={() => handleClientClick(client)}
-        >
-          {/* Header with gray background */}
-          <div className='bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg'>
-            <div className='flex items-center justify-between'>
-              <h3 className='font-semibold text-gray-900'>{client.name}</h3>
-            </div>
-          </div>
-
-          {/* Content area */}
-          <div className='p-4'>
-            <div className='grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7'>
-              <div>
-                <p className='text-xs text-gray-500'>Created date</p>
-                <p className='text-sm font-medium text-gray-900'>{client.createdDate}</p>
-              </div>
-
-              <div>
-                <p className='text-xs text-gray-500'>Mobile number</p>
-                <p className='text-sm font-medium text-gray-900'>{client.mobileNumber}</p>
-              </div>
-
-              <div>
-                <p className='text-xs text-gray-500'>Current value</p>
-                <p className='text-sm font-medium text-gray-900'>{client.currentValue}</p>
-              </div>
-
-              <div>
-                <p className='text-xs text-gray-500'>Invested value</p>
-                <p className='text-sm font-medium text-gray-900'>{client.investedValue}</p>
-              </div>
-
-              <div>
-                <p className='text-xs text-gray-500'>Active SIP</p>
-                <p className='text-sm font-medium text-gray-900'>{client.activeSip}</p>
-              </div>
-
-              <div>
-                <p className='text-xs text-gray-500'>SIP value</p>
-                <p className='text-sm font-medium text-gray-900'>{client.sipValue}</p>
-              </div>
-
-              <div>
-                <p className='text-xs text-gray-500'>KYC status</p>
-                <Badge className={`text-xs ${kycStatusConfig[client.kycStatus].className}`}>
-                  {kycStatusConfig[client.kycStatus].label}
-                </Badge>
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
+    <CommonList
+      items={items}
+      onItemClick={itm => handleClientClick(clients.find(c => c.id === itm.id)!)}
+    />
   );
 }

@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import HoldingsTable, { type Holding } from './HoldingsTable';
-import HoldingsPagination from './HoldingsPagination';
+import { type Holding } from './HoldingsTable';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Search, Eye, Download } from 'lucide-react';
+import CommonList, { type CommonListItem } from '@/components/CommonList';
+import CommonPagination from '@/components/CommonPagination';
 
 // Sample data - replace with actual API calls
 const sampleHoldings: Holding[] = [
@@ -70,6 +72,129 @@ const sampleHoldings: Holding[] = [
   },
 ];
 
+// Sample transaction-like list items to be shown in multiple tabs
+const sampleTransactions: CommonListItem[] = [
+  {
+    id: 't1',
+    title: 'Nippon India Small Cap Fund Regular Growthgular Growth',
+    fields: [
+      { label: 'Date:', value: '20 Jun 25' },
+      { label: 'Order ID:', value: 'ORD-202501' },
+      { label: 'Order type:', value: 'SIP' },
+      { label: 'Amount:', value: '₹50,000' },
+      { label: 'Source:', value: 'Partner' },
+      { label: 'Payment status:', value: 'Completed', badgeVariant: 'success' },
+      { label: 'Order status:', value: 'Executed', badgeVariant: 'success' },
+    ],
+  },
+  {
+    id: 't2',
+    title: 'Quant Small Cap Fund Regular Growth',
+    fields: [
+      { label: 'Date:', value: '18 Jun 25' },
+      { label: 'Order ID:', value: 'ORD-202501' },
+      { label: 'Order type:', value: 'Redeem' },
+      { label: 'Amount:', value: '₹50,000' },
+      { label: 'Source:', value: 'Client' },
+      { label: 'Payment status:', value: 'Pending', badgeVariant: 'warning' },
+      { label: 'Order status:', value: 'Placed', badgeVariant: 'info' },
+    ],
+  },
+  {
+    id: 't3',
+    title: 'Motilal Oswal Midcap Fund Regular Growth',
+    fields: [
+      { label: 'Date:', value: '15 Jun 25' },
+      { label: 'Order ID:', value: 'ORD-202501' },
+      { label: 'Order type:', value: 'Switch' },
+      { label: 'Amount:', value: '₹50,000' },
+      { label: 'Source:', value: 'Client' },
+      { label: 'Payment status:', value: 'Completed', badgeVariant: 'success' },
+      { label: 'Order status:', value: 'Under process', badgeVariant: 'secondary' },
+    ],
+  },
+  {
+    id: 't4',
+    title: 'Nippon India Small Cap Fund Regular Growthgular Growth',
+    fields: [
+      { label: 'Date:', value: '20 Jun 25' },
+      { label: 'Order ID:', value: 'ORD-202501' },
+      { label: 'Order type:', value: 'SWP' },
+      { label: 'Amount:', value: '₹50,000' },
+      { label: 'Source:', value: 'Client' },
+      { label: 'Payment status:', value: 'Failed', badgeVariant: 'destructive' },
+      { label: 'Order status:', value: 'Rejected', badgeVariant: 'destructive' },
+    ],
+  },
+  {
+    id: 't5',
+    title: 'Motilal Oswal Midcap Fund Regular Growth',
+    fields: [
+      { label: 'Date:', value: '15 Jun 25' },
+      { label: 'Order ID:', value: 'ORD-202501' },
+      { label: 'Order type:', value: 'Purchase' },
+      { label: 'Amount:', value: '₹50,000' },
+      { label: 'Source:', value: 'Client' },
+      { label: 'Payment status:', value: 'Completed', badgeVariant: 'success' },
+      { label: 'Order status:', value: 'Under process', badgeVariant: 'secondary' },
+    ],
+  },
+];
+
+// Sample SIPs list with specific fields per design
+const sampleSips: CommonListItem[] = [
+  {
+    id: 's1',
+    title: 'Nippon India Small Cap Fund Regular Growth',
+    fields: [
+      { label: 'SIP start date:', value: '15 Aug 25' },
+      { label: 'Amount/Month:', value: '₹1,12,500' },
+      { label: 'Mandate ID:', value: 'SBIN0002145' },
+      { label: 'SIP status:', value: 'Active', badgeVariant: 'success' },
+    ],
+  },
+  {
+    id: 's2',
+    title: 'Quant Small Cap Fund Regular Growth',
+    fields: [
+      { label: 'SIP start date:', value: '11 Jun 25' },
+      { label: 'Amount/Month:', value: '₹92,000' },
+      { label: 'Mandate ID:', value: 'SBIN0002145' },
+      { label: 'SIP status:', value: 'Active', badgeVariant: 'success' },
+    ],
+  },
+  {
+    id: 's3',
+    title: 'Motilal Oswal Midcap Fund Regular Growth',
+    fields: [
+      { label: 'SIP start date:', value: '07 Mar 25' },
+      { label: 'Amount/Month:', value: '₹44,000' },
+      { label: 'Mandate ID:', value: 'SBIN0002145' },
+      { label: 'SIP status:', value: 'Cancelled', badgeVariant: 'destructive' },
+    ],
+  },
+  {
+    id: 's4',
+    title: 'HDFC Flexi Cap Fund Regular Growth',
+    fields: [
+      { label: 'SIP start date:', value: '30 Jan 25' },
+      { label: 'Amount/Month:', value: '₹35,067' },
+      { label: 'Mandate ID:', value: 'SBIN0002145' },
+      { label: 'SIP status:', value: 'Active', badgeVariant: 'success' },
+    ],
+  },
+  {
+    id: 's5',
+    title: 'Nippon India Small Cap Fund Regular Growth',
+    fields: [
+      { label: 'SIP start date:', value: '01 Dec 24' },
+      { label: 'Amount/Month:', value: '₹35,067' },
+      { label: 'Mandate ID:', value: 'SBIN0002145' },
+      { label: 'SIP status:', value: 'Cancelled', badgeVariant: 'destructive' },
+    ],
+  },
+];
+
 export default function HoldingsPage() {
   const [searchValue, setSearchValue] = useState('');
   const [currentPage, setCurrentPage] = useState(3);
@@ -87,10 +212,7 @@ export default function HoldingsPage() {
     // Trigger download
   };
 
-  const handleHoldingClick = (holding: Holding) => {
-    console.log('Holding clicked:', holding);
-    // Navigate to holding details or perform action
-  };
+  // Holding row click can be wired when details page is implemented
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -107,6 +229,33 @@ export default function HoldingsPage() {
     { id: 'sips', label: 'SIPs' },
     { id: 'proposals', label: 'Proposal' },
   ];
+
+  // Map holdings to CommonList items for unified UI
+  const holdingItems: CommonListItem[] = holdings.map(h => ({
+    id: h.id,
+    title: h.fundName,
+    fields: [
+      { label: 'Current value', value: h.currentValue },
+      { label: 'Invested value', value: h.investedValue },
+      { label: 'Total Units', value: h.totalUnits },
+      { label: 'Folio number', value: h.folioNumber },
+      {
+        label: 'Unrealized gain/loss',
+        value: h.unrealizedGainLoss,
+        badgeVariant: h.isPositive ? 'success' : 'destructive',
+      },
+      {
+        label: 'Absolute returns',
+        value: h.absoluteReturns,
+        badgeVariant: 'success',
+      },
+      {
+        label: 'Annualised returns',
+        value: h.annualisedReturns,
+        badgeVariant: 'success',
+      },
+    ],
+  }));
 
   return (
     <Card className='bg-white border border-gray-200 rounded-md shadow-sm'>
@@ -172,11 +321,9 @@ export default function HoldingsPage() {
           {/* Tab Content */}
           {activeTab === 'holdings' && (
             <>
-              {/* Holdings Table */}
-              <HoldingsTable holdings={holdings} onHoldingClick={handleHoldingClick} />
+              <CommonList items={holdingItems} columns={7} />
 
-              {/* Pagination */}
-              <HoldingsPagination
+              <CommonPagination
                 currentPage={currentPage}
                 totalPages={99}
                 itemsPerPage={itemsPerPage}
@@ -186,23 +333,11 @@ export default function HoldingsPage() {
             </>
           )}
 
-          {activeTab === 'transactions' && (
-            <div className='text-center py-8 text-gray-500'>
-              Transactions content will be displayed here
-            </div>
-          )}
+          {activeTab === 'transactions' && <CommonList items={sampleTransactions} />}
 
-          {activeTab === 'sips' && (
-            <div className='text-center py-8 text-gray-500'>
-              SIPs content will be displayed here
-            </div>
-          )}
+          {activeTab === 'sips' && <CommonList items={sampleSips} columns={4} />}
 
-          {activeTab === 'proposals' && (
-            <div className='text-center py-8 text-gray-500'>
-              Proposals content will be displayed here
-            </div>
-          )}
+          {activeTab === 'proposals' && <CommonList items={sampleTransactions} />}
         </div>
       </CardContent>
     </Card>
