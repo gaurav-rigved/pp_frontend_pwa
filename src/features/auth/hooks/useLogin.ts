@@ -69,12 +69,12 @@ export const useLogin = () => {
     onError: (error: ApiError) => {
       // Display specific error message to user
       if (error.message) {
-        toast.error('OTP Request Failed', {
+        toast.error('Unable to send OTP', {
           description: error.message,
         });
       } else {
-        toast.error('OTP Request Failed', {
-          description: 'Please check your mobile number and try again',
+        toast.error('Unable to send OTP', {
+          description: 'Please verify your mobile number and try again',
         });
       }
     },
@@ -106,11 +106,11 @@ export const useLogin = () => {
     onError: (error: ApiError) => {
       // Display specific error message to user
       if (error.message) {
-        toast.error('OTP Verification Failed', {
+        toast.error('Verification unsuccessful', {
           description: error.message,
         });
       } else {
-        toast.error('OTP Verification Failed', {
+        toast.error('Verification unsuccessful', {
           description: 'Please check your OTP and try again',
         });
       }
@@ -141,12 +141,12 @@ export const useLogin = () => {
     onError: (error: ApiError) => {
       // Display specific error message to user
       if (error.message) {
-        toast.error('Resend OTP Failed', {
+        toast.error('Unable to resend OTP', {
           description: error.message,
         });
       } else {
-        toast.error('Resend OTP Failed', {
-          description: 'Please try again later',
+        toast.error('Unable to resend OTP', {
+          description: 'Please try again in a moment',
         });
       }
     },

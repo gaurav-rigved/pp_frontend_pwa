@@ -1,11 +1,11 @@
-import AppRoutes from "./routes/AppRoutes";
-import { Toaster } from "@/components/ui/sonner";
+import AppRoutes from './routes/AppRoutes';
+import { Toaster } from '@/components/ui/sonner';
 
 export default function App() {
   return (
     <>
       <AppRoutes />
-      <Toaster />
+      <Toaster position='top-right' expand={true} richColors={true} closeButton={true} />
     </>
   );
 }

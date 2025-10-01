@@ -105,11 +105,11 @@ export const useSignup = () => {
     },
     onError: (error: ApiError) => {
       if (error.message) {
-        toast.error('OTP Request Failed', {
+        toast.error('Unable to send OTP', {
           description: error.message,
         });
       } else {
-        toast.error('OTP Request Failed', {
+        toast.error('Unable to send OTP', {
           description: 'Please try again later',
         });
       }
@@ -133,11 +133,11 @@ export const useSignup = () => {
     },
     onError: (error: ApiError) => {
       if (error.message) {
-        toast.error('Mobile Verification Failed', {
+        toast.error('Mobile verification unsuccessful', {
           description: error.message,
         });
       } else {
-        toast.error('Mobile Verification Failed', {
+        toast.error('Mobile verification unsuccessful', {
           description: 'Please check your OTP and try again',
         });
       }
@@ -157,11 +157,11 @@ export const useSignup = () => {
     },
     onError: (error: ApiError) => {
       if (error.message) {
-        toast.error('OTP Request Failed', {
+        toast.error('Unable to send OTP', {
           description: error.message,
         });
       } else {
-        toast.error('OTP Request Failed', {
+        toast.error('Unable to send OTP', {
           description: 'Please try again later',
         });
       }
@@ -187,11 +187,11 @@ export const useSignup = () => {
     },
     onError: (error: ApiError) => {
       if (error.message) {
-        toast.error('Email Verification Failed', {
+        toast.error('Email verification unsuccessful', {
           description: error.message,
         });
       } else {
-        toast.error('Email Verification Failed', {
+        toast.error('Email verification unsuccessful', {
           description: 'Please check your OTP and try again',
         });
       }
