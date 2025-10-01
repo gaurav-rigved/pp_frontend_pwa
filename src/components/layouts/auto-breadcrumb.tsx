@@ -106,27 +106,29 @@ export default function AutoBreadcrumb() {
             {crumbs.map((c, idx) => {
               const isLast = idx === lastIndex;
               return (
-                <BreadcrumbItem key={c.href}>
-                  {idx === 0 ? (
-                    <BreadcrumbLink asChild>
-                      <Link to={c.href} className='flex items-center gap-1'>
-                        <HomeIcon className='h-4 w-4' />
-                        {c.label}
-                      </Link>
-                    </BreadcrumbLink>
-                  ) : isLast ? (
-                    <BreadcrumbPage>{c.label}</BreadcrumbPage>
-                  ) : (
-                    <BreadcrumbLink asChild>
-                      <Link to={c.href}>{c.label}</Link>
-                    </BreadcrumbLink>
-                  )}
+                <>
+                  <BreadcrumbItem key={c.href}>
+                    {idx === 0 ? (
+                      <BreadcrumbLink asChild>
+                        <Link to={c.href} className='flex items-center gap-1'>
+                          <HomeIcon className='h-4 w-4' />
+                          {c.label}
+                        </Link>
+                      </BreadcrumbLink>
+                    ) : isLast ? (
+                      <BreadcrumbPage>{c.label}</BreadcrumbPage>
+                    ) : (
+                      <BreadcrumbLink asChild>
+                        <Link to={c.href}>{c.label}</Link>
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
                   {idx < lastIndex && (
-                    <BreadcrumbSeparator>
+                    <BreadcrumbSeparator key={`sep-${idx}`}>
                       <ChevronRight className='h-4 w-4' />
                     </BreadcrumbSeparator>
                   )}
-                </BreadcrumbItem>
+                </>
               );
             })}
           </BreadcrumbList>

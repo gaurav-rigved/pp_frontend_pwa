@@ -23,3 +23,6 @@ export const profileService = {
     return response as unknown as UpdateApiResponse;
   },
 };
+
+// Re-export nominee service for convenience
+export { nomineeService } from './nomineeService';

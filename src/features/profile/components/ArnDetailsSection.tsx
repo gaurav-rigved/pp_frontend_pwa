@@ -11,7 +11,7 @@ interface ArnDetailsSectionProps {
 export function ArnDetailsSection({ partner, isLoading }: ArnDetailsSectionProps) {
   if (isLoading) {
     return (
-      <SectionShell title='ARN details' defaultOpen={false}>
+      <SectionShell title='ARN details' defaultOpen>
         <div className='grid grid-cols-2 gap-4 sm:gap-6'>
           <div className='space-y-3 text-sm'>
             <div className='h-4 bg-gray-200 rounded animate-pulse' />
@@ -27,7 +27,7 @@ export function ArnDetailsSection({ partner, isLoading }: ArnDetailsSectionProps
 
   if (!partner?.profile?.arnDetails) {
     return (
-      <SectionShell title='ARN details' defaultOpen={false}>
+      <SectionShell title='ARN details' defaultOpen>
         <div className='text-center py-4'>
           <p className='text-[var(--ef-muted)]'>ARN details not available</p>
         </div>
@@ -40,7 +40,7 @@ export function ArnDetailsSection({ partner, isLoading }: ArnDetailsSectionProps
   const expiryDate = formatDate(arnDetails.expiryDate);
 
   return (
-    <SectionShell title='ARN details' defaultOpen={false}>
+    <SectionShell title='ARN details' defaultOpen>
       <div className='grid grid-cols-2 gap-4 sm:gap-6'>
         <div className='space-y-3 text-sm'>
           <DetailRow label='ARN number:' value={arnDetails.arnNumber} />

@@ -15,7 +15,7 @@ export function BankDetailsSection({ partner, isLoading }: BankDetailsSectionPro
     return (
       <SectionShell
         title='Bank details'
-        defaultOpen={false}
+        defaultOpen
         status={<div className='h-6 w-16 bg-gray-200 rounded animate-pulse' />}
       >
         <div className='grid grid-cols-2 gap-4 sm:gap-6'>
@@ -36,7 +36,7 @@ export function BankDetailsSection({ partner, isLoading }: BankDetailsSectionPro
     return (
       <SectionShell
         title='Bank details'
-        defaultOpen={false}
+        defaultOpen
         status={
           <Badge className='border border-orange-200 bg-orange-50 text-orange-700'>Pending</Badge>
         }
@@ -54,7 +54,7 @@ export function BankDetailsSection({ partner, isLoading }: BankDetailsSectionPro
   return (
     <SectionShell
       title='Bank details'
-      defaultOpen={false}
+      defaultOpen
       status={
         <Badge
           className={

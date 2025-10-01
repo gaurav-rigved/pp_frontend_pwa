@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -63,6 +64,11 @@ export function AddGstDialog({ partner }: AddGstDialogProps) {
           <DialogTitle className='text-black'>
             {hasExistingGst ? 'Edit GST details' : 'Add GST details'}
           </DialogTitle>
+          <DialogDescription className='text-sm text-slate-600'>
+            {hasExistingGst
+              ? 'Update your GST information for tax compliance.'
+              : 'Add your GST details for tax compliance and business verification.'}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className='space-y-4'>

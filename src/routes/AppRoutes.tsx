@@ -68,8 +68,9 @@ export default function AppRoutes() {
         }
       >
         {/* Core pages */}
-        <Route index element={<HomePage />} />
+        <Route index element={<ProfilePage />} />
         <Route path='/profile' element={<ProfilePage />} />
+        <Route path='/home' element={<HomePage />} />
 
         {/* ===========================================
             MUTUAL FUND ROUTES

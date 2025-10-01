@@ -115,14 +115,85 @@ export interface Agreements {
   disclaimer: AgreementDetails;
 }
 
+// Nominee related interfaces
+export interface NomineeAddress {
+  street: string;
+  city: string;
+  state: string;
+  pinCode: string;
+  country: string;
+}
+
+export interface ContactDetails {
+  mobile: string;
+  email: string;
+}
+
+export interface IdentityDetails {
+  identityType: 'AADHAAR' | 'PAN' | 'PASSPORT' | 'VOTER_ID';
+  identityNumber: string;
+  identityDocumentPath?: string;
+}
+
+export interface GuardianDetails {
+  name: string;
+  relationship: string;
+  contactDetails: ContactDetails;
+  panNumber: string;
+  address: NomineeAddress;
+}
+
+export interface NomineeDocument {
+  documentType: 'IDENTITY_PROOF' | 'GUARDIAN_DOCUMENTS' | 'ADDRESS_PROOF';
+  documentPath: string;
+}
+
+export interface NomineeDetails {
+  name: string;
+  dateOfBirth: string;
+  relationship: 'SPOUSE' | 'SON' | 'DAUGHTER' | 'MOTHER' | 'FATHER' | 'SIBLING' | 'OTHER';
+  allocationPercentage: number;
+  address: NomineeAddress;
+  contactDetails?: ContactDetails;
+}
+
 export interface Nominee {
   _id: string;
   id: string;
   name: string;
   dateOfBirth: string;
-  relationship: string;
+  relationship: 'SPOUSE' | 'SON' | 'DAUGHTER' | 'MOTHER' | 'FATHER' | 'SIBLING' | 'OTHER';
   allocationPercentage: number;
   isMinor: boolean;
+}
+
+// Extended nominee interface for API operations (with detailed structure)
+export interface DetailedNominee {
+  _id: string;
+  id: string;
+  nomineeDetails: NomineeDetails;
+  identityDetails: IdentityDetails;
+  guardianDetails?: GuardianDetails;
+  documents: NomineeDocument[];
+  isMinor: boolean;
+  status: 'ACTIVE' | 'INACTIVE';
+  createdAt: string;
+  updatedAt: string;
+}
+
+// API Request interfaces - these return DetailedNominee
+export interface AddNomineeRequest {
+  nomineeDetails: NomineeDetails;
+  identityDetails: IdentityDetails;
+  guardianDetails?: GuardianDetails;
+  documents: NomineeDocument[];
+}
+
+export interface UpdateNomineeRequest {
+  nomineeDetails?: Partial<NomineeDetails>;
+  identityDetails?: Partial<IdentityDetails>;
+  guardianDetails?: Partial<GuardianDetails>;
+  documents?: NomineeDocument[];
 }
 
 export interface Profile {
