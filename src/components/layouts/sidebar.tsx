@@ -37,6 +37,9 @@ function SidebarMenuContent() {
   // Check if mutual funds is activated
   const isMutualFundsActive = profile?.partner?.profile?.products?.mutualFund?.status === 'ACTIVE';
 
+  // Check if education loan is activated
+  const isEduLoanActive = profile?.partner?.profile?.products?.educationLoan?.status === 'ACTIVE';
+
   // Track previous pathname to detect actual navigation
   const prevPathnameRef = React.useRef(location.pathname);
 
@@ -272,6 +275,7 @@ function SidebarMenuContent() {
                       onClick={() => handleNavigation('/edu-loan/leads')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
+                        !isEduLoanActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/edu-loan/leads') &&
                           'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                       )}
@@ -284,6 +288,7 @@ function SidebarMenuContent() {
                       onClick={() => handleNavigation('/edu-loan/earnings')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
+                        !isEduLoanActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/edu-loan/earnings') &&
                           'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                       )}
@@ -296,6 +301,7 @@ function SidebarMenuContent() {
                       onClick={() => handleNavigation('/edu-loan/payout')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
+                        !isEduLoanActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/edu-loan/payout') &&
                           'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
                       )}
