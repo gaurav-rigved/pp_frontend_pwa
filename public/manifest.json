@@ -12,49 +12,14 @@
   "categories": ["finance", "education", "business"],
   "icons": [
     {
-      "src": "/src/assets/images/landing/logo.png",
+      "src": "icons/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
-      "src": "/src/assets/images/landing/logo.png",
+      "src": "icons/icon-512x512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/src/assets/images/landing/logo.png",
-      "sizes": "144x144",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/src/assets/images/landing/logo.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/src/assets/images/landing/logo.png",
-      "sizes": "72x72",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/src/assets/images/landing/logo.png",
-      "sizes": "48x48",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/src/assets/images/landing/dashboard-snippet.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "EduFund Dashboard"
+      "type": "image/png"
     }
   ],
   "shortcuts": [
@@ -63,24 +28,14 @@
       "short_name": "Edu Loan",
       "description": "Access education loan services",
       "url": "/edu-loan",
-      "icons": [
-        {
-          "src": "/src/assets/images/landing/logo.png",
-          "sizes": "96x96"
-        }
-      ]
+      "icons": []
     },
     {
       "name": "Mutual Fund",
       "short_name": "Mutual Fund",
       "description": "Access mutual fund services",
       "url": "/mutual-fund",
-      "icons": [
-        {
-          "src": "/src/assets/images/landing/logo.png",
-          "sizes": "96x96"
-        }
-      ]
+      "icons": []
     }
   ],
   "related_applications": [],
