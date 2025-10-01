@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { type LoginFormData } from '../types/login';
 import { Link } from 'react-router-dom';
 import { formatMobileWithCountryCode } from '@/utils/phoneUtils';
+import { trimAndNormalizeMobile } from '@/utils/inputUtils';
 
 interface MobileFormProps {
   data: LoginFormData;
@@ -56,10 +57,19 @@ export default function MobileForm({
             id='mobile'
             type='tel'
             inputMode='numeric'
-            pattern='[0-9]{10}'
+            maxLength={10}
             placeholder='Enter mobile number'
             value={data.mobile}
-            onChange={e => setData(p => ({ ...p, mobile: e.target.value }))}
+            onChange={e => {
+              const normalizedMobile = trimAndNormalizeMobile(e.target.value);
+              setData(p => ({ ...p, mobile: normalizedMobile }));
+            }}
+            onPaste={e => {
+              e.preventDefault();
+              const pastedText = e.clipboardData.getData('text');
+              const normalizedMobile = trimAndNormalizeMobile(pastedText);
+              setData(p => ({ ...p, mobile: normalizedMobile }));
+            }}
             onBlur={() => validate('mobile')}
             aria-invalid={showMobileError}
             aria-describedby={errors.mobile ? 'mobile-error' : 'mobile-help'}

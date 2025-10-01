@@ -11,6 +11,11 @@ import { type SignUpFormData } from '../types/signup';
 import { Link } from 'react-router-dom';
 import { VerificationStep } from './verification-step';
 import { useSignup } from '../hooks/useSignup';
+import {
+  trimAndNormalizeMobile,
+  trimAndNormalizeEmail,
+  trimAndNormalizeName,
+} from '@/utils/inputUtils';
 
 export function RegistrationForm() {
   const {
@@ -109,8 +114,17 @@ export function RegistrationForm() {
                 type='text'
                 placeholder='Enter first name'
                 value={formData.firstName}
-                onChange={e => handleInputChange('firstName', e.target.value)}
+                onChange={e => {
+                  const trimmedValue = trimAndNormalizeName(e.target.value);
+                  handleInputChange('firstName', trimmedValue);
+                }}
                 onBlur={() => validateField('firstName')}
+                onPaste={e => {
+                  e.preventDefault();
+                  const pastedText = e.clipboardData.getData('text');
+                  const trimmedValue = trimAndNormalizeName(pastedText);
+                  handleInputChange('firstName', trimmedValue);
+                }}
                 aria-invalid={!!errors.firstName}
                 aria-describedby={errors.firstName ? 'firstName-error' : undefined}
                 required
@@ -133,8 +147,17 @@ export function RegistrationForm() {
                 type='text'
                 placeholder='Enter last name'
                 value={formData.lastName}
-                onChange={e => handleInputChange('lastName', e.target.value)}
+                onChange={e => {
+                  const trimmedValue = trimAndNormalizeName(e.target.value);
+                  handleInputChange('lastName', trimmedValue);
+                }}
                 onBlur={() => validateField('lastName')}
+                onPaste={e => {
+                  e.preventDefault();
+                  const pastedText = e.clipboardData.getData('text');
+                  const trimmedValue = trimAndNormalizeName(pastedText);
+                  handleInputChange('lastName', trimmedValue);
+                }}
                 aria-invalid={!!errors.lastName}
                 aria-describedby={errors.lastName ? 'lastName-error' : undefined}
                 required
@@ -163,11 +186,21 @@ export function RegistrationForm() {
                   id='mobileNumber'
                   type='tel'
                   inputMode='numeric'
+                  maxLength={10}
                   pattern='[0-9]{10}'
                   placeholder='Enter mobile number'
                   value={formData.mobileNumber}
-                  onChange={e => handleInputChange('mobileNumber', e.target.value)}
+                  onChange={e => {
+                    const normalizedMobile = trimAndNormalizeMobile(e.target.value);
+                    handleInputChange('mobileNumber', normalizedMobile);
+                  }}
                   onBlur={() => validateField('mobileNumber')}
+                  onPaste={e => {
+                    e.preventDefault();
+                    const pastedText = e.clipboardData.getData('text');
+                    const normalizedMobile = trimAndNormalizeMobile(pastedText);
+                    handleInputChange('mobileNumber', normalizedMobile);
+                  }}
                   aria-invalid={!!errors.mobileNumber}
                   aria-describedby={errors.mobileNumber ? 'mobileNumber-error' : 'mobileHelp'}
                   className='flex-1 rounded-l-none'
@@ -195,8 +228,17 @@ export function RegistrationForm() {
                 type='email'
                 placeholder='Enter email ID'
                 value={formData.emailId}
-                onChange={e => handleInputChange('emailId', e.target.value)}
+                onChange={e => {
+                  const normalizedEmail = trimAndNormalizeEmail(e.target.value);
+                  handleInputChange('emailId', normalizedEmail);
+                }}
                 onBlur={() => validateField('emailId')}
+                onPaste={e => {
+                  e.preventDefault();
+                  const pastedText = e.clipboardData.getData('text');
+                  const normalizedEmail = trimAndNormalizeEmail(pastedText);
+                  handleInputChange('emailId', normalizedEmail);
+                }}
                 aria-invalid={!!errors.emailId}
                 aria-describedby={errors.emailId ? 'emailId-error' : undefined}
                 required
