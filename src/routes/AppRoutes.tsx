@@ -68,7 +68,7 @@ export default function AppRoutes() {
         }
       >
         {/* Core pages */}
-        <Route index element={<ProfilePage />} />
+        <Route index element={<HomePage />} />
         <Route path='/profile' element={<ProfilePage />} />
         <Route path='/home' element={<HomePage />} />
 
