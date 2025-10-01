@@ -1,7 +1,8 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 import { jwtDecode } from 'jwt-decode';
 import { clearBasicProfileDetails } from '@/utils/profileStorage';
+import { createSecureJSONStorage } from '@/utils/secureZustandStorage';
 
 type JwtPayload = {
   sub?: string;
@@ -53,7 +54,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'auth',
-      storage: createJSONStorage(() => localStorage),
+      storage: createSecureJSONStorage(),
       partialize: state => ({ token: state.token }),
       onRehydrateStorage: () => state => {
         const token = state?.token ?? null;
