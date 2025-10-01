@@ -24,15 +24,15 @@ export function SectionShell({
     <Card className='border-[var(--ef-card)] bg-white'>
       <Collapsible open={open} onOpenChange={setOpen}>
         <CardHeader className='p-0'>
-          <div className='flex items-center justify-between gap-2 px-3 py-3 sm:px-5'>
-            <div className='min-w-0'>
-              <p className='truncate text-sm font-semibold text-black'>{title}</p>
-              {status ? <div className='mt-1 flex sm:hidden'>{status}</div> : null}
-            </div>
-            <div className='flex shrink-0 items-center gap-2 whitespace-nowrap'>
-              {status ? <div className='hidden sm:block'>{status}</div> : null}
-              {action}
-              <CollapsibleTrigger asChild>
+          <CollapsibleTrigger asChild>
+            <div className='flex items-center justify-between gap-2 px-3 py-3 sm:px-5 cursor-pointer hover:bg-gray-50 transition-colors'>
+              <div className='min-w-0'>
+                <p className='truncate text-sm font-semibold text-black'>{title}</p>
+                {status ? <div className='mt-1 flex sm:hidden'>{status}</div> : null}
+              </div>
+              <div className='flex shrink-0 items-center gap-2 whitespace-nowrap'>
+                {status ? <div className='hidden sm:block'>{status}</div> : null}
+                {action}
                 <Button
                   variant='outline'
                   size='icon'
@@ -43,9 +43,9 @@ export function SectionShell({
                     className={`transition-transform ${open ? 'rotate-180' : 'rotate-0'}`}
                   />
                 </Button>
-              </CollapsibleTrigger>
+              </div>
             </div>
-          </div>
+          </CollapsibleTrigger>
         </CardHeader>
         <CollapsibleContent>
           <CardContent className='border-t border-[var(--ef-card)] p-4 sm:p-5'>

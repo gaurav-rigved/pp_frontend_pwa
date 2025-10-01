@@ -33,3 +33,4 @@ dist-ssr
 
 .copilot-instructions.md    
 .env
+.vercel

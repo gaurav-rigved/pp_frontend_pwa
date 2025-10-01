@@ -10,10 +10,10 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
-  SidebarMenuAction,
   SidebarMenuSub,
   SidebarMenuSubItem,
   SidebarMenuSubButton,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Home, ChartLine, GraduationCap, ChevronDown } from 'lucide-react';
 import * as React from 'react';
@@ -26,9 +26,14 @@ type AppSidebarProps = {
   children?: React.ReactNode;
 };
 
-export default function AppLayout({ children }: AppSidebarProps) {
+// Component that uses the useSidebar hook
+function SidebarMenuContent() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  // Track previous pathname to detect actual navigation
+  const prevPathnameRef = React.useRef(location.pathname);
 
   // Initialize dropdown states from localStorage or default to false
   const [mfOpen, setMfOpen] = React.useState(() => {
@@ -71,11 +76,229 @@ export default function AppLayout({ children }: AppSidebarProps) {
     }
   }, [location.pathname, mfOpen, elOpen]);
 
+  // Auto-close mobile sidebar when route changes (but not on initial load)
+  React.useEffect(() => {
+    if (isMobile && prevPathnameRef.current !== location.pathname) {
+      setOpenMobile(false);
+    }
+    prevPathnameRef.current = location.pathname;
+  }, [location.pathname, isMobile, setOpenMobile]);
+
   // Navigation handler to prevent page refresh
   const handleNavigation = (path: string) => {
     navigate(path);
   };
 
+  return (
+    <SidebarContent className='overflow-y-auto p-0 pb-4 scrollbar-hide'>
+      {/* Brand bar */}
+
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuSubButton
+                onClick={() => handleNavigation('/')}
+                className={cn(
+                  'transition-colors duration-200 h-12 cursor-pointer',
+                  isActive('/') &&
+                    'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                )}
+              >
+                <Home />
+                <span>Home</span>
+              </SidebarMenuSubButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setMfOpen((o: boolean) => !o)}
+                className={cn(
+                  'transition-colors duration-200 h-12 cursor-pointer',
+                  isParentActive(['/mutual-fund']) &&
+                    ' font-semibold text-[#2f52eb]  hover:bg-[#e6eeff] hover:text-[#2f52eb]'
+                )}
+              >
+                {/* <img src={WalletIcon} alt="Wallet" className="w-5 h-5" /> */}
+                <ChartLine />
+                <span>Mutual funds</span>
+                <ChevronDown
+                  className={cn(
+                    'transition-transform duration-200 ml-auto',
+                    mfOpen ? 'rotate-180' : 'rotate-0'
+                  )}
+                />
+              </SidebarMenuButton>
+              {mfOpen && (
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/mutual-fund')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isActive('/mutual-fund') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Dashboard
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/mutual-fund/clients')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/mutual-fund/clients') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Clients
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/mutual-fund/proposal')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/mutual-fund/proposal') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Proposal
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/mutual-fund/transactions')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/mutual-fund/transactions') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Transactions
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/mutual-fund/earnings')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/mutual-fund/earnings') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Earnings
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/mutual-fund/payout')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/mutual-fund/payout') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Payout
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              )}
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarGroup className='mb-4'>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setElOpen((o: boolean) => !o)}
+                className={cn(
+                  'transition-colors duration-200 h-12 cursor-pointer',
+                  isParentActive(['/edu-loan']) &&
+                    'font-semibold text-[#2f52eb] hover:bg-[#e6eeff] hover:text-[#2f52eb]'
+                )}
+              >
+                {/* <img src={EducationIcon} alt="Education" className="w-5 h-5" /> */}
+                <GraduationCap />
+                <span>Education loans</span>
+                <ChevronDown
+                  className={cn(
+                    'transition-transform duration-200 ml-auto',
+                    elOpen ? 'rotate-180' : 'rotate-0'
+                  )}
+                />
+              </SidebarMenuButton>
+              {elOpen && (
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/edu-loan')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isActive('/edu-loan') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Dashboard
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/edu-loan/leads')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/edu-loan/leads') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Leads
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/edu-loan/earnings')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/edu-loan/earnings') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Earnings
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/edu-loan/payout')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/edu-loan/payout') &&
+                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Payout
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              )}
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    </SidebarContent>
+  );
+}
+
+export default function AppLayout({ children }: AppSidebarProps) {
   return (
     <SidebarProvider>
       <div className='flex h-screen w-full flex-col'>
@@ -87,213 +310,7 @@ export default function AppLayout({ children }: AppSidebarProps) {
             variant='sidebar'
             className='bg-white relative z-[60]'
           >
-            <SidebarContent className='overflow-y-auto p-0 pb-4 scrollbar-hide'>
-              {/* Brand bar */}
-
-              <SidebarGroup>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    <SidebarMenuItem>
-                      <SidebarMenuSubButton
-                        onClick={() => handleNavigation('/')}
-                        className={cn(
-                          'transition-colors duration-200 h-12 cursor-pointer',
-                          isActive('/') &&
-                            'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
-                        )}
-                      >
-                        <Home />
-                        <span>Home</span>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuItem>
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-
-              <SidebarGroup>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        className={cn(
-                          'transition-colors duration-200 h-12',
-                          isParentActive(['/mutual-fund']) &&
-                            ' font-semibold text-[#2f52eb]  hover:bg-[#e6eeff] hover:text-[#2f52eb]'
-                        )}
-                      >
-                        {/* <img src={WalletIcon} alt="Wallet" className="w-5 h-5" /> */}
-                        <ChartLine />
-                        <span>Mutual funds</span>
-                      </SidebarMenuButton>
-                      <SidebarMenuAction onClick={() => setMfOpen((o: boolean) => !o)}>
-                        <ChevronDown
-                          className={cn(
-                            'transition-transform duration-200',
-                            mfOpen ? 'rotate-180' : 'rotate-0'
-                          )}
-                        />
-                      </SidebarMenuAction>
-                      {mfOpen && (
-                        <SidebarMenuSub>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/mutual-fund')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/mutual-fund') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Dashboard
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/mutual-fund/clients')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isSubMenuActive('/mutual-fund/clients') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Clients
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/mutual-fund/proposal')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isSubMenuActive('/mutual-fund/proposal') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Proposal
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/mutual-fund/transactions')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isSubMenuActive('/mutual-fund/transactions') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Transactions
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/mutual-fund/earnings')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isSubMenuActive('/mutual-fund/earnings') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Earnings
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/mutual-fund/payout')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isSubMenuActive('/mutual-fund/payout') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Payout
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        </SidebarMenuSub>
-                      )}
-                    </SidebarMenuItem>
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-
-              <SidebarGroup className='mb-4'>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        className={cn(
-                          'transition-colors duration-200 h-12',
-                          isParentActive(['/edu-loan']) &&
-                            'font-semibold text-[#2f52eb] hover:bg-[#e6eeff] hover:text-[#2f52eb]'
-                        )}
-                      >
-                        {/* <img src={EducationIcon} alt="Education" className="w-5 h-5" /> */}
-                        <GraduationCap />
-                        <span>Education loans</span>
-                      </SidebarMenuButton>
-                      <SidebarMenuAction onClick={() => setElOpen((o: boolean) => !o)}>
-                        <ChevronDown
-                          className={cn(
-                            'transition-transform duration-200',
-                            elOpen ? 'rotate-180' : 'rotate-0'
-                          )}
-                        />
-                      </SidebarMenuAction>
-                      {elOpen && (
-                        <SidebarMenuSub>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/edu-loan')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isActive('/edu-loan') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Dashboard
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/edu-loan/leads')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isSubMenuActive('/edu-loan/leads') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Leads
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/edu-loan/earnings')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isSubMenuActive('/edu-loan/earnings') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Earnings
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton
-                              onClick={() => handleNavigation('/edu-loan/payout')}
-                              className={cn(
-                                'transition-colors duration-200 h-12 cursor-pointer',
-                                isSubMenuActive('/edu-loan/payout') &&
-                                  'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
-                              )}
-                            >
-                              Payout
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        </SidebarMenuSub>
-                      )}
-                    </SidebarMenuItem>
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            </SidebarContent>
+            <SidebarMenuContent />
             <SidebarFooter />
             <SidebarRail />
           </UISidebar>
