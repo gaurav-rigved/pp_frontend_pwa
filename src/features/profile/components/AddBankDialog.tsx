@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -27,10 +28,10 @@ export function AddBankDialog() {
       <DialogContent className='sm:max-w-md rounded-2xl'>
         <DialogHeader>
           <DialogTitle className='text-slate-900'>Add bank details</DialogTitle>
+          <DialogDescription className='text-center text-sm text-slate-600'>
+            Your commissions will be securely credited to this account.
+          </DialogDescription>
         </DialogHeader>
-        <p className='-mt-2 text-center text-sm text-slate-600'>
-          Your commissions will be securely credited to this account.
-        </p>
         {/* Desktop/tablet: show QR flow */}
         <div className='hidden space-y-5 py-2 text-center sm:block'>
           <p className='text-[16px] font-semibold text-slate-900'>Pay ₹1.00</p>
