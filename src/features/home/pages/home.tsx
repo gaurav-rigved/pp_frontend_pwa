@@ -15,6 +15,7 @@ import {
 import WalletIcon from '@/assets/Wallet.png';
 import EducationIcon from '@/assets/images/landing/Layer 2.png';
 import { useProfile } from '@/features/profile/hooks/useProfile';
+import { getBasicProfileDetails } from '@/utils/profileStorage';
 import type { Partner } from '@/features/profile/types/profile';
 
 type DashboardState = 'none' | 'mf' | 'loans' | 'both';
@@ -144,7 +145,9 @@ export default function HomePage() {
 }
 
 function WelcomeBanner({ profileData }: { profileData?: ProfileData }) {
-  const partnerName = profileData?.partner?.fullName || 'Partner';
+  // Try to get name from profileData first, then fall back to localStorage
+  const storedProfile = getBasicProfileDetails();
+  const partnerName = profileData?.partner?.fullName || storedProfile?.fullName || 'Partner';
   const firstName = partnerName.split(' ')[0];
 
   return (

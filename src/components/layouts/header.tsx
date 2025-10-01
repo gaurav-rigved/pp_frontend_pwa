@@ -4,6 +4,9 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ChevronDown, LogOut, User, Link, Copy } from 'lucide-react';
 import { HamburgerMenu } from '@/components/ui/hamburger-menu';
 import logo from '@/assets/logo.png';
+import { getBasicProfileDetails } from '@/utils/profileStorage';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useState, useEffect } from 'react';
 
 export default function Header() {
   const { openMobile, toggleSidebar } = useSidebar();
@@ -27,17 +30,53 @@ export default function Header() {
 }
 
 function UserMenu() {
+  const { logout } = useAuthStore();
+  const [profileDetails, setProfileDetails] = useState(getBasicProfileDetails());
+
+  useEffect(() => {
+    // Listen for profile updates
+    const handleStorageChange = () => {
+      setProfileDetails(getBasicProfileDetails());
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    // Also check for updates periodically
+    const interval = setInterval(() => {
+      setProfileDetails(getBasicProfileDetails());
+    }, 1000);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      clearInterval(interval);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    logout();
+    window.location.href = '/login';
+  };
+
+  const handleProfileClick = () => {
+    window.location.href = '/profile';
+  };
+
+  // Use stored profile details or fallback
+  const displayName = profileDetails?.fullName || 'Partner';
+  const displayType = profileDetails?.partnerType || 'Individual';
+  const initials = profileDetails?.initials || 'P';
+
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button className='flex items-center gap-2 rounded-md px-2 py-1.5 text-white/90 outline-hidden transition hover:bg-white/10 hover:text-white'>
           <Avatar className='size-8'>
             <AvatarImage src='' alt='User avatar' />
-            <AvatarFallback>YG</AvatarFallback>
+            <AvatarFallback className='bg-white/20 text-white'>{initials}</AvatarFallback>
           </Avatar>
           <div className='hidden sm:block'>
-            <div className='text-sm font-medium'>Yash Gupta</div>
-            <div className='text-xs text-white/70'>Partner</div>
+            <div className='text-sm font-medium'>{displayName}</div>
+            <div className='text-xs text-white/70'>{displayType}</div>
           </div>
           <ChevronDown className='size-4' />
         </button>
@@ -48,7 +87,10 @@ function UserMenu() {
           sideOffset={8}
           className='z-50 min-w-48 rounded-md border border-white/10 bg-white p-1 text-slate-800 shadow-lg data-[state=open]:animate-in data-[side=bottom]:slide-in-from-top-1'
         >
-          <DropdownMenu.Item className='flex cursor-pointer select-none items-center justify-between rounded-sm px-2 py-1.5 text-sm outline-hidden hover:bg-slate-100'>
+          <DropdownMenu.Item
+            className='flex cursor-pointer select-none items-center justify-between rounded-sm px-2 py-1.5 text-sm outline-hidden hover:bg-slate-100'
+            onClick={handleProfileClick}
+          >
             <div className='flex items-center gap-2'>
               <User className='size-4 text-slate-500' />
               <span className='text-slate-600'>Profile</span>
@@ -63,7 +105,10 @@ function UserMenu() {
             <Copy className='size-4 text-blue-600' />
           </DropdownMenu.Item>
           <DropdownMenu.Separator className='my-1 h-px w-full bg-slate-200' />
-          <DropdownMenu.Item className='flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-red-600 outline-hidden hover:bg-red-50'>
+          <DropdownMenu.Item
+            className='flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-red-600 outline-hidden hover:bg-red-50'
+            onClick={handleLogout}
+          >
             <LogOut className='size-4' />
             <span>Logout</span>
           </DropdownMenu.Item>

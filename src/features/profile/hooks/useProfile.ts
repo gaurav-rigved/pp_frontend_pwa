@@ -1,18 +1,29 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { profileService } from '../services/profileService';
 import { useToast } from '@/hooks/useToast';
+import { updateBasicProfileDetails } from '@/utils/profileStorage';
+import { useEffect } from 'react';
 
 export const queryKeys = {
   profile: ['profile'] as const,
 };
 
 export function useProfile() {
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.profile,
     queryFn: profileService.getProfile,
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnWindowFocus: false,
   });
+
+  // Store basic profile details in localStorage when data is available
+  useEffect(() => {
+    if (query.data?.partner) {
+      updateBasicProfileDetails(query.data.partner);
+    }
+  }, [query.data]);
+
+  return query;
 }
 
 export function useUpdatePersonalDetails() {
