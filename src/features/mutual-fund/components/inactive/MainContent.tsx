@@ -1,16 +1,21 @@
+import { getBasicProfileDetails } from '@/utils/profileStorage';
+
 interface MainContentProps {
   onLearnMore: () => void;
   onActivate: () => void;
 }
 
 export default function MainContent({ onLearnMore, onActivate }: MainContentProps) {
+  const profileDetails = getBasicProfileDetails();
+  const firstName = profileDetails?.firstName || 'Partner';
+
   return (
     <div className='space-y-4 pr-20'>
       <div>
         <h1 className='text-3xl font-bold text-slate-900 mb-3'>Mutual funds</h1>
         <p className='text-base text-slate-600'>
-          Ready to boost your income? Activate mutual funds on EduFund and start earning high
-          commissions.
+          Ready to boost your income, {firstName}? Activate mutual funds on EduFund and start
+          earning high commissions.
         </p>
       </div>
 

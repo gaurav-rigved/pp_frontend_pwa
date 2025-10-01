@@ -51,6 +51,7 @@ export default function ProfilePage() {
           <AuthorizedSignatorySection partner={partner} isLoading={isLoading} />
           <ArnDetailsSection partner={partner} isLoading={isLoading} />
           <BankDetailsSection partner={partner} isLoading={isLoading} />
+
           <NomineeDetailsSection />
           <RmDetailsSection partner={partner} isLoading={isLoading} />
           <ProductsSection partner={partner} isLoading={isLoading} />

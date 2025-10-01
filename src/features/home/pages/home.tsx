@@ -11,18 +11,34 @@ import {
   UserPlus,
   FileCheck,
   CreditCard,
-  CheckCircle,
-  XCircle,
 } from 'lucide-react';
-import { useState } from 'react';
 import WalletIcon from '@/assets/Wallet.png';
 import EducationIcon from '@/assets/images/landing/Layer 2.png';
+import { useProfile } from '@/features/profile/hooks/useProfile';
+import { getBasicProfileDetails } from '@/utils/profileStorage';
+import type { Partner } from '@/features/profile/types/profile';
 
 type DashboardState = 'none' | 'mf' | 'loans' | 'both';
+type ProfileData = { partner: Partner; lastUpdated: string };
 
 export default function HomePage() {
-  // Simulate product activation state - in real app this would come from store/API
-  const [dashboardState, setDashboardState] = useState<DashboardState>('both'); // Change to see different states
+  const { data: profileData, isLoading, error } = useProfile();
+
+  // Determine dashboard state from API data
+  const getDashboardState = (): DashboardState => {
+    if (!profileData?.partner) return 'none';
+
+    const products = profileData.partner.profile?.products;
+    const isMfActive = products?.mutualFund?.status === 'ACTIVE';
+    const isLoanActive = products?.educationLoan?.status === 'ACTIVE';
+
+    if (isMfActive && isLoanActive) return 'both';
+    if (isMfActive) return 'mf';
+    if (isLoanActive) return 'loans';
+    return 'none';
+  };
+
+  const dashboardState = getDashboardState();
 
   const getPageTitle = () => {
     switch (dashboardState) {
@@ -37,12 +53,45 @@ export default function HomePage() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className='mx-auto w-full max-w-screen-2xl p-4 sm:p-6'>
+        <div className='mb-2'>
+          <span className='text-sm text-slate-600'>Loading dashboard...</span>
+        </div>
+        <WelcomeBanner />
+        <div className='mt-6 space-y-4'>
+          <Card className='border-[var(--ef-card)] bg-white'>
+            <CardContent className='p-6'>
+              <div className='h-20 bg-gray-200 rounded animate-pulse' />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className='mx-auto w-full max-w-screen-2xl p-4 sm:p-6'>
+        <div className='mb-2'>
+          <span className='text-sm text-red-600'>Error loading dashboard</span>
+        </div>
+        <WelcomeBanner />
+        <Card className='mt-6 border-red-200 bg-red-50'>
+          <CardContent className='p-6 text-center'>
+            <p className='text-red-600 mb-4'>Failed to load profile data</p>
+            <Button onClick={() => window.location.reload()}>Retry</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className='mx-auto w-full max-w-screen-2xl p-4 sm:p-6'>
-      <div className='mb-2 flex items-center justify-between'>
+      <div className='mb-2'>
         <span className='text-sm text-slate-600'>{getPageTitle()}</span>
-        {/* State Selector - remove in production */}
-        <DashboardStateSelector currentState={dashboardState} onStateChange={setDashboardState} />
       </div>
       <WelcomeBanner />
 
@@ -51,17 +100,19 @@ export default function HomePage() {
         <div className='mt-6 space-y-4'>
           <FeatureCard
             title='Mutual funds'
-            desc='Ready to boost your income? Activate mutual funds on EduFund and start earning high commissions.'
+            desc={`Ready to boost your income${profileData?.partner?.fullName ? `, ${profileData.partner.fullName.split(' ')[0]}` : ''}? Activate mutual funds on EduFund and start earning high commissions.`}
             icon={<img src={WalletIcon} alt='Wallet' className='size-6' />}
-            onLearnHref='#'
-            onActivateHref='/mutual-fund/activate'
+            onLearnHref='/mutual-fund'
+            onActivateHref='/mutual-fund'
+            canActivate={profileData?.partner?.stats?.canActivateServices?.mutualFunds ?? true}
           />
           <FeatureCard
             title='Education loan'
-            desc='Start distributing education loans through EduFund. Help your clients fulfill their dreams and activate a new revenue stream.'
+            desc={`Start distributing education loans through EduFund${profileData?.partner?.fullName ? `, ${profileData.partner.fullName.split(' ')[0]}` : ''}. Help your clients fulfill their dreams and activate a new revenue stream.`}
             icon={<img src={EducationIcon} alt='Education' className='size-6' />}
-            onLearnHref='#'
-            onActivateHref='/edu-loan/activate'
+            onLearnHref='/edu-loan'
+            onActivateHref='/edu-loan'
+            canActivate={profileData?.partner?.stats?.canActivateServices?.loans ?? true}
           />
         </div>
       )}
@@ -69,35 +120,40 @@ export default function HomePage() {
       {dashboardState === 'mf' && (
         // MF Activated State
         <>
-          <MutualFundsDashboard />
-          <EducationLoanActivationCard />
+          <MutualFundsDashboard profileData={profileData} />
+          <EducationLoanActivationCard profileData={profileData} />
         </>
       )}
 
       {dashboardState === 'loans' && (
         // Loans Activated State
         <>
-          <EducationLoansDashboard />
-          <MutualFundsActivationCard />
+          <EducationLoansDashboard profileData={profileData} />
+          <MutualFundsActivationCard profileData={profileData} />
         </>
       )}
 
       {dashboardState === 'both' && (
         // Both Activated State
         <>
-          <MutualFundsDashboard />
-          <EducationLoansDashboard />
+          <MutualFundsDashboard profileData={profileData} />
+          <EducationLoansDashboard profileData={profileData} />
         </>
       )}
     </div>
   );
 }
 
-function WelcomeBanner() {
+function WelcomeBanner({ profileData }: { profileData?: ProfileData }) {
+  // Try to get name from profileData first, then fall back to localStorage
+  const storedProfile = getBasicProfileDetails();
+  const partnerName = profileData?.partner?.fullName || storedProfile?.fullName || 'Partner';
+  const firstName = partnerName.split(' ')[0];
+
   return (
     <Card className='border-[var(--ef-card)] bg-white'>
       <CardHeader className='pb-2'>
-        <CardTitle className='text-lg'>Welcome to the partner portal</CardTitle>
+        <CardTitle className='text-lg'>Welcome to the partner portal, {firstName}</CardTitle>
         <p className='text-sm text-muted-foreground'>
           Start offering investment options to your clients.
         </p>
@@ -115,32 +171,53 @@ type FeatureCardProps = {
   icon: React.ReactNode;
   onLearnHref?: string;
   onActivateHref?: string;
+  canActivate?: boolean;
 };
 
-function MutualFundsDashboard() {
+function MutualFundsDashboard({ profileData }: { profileData?: ProfileData }) {
+  const partner = profileData?.partner;
+  const mfData = partner?.profile?.products?.mutualFund;
+  const activatedDate = mfData?.activatedAt
+    ? new Date(mfData.activatedAt).toLocaleDateString()
+    : 'N/A';
+  const revenueSharing = mfData?.revenueSharing || 0;
+
   return (
     <div className='mt-6 space-y-6'>
       {/* Dashboard Header */}
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-        <h2 className='text-xl font-semibold text-gray-900'>Mutual funds dashboard</h2>
+        <div>
+          <h2 className='text-xl font-semibold text-gray-900'>Mutual funds dashboard</h2>
+          <p className='text-sm text-gray-600'>
+            Activated on {activatedDate} | Revenue Share: {revenueSharing}%
+          </p>
+        </div>
         <div className='flex flex-wrap items-center gap-3'>
           <Button
             variant='outline'
             className='border-gray-200 bg-white text-xs sm:text-sm hover:bg-gray-50'
+            asChild
           >
-            <Eye className='mr-2 h-4 w-4' />
-            Sort/Filters
+            <a href='/mutual-fund/clients'>
+              <Eye className='mr-2 h-4 w-4' />
+              Sort/Filters
+            </a>
           </Button>
           <Button
             variant='outline'
             className='border-gray-200 bg-white text-xs sm:text-sm hover:bg-gray-50'
+            asChild
           >
-            <Plus className='mr-2 h-4 w-4' />
-            Add client
+            <a href='/mutual-fund/clients'>
+              <Plus className='mr-2 h-4 w-4' />
+              Add client
+            </a>
           </Button>
-          <Button className='bg-blue-600 text-white hover:bg-blue-700 text-xs sm:text-sm'>
-            <FileText className='mr-2 h-4 w-4' />
-            Create a proposal
+          <Button className='bg-blue-600 text-white hover:bg-blue-700 text-xs sm:text-sm' asChild>
+            <a href='/mutual-fund/proposal'>
+              <FileText className='mr-2 h-4 w-4' />
+              Create a proposal
+            </a>
           </Button>
         </div>
       </div>
@@ -148,70 +225,95 @@ function MutualFundsDashboard() {
       {/* Metrics Cards */}
       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
         <MetricCard
-          title='Total AUM (in cr.)'
-          value='₹123.45 Cr'
+          title='Total AUM'
+          value='₹0.00'
           icon={<TrendingUp className='h-5 w-5 text-green-600' />}
           details={[
-            { label: 'SIP', value: '₹75Cr' },
-            { label: 'One-time', value: '₹25Cr' },
-            { label: 'Equity', value: '₹70Cr' },
-            { label: 'Non equity', value: '₹30Cr' },
+            { label: 'SIP', value: '₹0' },
+            { label: 'One-time', value: '₹0' },
+            { label: 'Equity', value: '₹0' },
+            { label: 'Non equity', value: '₹0' },
           ]}
-          buttonText='Asset allocation'
+          buttonText='View details'
+          buttonHref='/mutual-fund'
         />
 
         <MetricCard
           title='Total MF clients'
-          value='800'
-          icon={<Users className='h-5 w-5 text-green-600' />}
+          value='0'
+          icon={<Users className='h-5 w-5 text-blue-600' />}
           details={[
-            { label: 'Active clients', value: '700' },
-            { label: 'Inactive clients', value: '100' },
+            { label: 'Active clients', value: '0' },
+            { label: 'Inactive clients', value: '0' },
           ]}
+          buttonHref='/mutual-fund/clients'
         />
 
         <MetricCard
-          title="SIP amount in jul' 25"
-          value='₹5,00,000'
-          icon={<DollarSign className='h-5 w-5 text-green-600' />}
+          title='Monthly SIP amount'
+          value='₹0'
+          icon={<DollarSign className='h-5 w-5 text-purple-600' />}
           details={[
-            { label: 'No. of SIP clients', value: '300' },
-            { label: 'SIP counts', value: '100' },
+            { label: 'No. of SIP clients', value: '0' },
+            { label: 'Active SIPs', value: '0' },
           ]}
+          buttonHref='/mutual-fund/transactions'
         />
 
         <MetricCard
           title='Total earnings'
-          value='₹3,00,000'
+          value='₹0'
           icon={<DollarSign className='h-5 w-5 text-green-600' />}
           details={[
-            { label: 'July 25', value: '₹10,000' },
-            { label: 'Jun 25', value: '₹10,000' },
+            { label: 'This month', value: '₹0' },
+            { label: 'Last month', value: '₹0' },
           ]}
+          buttonText='View earnings'
+          buttonHref='/mutual-fund/earnings'
         />
       </div>
     </div>
   );
 }
 
-function EducationLoansDashboard() {
+function EducationLoansDashboard({ profileData }: { profileData?: ProfileData }) {
+  const partner = profileData?.partner;
+  const loanData = partner?.profile?.products?.educationLoan;
+  const activatedDate = loanData?.activatedAt
+    ? new Date(loanData.activatedAt).toLocaleDateString()
+    : 'N/A';
+
   return (
     <div className='mt-6 space-y-6'>
       {/* Dashboard Header */}
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-        <h2 className='text-xl font-semibold text-slate-900'>Education loans dashboard</h2>
+        <div>
+          <h2 className='text-xl font-semibold text-slate-900'>Education loans dashboard</h2>
+          {loanData?.activatedAt && (
+            <p className='text-sm text-gray-600'>Activated on {activatedDate}</p>
+          )}
+        </div>
         <div className='flex flex-wrap items-center gap-3'>
-          <Button variant='outline' className='border-[var(--ef-card)] text-xs sm:text-sm'>
-            <Eye className='mr-2 h-4 w-4' />
-            Sort/Filters
+          <Button variant='outline' className='border-[var(--ef-card)] text-xs sm:text-sm' asChild>
+            <a href='/edu-loan/leads'>
+              <Eye className='mr-2 h-4 w-4' />
+              Sort/Filters
+            </a>
           </Button>
-          <Button variant='outline' className='border-[var(--ef-card)] text-xs sm:text-sm'>
-            <UserPlus className='mr-2 h-4 w-4' />
-            Add lead
+          <Button variant='outline' className='border-[var(--ef-card)] text-xs sm:text-sm' asChild>
+            <a href='/edu-loan/leads/new'>
+              <UserPlus className='mr-2 h-4 w-4' />
+              Add lead
+            </a>
           </Button>
-          <Button className='bg-[var(--ef-secondary)] text-white hover:brightness-95 text-xs sm:text-sm'>
-            <Upload className='mr-2 h-4 w-4' />
-            Upload bulk leads
+          <Button
+            className='bg-[var(--ef-secondary)] text-white hover:brightness-95 text-xs sm:text-sm'
+            asChild
+          >
+            <a href='/edu-loan/leads'>
+              <Upload className='mr-2 h-4 w-4' />
+              Upload bulk leads
+            </a>
           </Button>
         </div>
       </div>
@@ -220,54 +322,72 @@ function EducationLoansDashboard() {
       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>
         <EducationMetricCard
           title='Total leads'
-          value='₹00'
-          icon={<Users className='h-5 w-5 text-green-600' />}
+          value='0'
+          icon={<Users className='h-5 w-5 text-blue-600' />}
+          href='/edu-loan/leads'
         />
 
         <EducationMetricCard
-          title='Total logins'
-          value='00'
-          icon={<FileText className='h-5 w-5 text-green-600' />}
+          title='Applications'
+          value='0'
+          icon={<FileText className='h-5 w-5 text-orange-600' />}
+          href='/edu-loan/leads'
         />
 
         <EducationMetricCard
-          title='Total sanctioned'
-          value='₹00'
+          title='Sanctioned'
+          value='₹0'
           icon={<FileCheck className='h-5 w-5 text-green-600' />}
+          href='/edu-loan/leads'
         />
 
         <EducationMetricCard
-          title='Total disbursement'
-          value='₹00'
-          icon={<DollarSign className='h-5 w-5 text-green-600' />}
+          title='Disbursed'
+          value='₹0'
+          icon={<DollarSign className='h-5 w-5 text-purple-600' />}
+          href='/edu-loan/leads'
         />
 
         <EducationMetricCard
           title='Total earnings'
-          value='₹00'
+          value='₹0'
           icon={<CreditCard className='h-5 w-5 text-green-600' />}
+          href='/edu-loan/earnings'
         />
       </div>
     </div>
   );
 }
 
-function EducationLoanActivationCard() {
+function EducationLoanActivationCard({ profileData }: { profileData?: ProfileData }) {
+  const partner = profileData?.partner;
+  const partnerName = partner?.fullName || 'Partner';
+  const canActivate = partner?.stats?.canActivateServices?.loans ?? true;
+
   return (
     <Card className='mt-6 border-[var(--ef-card)] bg-white'>
       <CardContent className='flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6'>
         <div className='flex-1'>
           <h3 className='text-lg font-semibold text-slate-900'>Education loan</h3>
           <p className='mt-1 max-w-3xl text-sm text-slate-600'>
-            Start distributing education loans through EduFund. Help your clients fulfill their
-            dreams and activate a new revenue stream.
+            {canActivate
+              ? `Start distributing education loans through EduFund, ${partnerName.split(' ')[0]}. Help your clients fulfill their dreams and activate a new revenue stream.`
+              : 'Complete your profile verification to activate education loans.'}
           </p>
           <div className='mt-4 flex flex-col gap-3 sm:flex-row'>
             <Button variant='outline' className='border-[var(--ef-card)]' asChild>
-              <a href='#'>Learn more</a>
+              <a href='/edu-loan'>Learn more</a>
             </Button>
-            <Button className='bg-[var(--ef-secondary)] text-white hover:brightness-95' asChild>
-              <a href='/edu-loan/activate'>Activate now</a>
+            <Button
+              className={`${canActivate ? 'bg-[var(--ef-secondary)] text-white hover:brightness-95' : 'bg-gray-400 text-white cursor-not-allowed'}`}
+              disabled={!canActivate}
+              asChild={canActivate}
+            >
+              {canActivate ? (
+                <a href='/edu-loan'>Activate now</a>
+              ) : (
+                <span>Complete verification</span>
+              )}
             </Button>
           </div>
         </div>
@@ -281,22 +401,35 @@ function EducationLoanActivationCard() {
   );
 }
 
-function MutualFundsActivationCard() {
+function MutualFundsActivationCard({ profileData }: { profileData?: ProfileData }) {
+  const partner = profileData?.partner;
+  const partnerName = partner?.fullName || 'Partner';
+  const canActivate = partner?.stats?.canActivateServices?.mutualFunds ?? true;
+
   return (
     <Card className='mt-6 border-[var(--ef-card)] bg-white'>
       <CardContent className='flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6'>
         <div className='flex-1'>
           <h3 className='text-lg font-semibold text-slate-900'>Mutual funds</h3>
           <p className='mt-1 max-w-3xl text-sm text-slate-600'>
-            Ready to boost your income? Activate mutual funds on EduFund and start earning high
-            commissions.
+            {canActivate
+              ? `Ready to boost your income, ${partnerName.split(' ')[0]}? Activate mutual funds on EduFund and start earning high commissions.`
+              : 'Complete your profile verification to activate mutual funds.'}
           </p>
           <div className='mt-4 flex flex-col gap-3 sm:flex-row'>
             <Button variant='outline' className='border-[var(--ef-card)]' asChild>
-              <a href='#'>Learn more</a>
+              <a href='/mutual-fund'>Learn more</a>
             </Button>
-            <Button className='bg-[var(--ef-secondary)] text-white hover:brightness-95' asChild>
-              <a href='/mutual-fund/activate'>Activate now</a>
+            <Button
+              className={`${canActivate ? 'bg-[var(--ef-secondary)] text-white hover:brightness-95' : 'bg-gray-400 text-white cursor-not-allowed'}`}
+              disabled={!canActivate}
+              asChild={canActivate}
+            >
+              {canActivate ? (
+                <a href='/mutual-fund'>Activate now</a>
+              ) : (
+                <span>Complete verification</span>
+              )}
             </Button>
           </div>
         </div>
@@ -314,21 +447,29 @@ type EducationMetricCardProps = {
   title: string;
   value: string;
   icon: React.ReactNode;
+  href?: string;
 };
 
-function EducationMetricCard({ title, value, icon }: EducationMetricCardProps) {
+function EducationMetricCard({ title, value, icon, href }: EducationMetricCardProps) {
+  const CardWrapper = href ? 'a' : 'div';
+  const cardProps = href ? { href, className: 'block' } : {};
+
   return (
-    <Card className='border-[var(--ef-card)] bg-white'>
-      <CardContent className='p-4'>
-        <div className='flex items-center justify-between'>
-          <div>
-            <p className='text-sm text-slate-600'>{title}</p>
-            <p className='text-2xl font-bold text-slate-900'>{value}</p>
+    <CardWrapper {...cardProps}>
+      <Card
+        className={`border-[var(--ef-card)] bg-white ${href ? 'hover:shadow-md transition-shadow cursor-pointer' : ''}`}
+      >
+        <CardContent className='p-4'>
+          <div className='flex items-center justify-between'>
+            <div>
+              <p className='text-sm text-slate-600'>{title}</p>
+              <p className='text-2xl font-bold text-slate-900'>{value}</p>
+            </div>
+            <div className='text-green-600'>{icon}</div>
           </div>
-          <div className='text-green-600'>{icon}</div>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </CardWrapper>
   );
 }
 
@@ -338,9 +479,10 @@ type MetricCardProps = {
   icon: React.ReactNode;
   details: Array<{ label: string; value: string }>;
   buttonText?: string;
+  buttonHref?: string;
 };
 
-function MetricCard({ title, value, icon, details, buttonText }: MetricCardProps) {
+function MetricCard({ title, value, icon, details, buttonText, buttonHref }: MetricCardProps) {
   return (
     <Card className='border border-gray-200 bg-white shadow-sm'>
       <CardContent className='p-4'>
@@ -352,13 +494,18 @@ function MetricCard({ title, value, icon, details, buttonText }: MetricCardProps
           <div className='text-green-600 ml-2'>{icon}</div>
         </div>
 
-        {buttonText && (
+        {(buttonText || buttonHref) && (
           <Button
             variant='outline'
             size='sm'
             className='mb-3 w-full border-gray-200 text-xs bg-gray-50 hover:bg-gray-100'
+            asChild={!!buttonHref}
           >
-            {buttonText}
+            {buttonHref ? (
+              <a href={buttonHref}>{buttonText || 'View details'}</a>
+            ) : (
+              <span>{buttonText}</span>
+            )}
           </Button>
         )}
 
@@ -381,6 +528,7 @@ function FeatureCard({
   icon,
   onLearnHref = '#',
   onActivateHref = '#',
+  canActivate = true,
 }: FeatureCardProps) {
   return (
     <Card className='border-[var(--ef-card)] bg-white'>
@@ -392,8 +540,16 @@ function FeatureCard({
             <Button variant='outline' className='border-[var(--ef-card)]' asChild>
               <a href={onLearnHref}>Learn more</a>
             </Button>
-            <Button className='bg-[var(--ef-secondary)] text-white hover:brightness-95' asChild>
-              <a href={onActivateHref}>Activate now</a>
+            <Button
+              className={`${canActivate ? 'bg-[var(--ef-secondary)] text-white hover:brightness-95' : 'bg-gray-400 text-white cursor-not-allowed'}`}
+              disabled={!canActivate}
+              asChild={canActivate}
+            >
+              {canActivate ? (
+                <a href={onActivateHref}>Activate now</a>
+              ) : (
+                <span>Complete verification</span>
+              )}
             </Button>
           </div>
         </div>
@@ -404,65 +560,5 @@ function FeatureCard({
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-type DashboardStateSelectorProps = {
-  currentState: DashboardState;
-  onStateChange: (state: DashboardState) => void;
-};
-
-function DashboardStateSelector({ currentState, onStateChange }: DashboardStateSelectorProps) {
-  const states = [
-    {
-      id: 'none' as const,
-      label: 'Both Inactive',
-      description: 'No Product Activated',
-      icon: <XCircle className='w-4 h-4' />,
-      color: 'text-red-600',
-    },
-    {
-      id: 'mf' as const,
-      label: 'MF Active',
-      description: 'Mutual Fund Activated',
-      icon: <img src={WalletIcon} alt='Wallet' className='w-4 h-4' />,
-      color: 'text-blue-600',
-    },
-    {
-      id: 'loans' as const,
-      label: 'Loans Active',
-      description: 'Education Loans Activated',
-      icon: <img src={EducationIcon} alt='Education' className='w-4 h-4' />,
-      color: 'text-green-600',
-    },
-    {
-      id: 'both' as const,
-      label: 'Both Active',
-      description: 'MF & Loans Activated',
-      icon: <CheckCircle className='w-4 h-4' />,
-      color: 'text-purple-600',
-    },
-  ];
-
-  return (
-    <div className='flex flex-wrap gap-2'>
-      {states.map(state => (
-        <Button
-          key={state.id}
-          variant={currentState === state.id ? 'default' : 'outline'}
-          size='sm'
-          onClick={() => onStateChange(state.id)}
-          className={`text-xs ${
-            currentState === state.id
-              ? 'bg-[var(--ef-secondary)] text-white hover:brightness-95'
-              : 'border-[var(--ef-card)] hover:bg-gray-50'
-          }`}
-        >
-          <span className={`mr-1 ${state.color}`}>{state.icon}</span>
-          <span className='hidden sm:inline'>{state.label}</span>
-          <span className='sm:hidden'>{state.label.split(' ')[0]}</span>
-        </Button>
-      ))}
-    </div>
   );
 }
