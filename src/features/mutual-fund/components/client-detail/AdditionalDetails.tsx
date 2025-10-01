@@ -119,18 +119,14 @@ export default function AdditionalDetails({ isExpanded, onToggle }: AdditionalDe
     <>
       <Card className='border border-gray-200 shadow-sm bg-white'>
         <CardContent className='p-3 sm:p-4'>
-          <div className='flex items-center justify-between'>
+          <div
+            className='flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors rounded-md p-1 -m-1'
+            onClick={onToggle}
+          >
             <h3 className='text-sm font-medium text-gray-900'>Additional client details</h3>
-            <Button
-              variant='ghost'
-              size='sm'
-              onClick={onToggle}
-              className='text-gray-500 hover:text-gray-700 h-5 w-5 p-0'
-            >
-              <ChevronDown
-                className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-              />
-            </Button>
+            <ChevronDown
+              className={`h-3 w-3 transition-transform text-gray-500 hover:text-gray-700 ${isExpanded ? 'rotate-180' : ''}`}
+            />
           </div>
 
           {isExpanded && (
