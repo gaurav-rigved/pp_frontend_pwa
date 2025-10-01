@@ -1,6 +1,8 @@
-import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
-import { jwtDecode } from "jwt-decode";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { jwtDecode } from 'jwt-decode';
+import { clearBasicProfileDetails } from '@/utils/profileStorage';
+import { createSecureJSONStorage } from '@/utils/secureZustandStorage';
 
 type JwtPayload = {
   sub?: string;
@@ -25,18 +27,18 @@ type AuthState = {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    set => ({
       token: null,
       user: null,
-      setToken: (token) => {
+      setToken: token => {
         let user: User = null;
         if (token) {
           try {
             const payload = jwtDecode<JwtPayload>(token);
             user = {
-              id: String(payload.sub ?? ""),
-              name: typeof payload.name === "string" ? payload.name : undefined,
-              email: typeof payload.email === "string" ? payload.email : undefined,
+              id: String(payload.sub ?? ''),
+              name: typeof payload.name === 'string' ? payload.name : undefined,
+              email: typeof payload.email === 'string' ? payload.email : undefined,
             };
           } catch {
             user = null;
@@ -44,23 +46,26 @@ export const useAuthStore = create<AuthState>()(
         }
         set({ token, user });
       },
-      setUser: (user) => set({ user }),
-      logout: () => set({ token: null, user: null }),
+      setUser: user => set({ user }),
+      logout: () => {
+        clearBasicProfileDetails();
+        set({ token: null, user: null });
+      },
     }),
     {
-      name: "auth",
-      storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ token: state.token }),
-      onRehydrateStorage: () => (state) => {
+      name: 'auth',
+      storage: createSecureJSONStorage(),
+      partialize: state => ({ token: state.token }),
+      onRehydrateStorage: () => state => {
         const token = state?.token ?? null;
         let user: User = null;
         if (token) {
           try {
             const payload = jwtDecode<JwtPayload>(token);
             user = {
-              id: String(payload.sub ?? ""),
-              name: typeof payload.name === "string" ? payload.name : undefined,
-              email: typeof payload.email === "string" ? payload.email : undefined,
+              id: String(payload.sub ?? ''),
+              name: typeof payload.name === 'string' ? payload.name : undefined,
+              email: typeof payload.email === 'string' ? payload.email : undefined,
             };
           } catch {
             user = null;
@@ -71,7 +76,6 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
-
 
 const initialToken = useAuthStore.getState().token;
 if (initialToken) {

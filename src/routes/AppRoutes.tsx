@@ -23,6 +23,7 @@ import PayoutPage from '@/features/mutual-fund/pages/payout';
 import EarningsPage from '@/features/mutual-fund/pages/earnings';
 import TransactionsPage from '@/features/mutual-fund/pages/transactions';
 import ProposalsPage from '@/features/mutual-fund/pages/proposals';
+import OnboardingLayout from '@/features/mutual-fund/components/onboarding/OnboardingLayout';
 
 // Edu Loan pages
 import EduLoanDashboard from '@/features/edu-loan/pages/dashboard';
@@ -30,6 +31,13 @@ import EduLoanLeadsPage from '@/features/edu-loan/pages/leads';
 import AddLeadPage from '@/features/edu-loan/pages/add-lead';
 import PayoutsPage from '@/features/edu-loan/pages/payouts';
 import EduLoanEarningsPage from '@/features/edu-loan/pages/earnings';
+import EduLoanOnboardingLayout from '@/features/edu-loan/components/onboarding/OnboardingLayout';
+
+// Protection components
+import MutualFundGuard from '@/features/mutual-fund/components/MutualFundGuard';
+import MutualFundInactivePage from '@/features/mutual-fund/pages/inactive';
+import EduLoanGuard from '@/features/edu-loan/components/EduLoanGuard';
+import EduLoanInactivePage from '@/features/edu-loan/pages/inactive';
 
 export default function AppRoutes() {
   return (
@@ -75,32 +83,148 @@ export default function AppRoutes() {
         {/* ===========================================
             MUTUAL FUND ROUTES
             =========================================== */}
-        <Route path='/mutual-fund' element={<MutualFundLanding />} />
+        <Route
+          path='/mutual-fund'
+          element={
+            <MutualFundGuard>
+              <MutualFundLanding />
+            </MutualFundGuard>
+          }
+        />
+
+        {/* Inactive page - accessible without guard */}
+        <Route path='/mutual-fund/inactive' element={<MutualFundInactivePage />} />
+
+        {/* Activation flow - accessible without guard */}
+        <Route
+          path='/mutual-fund/activate'
+          element={
+            <OnboardingLayout
+              onComplete={() => {
+                // Redirect to dashboard after completion
+                window.location.href = '/mutual-fund';
+              }}
+            />
+          }
+        />
 
         {/* Client Management */}
-        <Route path='/mutual-fund/clients' element={<ClientsPage />} />
-        <Route path='/mutual-fund/clients/:clientId' element={<ClientDetailPage />} />
+        <Route
+          path='/mutual-fund/clients'
+          element={
+            <MutualFundGuard>
+              <ClientsPage />
+            </MutualFundGuard>
+          }
+        />
+        <Route
+          path='/mutual-fund/clients/:clientId'
+          element={
+            <MutualFundGuard>
+              <ClientDetailPage />
+            </MutualFundGuard>
+          }
+        />
 
         {/* Financial Management */}
-        <Route path='/mutual-fund/payout' element={<PayoutPage />} />
-        <Route path='/mutual-fund/earnings' element={<EarningsPage />} />
-        <Route path='/mutual-fund/transactions' element={<TransactionsPage />} />
+        <Route
+          path='/mutual-fund/payout'
+          element={
+            <MutualFundGuard>
+              <PayoutPage />
+            </MutualFundGuard>
+          }
+        />
+        <Route
+          path='/mutual-fund/earnings'
+          element={
+            <MutualFundGuard>
+              <EarningsPage />
+            </MutualFundGuard>
+          }
+        />
+        <Route
+          path='/mutual-fund/transactions'
+          element={
+            <MutualFundGuard>
+              <TransactionsPage />
+            </MutualFundGuard>
+          }
+        />
 
         {/* Proposals */}
-        <Route path='/mutual-fund/proposal' element={<ProposalsPage />} />
+        <Route
+          path='/mutual-fund/proposal'
+          element={
+            <MutualFundGuard>
+              <ProposalsPage />
+            </MutualFundGuard>
+          }
+        />
 
         {/* ===========================================
             EDU LOAN ROUTES
             =========================================== */}
-        <Route path='/edu-loan' element={<EduLoanDashboard />} />
+        <Route
+          path='/edu-loan'
+          element={
+            <EduLoanGuard>
+              <EduLoanDashboard />
+            </EduLoanGuard>
+          }
+        />
+
+        {/* Inactive page - accessible without guard */}
+        <Route path='/edu-loan/inactive' element={<EduLoanInactivePage />} />
+
+        {/* Activation flow - accessible without guard */}
+        <Route
+          path='/edu-loan/activate'
+          element={
+            <EduLoanOnboardingLayout
+              onComplete={() => {
+                // Redirect to dashboard after completion
+                window.location.href = '/edu-loan';
+              }}
+            />
+          }
+        />
 
         {/* Lead Management */}
-        <Route path='/edu-loan/leads' element={<EduLoanLeadsPage />} />
-        <Route path='/edu-loan/leads/new' element={<AddLeadPage />} />
+        <Route
+          path='/edu-loan/leads'
+          element={
+            <EduLoanGuard>
+              <EduLoanLeadsPage />
+            </EduLoanGuard>
+          }
+        />
+        <Route
+          path='/edu-loan/leads/new'
+          element={
+            <EduLoanGuard>
+              <AddLeadPage />
+            </EduLoanGuard>
+          }
+        />
 
         {/* Financial Management */}
-        <Route path='/edu-loan/payout' element={<PayoutsPage />} />
-        <Route path='/edu-loan/earnings' element={<EduLoanEarningsPage />} />
+        <Route
+          path='/edu-loan/payout'
+          element={
+            <EduLoanGuard>
+              <PayoutsPage />
+            </EduLoanGuard>
+          }
+        />
+        <Route
+          path='/edu-loan/earnings'
+          element={
+            <EduLoanGuard>
+              <EduLoanEarningsPage />
+            </EduLoanGuard>
+          }
+        />
 
         {/* 404 Fallback */}
         <Route path='*' element={<div>Not Found</div>} />
