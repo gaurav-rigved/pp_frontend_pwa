@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle2, Loader2, Phone, Mail, X } from 'lucide-react';
+import { CheckCircle2, Loader2, Phone, Mail, X, Pencil } from 'lucide-react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+import { EditPhoneModal } from './EditPhoneModal';
+import { EditEmailModal } from './EditEmailModal';
 
 interface VerificationStepProps {
   userEmail: string;
@@ -13,12 +15,28 @@ interface VerificationStepProps {
   setEmailOtp: (otp: string) => void;
   mobileVerified: boolean;
   emailVerified: boolean;
-  isVerifying: boolean;
-  isMobileVerifying: boolean;
+  mobileOtpCooldown?: number;
+  emailOtpCooldown?: number;
   onRequestMobileOtp: () => void;
   onVerifyMobile: () => void;
   onRequestEmailOtp: () => void;
   onVerifyEmail: () => void;
+  onEditPhone?: (newPhone: string) => void;
+  onEditEmail?: (newEmail: string) => void;
+  showEditPhoneModal?: boolean;
+  showEditEmailModal?: boolean;
+  openEditPhoneModal?: () => void;
+  closeEditPhoneModal?: () => void;
+  openEditEmailModal?: () => void;
+  closeEditEmailModal?: () => void;
+  editPhoneMutation?: {
+    isPending: boolean;
+    error: unknown;
+  };
+  editEmailMutation?: {
+    isPending: boolean;
+    error: unknown;
+  };
   requestMobileOtpMutation: {
     isPending: boolean;
     error: unknown;
@@ -35,6 +53,18 @@ interface VerificationStepProps {
     isPending: boolean;
     error: unknown;
   };
+  apiErrors?: {
+    registration?: string;
+    mobileRegistration?: string;
+    emailRegistration?: string;
+    mobileOtp?: string;
+    emailOtp?: string;
+    mobileVerification?: string;
+    emailVerification?: string;
+    editPhone?: string;
+    editEmail?: string;
+  };
+  clearApiError?: (field: keyof NonNullable<VerificationStepProps['apiErrors']>) => void;
 }
 
 export function VerificationStep({
@@ -46,32 +76,59 @@ export function VerificationStep({
   setEmailOtp,
   mobileVerified,
   emailVerified,
-  isVerifying,
-  isMobileVerifying,
+  mobileOtpCooldown = 0,
+  emailOtpCooldown = 0,
   onRequestMobileOtp,
   onVerifyMobile,
   onRequestEmailOtp,
   onVerifyEmail,
+  onEditPhone,
+  onEditEmail,
+  showEditPhoneModal = false,
+  showEditEmailModal = false,
+  openEditPhoneModal,
+  closeEditPhoneModal,
+  openEditEmailModal,
+  closeEditEmailModal,
+  editPhoneMutation,
+  editEmailMutation,
   requestMobileOtpMutation,
   verifyMobileOtpMutation,
   requestEmailOtpMutation,
   verifyEmailOtpMutation,
+  apiErrors,
+  clearApiError,
 }: VerificationStepProps) {
   const [mobileVerificationFailed, setMobileVerificationFailed] = useState(false);
   const [emailVerificationFailed, setEmailVerificationFailed] = useState(false);
+
+  // Debug apiErrors
+  useEffect(() => {
+    if (apiErrors) {
+      // Console logs removed for production
+    }
+  }, [apiErrors]);
 
   // Reset failure states when OTP changes
   useEffect(() => {
     if (mobileOtp.length > 0) {
       setMobileVerificationFailed(false);
+      // Only clear mobile verification errors when user starts typing, not on every change
+      if (mobileOtp.length === 1) {
+        clearApiError?.('mobileVerification');
+      }
     }
-  }, [mobileOtp]);
+  }, [mobileOtp, clearApiError]);
 
   useEffect(() => {
     if (emailOtp.length > 0) {
       setEmailVerificationFailed(false);
+      // Only clear email verification errors when user starts typing, not on every change
+      if (emailOtp.length === 1) {
+        clearApiError?.('emailVerification');
+      }
     }
-  }, [emailOtp]);
+  }, [emailOtp, clearApiError]);
 
   // Track verification failures
   useEffect(() => {
@@ -87,7 +144,10 @@ export function VerificationStep({
   }, [verifyEmailOtpMutation.error]);
 
   const handleVerifyMobile = async () => {
-    if (mobileOtp.length !== 6) return;
+    if (mobileOtp.length !== 6) {
+      return;
+    }
+
     setMobileVerificationFailed(false); // Reset failure state before verification
     onVerifyMobile();
   };
@@ -98,10 +158,10 @@ export function VerificationStep({
     onVerifyEmail();
   };
 
-  // Format mobile for display (mask middle digits)
-  const maskedMobile = userMobile.replace(/(\+91\d{3})\d{4}(\d{3})/, '$1****$2');
-  // Format email for display (mask username)
-  const maskedEmail = userEmail.replace(/(.{2}).*(@.*)/, '$1***$2');
+  // Format mobile for display (no masking)
+  // const maskedMobile = userMobile.replace(/(\+91\d{3})\d{4}(\d{3})/, '$1****$2');
+  // Format email for display (no masking)
+  // const maskedEmail = userEmail.replace(/(.{2}).*(@.*)/, '$1***$2');
 
   return (
     <div className='w-full mx-auto px-3 sm:px-4'>
@@ -135,8 +195,23 @@ export function VerificationStep({
                         Complete mobile verification
                       </p>
                       <p className='text-xs text-gray-500'>
-                        Please enter OTP sent to{' '}
-                        <span className='text-blue-600 font-medium'>{maskedMobile}</span>
+                        {mobileVerified ? (
+                          <span className=' font-medium'>Mobile number successfully verified</span>
+                        ) : (
+                          <>
+                            Please enter OTP sent to{' '}
+                            <span className='text-blue-600 font-medium inline-flex items-center gap-1'>
+                              {userMobile}
+                              <button
+                                onClick={() => openEditPhoneModal?.()}
+                                className='inline-flex items-center justify-center w-3 h-3 text-blue-600 hover:text-blue-700 transition-colors cursor-pointer'
+                                title='Edit phone number'
+                              >
+                                <Pencil className='w-3 h-3 fill-current' />
+                              </button>
+                            </span>
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -144,7 +219,7 @@ export function VerificationStep({
                     <CheckCircle2 className='w-5 h-5 text-green-600 shrink-0' />
                   ) : mobileVerificationFailed ? (
                     <X className='w-5 h-5 text-red-600 shrink-0' />
-                  ) : isMobileVerifying ? (
+                  ) : verifyMobileOtpMutation.isPending ? (
                     <Loader2 className='w-5 h-5 text-pink-500 shrink-0 animate-spin' />
                   ) : (
                     <div className='w-5 h-5 shrink-0 flex items-center justify-center'>
@@ -167,45 +242,81 @@ export function VerificationStep({
                       <InputOTP
                         maxLength={6}
                         value={mobileOtp}
-                        onChange={val => setMobileOtp(val.replace(/\D/g, '').slice(0, 6))}
-                        disabled={isMobileVerifying || requestMobileOtpMutation.isPending}
+                        onChange={val => {
+                          setMobileOtp(val.replace(/\D/g, '').slice(0, 6));
+                          // Clear failure state when user starts typing
+                          if (mobileVerificationFailed && val.length > 0) {
+                            setMobileVerificationFailed(false);
+                          }
+                        }}
+                        disabled={
+                          verifyMobileOtpMutation.isPending || requestMobileOtpMutation.isPending
+                        }
                       >
                         <InputOTPGroup className='gap-1 sm:gap-2 max-[360px]:gap-0.5'>
                           <InputOTPSlot
                             index={0}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              mobileVerificationFailed || apiErrors?.mobileOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={1}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              mobileVerificationFailed || apiErrors?.mobileOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={2}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              mobileVerificationFailed || apiErrors?.mobileOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={3}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              mobileVerificationFailed || apiErrors?.mobileOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={4}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              mobileVerificationFailed || apiErrors?.mobileOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={5}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              mobileVerificationFailed || apiErrors?.mobileOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                         </InputOTPGroup>
                       </InputOTP>
                     </div>
-                    <div className='flex justify-end'>
+                    <div className='flex justify-end items-center'>
                       <Button
                         variant='link'
                         onClick={onRequestMobileOtp}
-                        disabled={requestMobileOtpMutation.isPending}
+                        disabled={requestMobileOtpMutation.isPending || mobileOtpCooldown > 0}
                         className='text-xs text-blue-600 p-0 h-auto'
                       >
-                        {requestMobileOtpMutation.isPending ? 'Sending...' : 'Resend OTP'}
+                        {requestMobileOtpMutation.isPending
+                          ? 'Sending...'
+                          : mobileOtpCooldown > 0
+                            ? `Resend OTP (${mobileOtpCooldown}s)`
+                            : 'Resend OTP'}
                       </Button>
                     </div>
                     <div className='flex justify-center'>
@@ -213,13 +324,13 @@ export function VerificationStep({
                         onClick={handleVerifyMobile}
                         disabled={
                           mobileOtp.length !== 6 ||
-                          isMobileVerifying ||
+                          verifyMobileOtpMutation.isPending ||
                           requestMobileOtpMutation.isPending
                         }
                         className='w-full h-11 sm:h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm font-medium border border-blue-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200'
                         variant='outline'
                       >
-                        {isMobileVerifying ? (
+                        {verifyMobileOtpMutation.isPending ? (
                           <>
                             <Loader2 className='w-4 h-4 mr-2 animate-spin' />
                             Verifying...
@@ -229,6 +340,15 @@ export function VerificationStep({
                         )}
                       </Button>
                     </div>
+                    {/* Mobile Verification API Errors */}
+                    {apiErrors?.mobileOtp && (
+                      <p className='text-xs text-red-600 text-center'>{apiErrors.mobileOtp}</p>
+                    )}
+                    {apiErrors?.mobileVerification && (
+                      <p className='text-xs text-red-600 text-center'>
+                        {apiErrors.mobileVerification}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -248,7 +368,16 @@ export function VerificationStep({
                       </p>
                       <p className='text-xs text-gray-500'>
                         Please enter OTP sent to{' '}
-                        <span className='text-blue-600 font-medium'>{maskedEmail}</span>
+                        <span className='text-blue-600 font-medium inline-flex items-center gap-1'>
+                          {userEmail}
+                          <button
+                            onClick={() => openEditEmailModal?.()}
+                            className='inline-flex items-center justify-center w-3 h-3 text-blue-600 hover:text-blue-700 transition-colors cursor-pointer'
+                            title='Edit email'
+                          >
+                            <Pencil className='w-3 h-3 fill-current' />
+                          </button>
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -256,7 +385,7 @@ export function VerificationStep({
                     <CheckCircle2 className='w-5 h-5 text-green-600 shrink-0' />
                   ) : emailVerificationFailed ? (
                     <X className='w-5 h-5 text-red-600 shrink-0' />
-                  ) : isVerifying ? (
+                  ) : verifyEmailOtpMutation.isPending ? (
                     <Loader2 className='w-5 h-5 text-blue-500 shrink-0 animate-spin' />
                   ) : mobileVerified ? (
                     <div className='w-5 h-5 shrink-0 flex items-center justify-center'>
@@ -285,57 +414,95 @@ export function VerificationStep({
                       <InputOTP
                         maxLength={6}
                         value={emailOtp}
-                        onChange={val => setEmailOtp(val.replace(/\D/g, '').slice(0, 6))}
-                        disabled={isVerifying || requestEmailOtpMutation.isPending}
+                        onChange={val => {
+                          setEmailOtp(val.replace(/\D/g, '').slice(0, 6));
+                          // Clear failure state when user starts typing
+                          if (emailVerificationFailed && val.length > 0) {
+                            setEmailVerificationFailed(false);
+                          }
+                        }}
+                        disabled={
+                          verifyEmailOtpMutation.isPending || requestEmailOtpMutation.isPending
+                        }
                       >
                         <InputOTPGroup className='gap-1 sm:gap-2 max-[360px]:gap-0.5'>
                           <InputOTPSlot
                             index={0}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              emailVerificationFailed || apiErrors?.emailOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={1}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              emailVerificationFailed || apiErrors?.emailOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={2}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              emailVerificationFailed || apiErrors?.emailOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={3}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              emailVerificationFailed || apiErrors?.emailOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={4}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              emailVerificationFailed || apiErrors?.emailOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                           <InputOTPSlot
                             index={5}
-                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
+                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
+                              emailVerificationFailed || apiErrors?.emailOtp
+                                ? '!border-red-300 !border-2'
+                                : 'border-blue-200'
+                            }`}
                           />
                         </InputOTPGroup>
                       </InputOTP>
                     </div>
-                    <div className='flex justify-end'>
+                    <div className='flex justify-end items-center'>
                       <Button
                         variant='link'
                         onClick={onRequestEmailOtp}
-                        disabled={requestEmailOtpMutation.isPending}
+                        disabled={requestEmailOtpMutation.isPending || emailOtpCooldown > 0}
                         className='text-xs text-blue-600 p-0 h-auto'
                       >
-                        {requestEmailOtpMutation.isPending ? 'Sending...' : 'Resend OTP'}
+                        {requestEmailOtpMutation.isPending
+                          ? 'Sending...'
+                          : emailOtpCooldown > 0
+                            ? `Resend OTP (${emailOtpCooldown}s)`
+                            : 'Resend OTP'}
                       </Button>
                     </div>
                     <div className='flex justify-center'>
                       <Button
                         onClick={handleVerifyEmail}
                         disabled={
-                          emailOtp.length !== 6 || isVerifying || requestEmailOtpMutation.isPending
+                          emailOtp.length !== 6 ||
+                          verifyEmailOtpMutation.isPending ||
+                          requestEmailOtpMutation.isPending
                         }
                         className='w-full h-11 sm:h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm font-medium border border-blue-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200'
                         variant='outline'
                       >
-                        {isVerifying ? (
+                        {verifyEmailOtpMutation.isPending ? (
                           <>
                             <Loader2 className='w-4 h-4 mr-2 animate-spin' />
                             Verifying...
@@ -345,6 +512,15 @@ export function VerificationStep({
                         )}
                       </Button>
                     </div>
+                    {/* Email Verification API Errors */}
+                    {apiErrors?.emailOtp && (
+                      <p className='text-xs text-red-600 text-center'>{apiErrors.emailOtp}</p>
+                    )}
+                    {apiErrors?.emailVerification && (
+                      <p className='text-xs text-red-600 text-center'>
+                        {apiErrors.emailVerification}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -362,6 +538,34 @@ export function VerificationStep({
           )}
         </CardContent>
       </Card>
+
+      {/* Edit Phone Modal */}
+      <EditPhoneModal
+        isOpen={showEditPhoneModal}
+        onClose={() => closeEditPhoneModal?.()}
+        onSubmit={newPhone => {
+          if (onEditPhone) {
+            onEditPhone(newPhone);
+            // Don't close modal immediately - let the mutation handle success/error
+          }
+        }}
+        currentPhone={userMobile}
+        isLoading={editPhoneMutation?.isPending}
+      />
+
+      {/* Edit Email Modal */}
+      <EditEmailModal
+        isOpen={showEditEmailModal}
+        onClose={() => closeEditEmailModal?.()}
+        onSubmit={newEmail => {
+          if (onEditEmail) {
+            onEditEmail(newEmail);
+            // Don't close modal immediately - let the mutation handle success/error
+          }
+        }}
+        currentEmail={userEmail}
+        isLoading={editEmailMutation?.isPending}
+      />
     </div>
   );
 }

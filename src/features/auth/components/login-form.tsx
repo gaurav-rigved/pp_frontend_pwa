@@ -9,6 +9,8 @@ export default function LoginForm() {
     data,
     setData,
     errors,
+    apiErrors,
+    clearApiErrors,
     validate,
     resendTimer,
     requestOtp,
@@ -40,6 +42,7 @@ export default function LoginForm() {
               data={data}
               setData={setData}
               errors={errors}
+              apiErrors={apiErrors}
               validate={validate}
               requestOtpMutation={requestOtpMutation}
               requestOtp={requestOtp}
@@ -51,6 +54,8 @@ export default function LoginForm() {
               data={data}
               setData={setData}
               errors={errors}
+              apiErrors={apiErrors}
+              clearApiErrors={clearApiErrors}
               resendTimer={resendTimer}
               verifyOtpMutation={verifyOtpMutation}
               resendOtpMutation={resendOtpMutation}

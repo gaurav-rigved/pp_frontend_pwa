@@ -4,7 +4,6 @@ import { useMutation } from '@tanstack/react-query';
 import { LoginSchema, type LoginFormData } from '../types/login';
 import { authService } from '../services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
-import { useToast } from '@/hooks/useToast';
 import { ApiError } from '@/types/errors';
 import { formatMobileWithCountryCode } from '@/utils/phoneUtils';
 
@@ -12,11 +11,15 @@ export const useLogin = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { setToken, setUser } = useAuthStore();
-  const { toast } = useToast();
 
   const [stage, setStage] = useState<'mobile' | 'otp'>('mobile');
   const [data, setData] = useState<LoginFormData>({ mobile: '', otp: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof LoginFormData, string>>>({});
+  const [apiErrors, setApiErrors] = useState<{
+    requestOtp?: string;
+    verifyOtp?: string;
+    resendOtp?: string;
+  }>({});
   const [resendTimer, setResendTimer] = useState(0);
 
   const MobileSchema = LoginSchema.pick({ mobile: true });
@@ -49,12 +52,11 @@ export const useLogin = () => {
     mutationKey: ['auth', 'requestOtp'],
     mutationFn: (mobile: string) => authService.requestOtp(mobile),
     onSuccess: () => {
+      // Clear any previous API errors
+      setApiErrors(prev => ({ ...prev, requestOtp: undefined }));
       // Always proceed to OTP screen if we get here (onSuccess means no error)
       setStage('otp');
       setResendTimer(30); // Start 30 second timer
-      toast.success('OTP sent successfully', {
-        description: 'Please check your mobile and enter the 6-digit code below',
-      });
       // Start countdown timer
       const timer = setInterval(() => {
         setResendTimer(prev => {
@@ -67,16 +69,12 @@ export const useLogin = () => {
       }, 1000);
     },
     onError: (error: ApiError) => {
-      // Display specific error message to user
-      if (error.message) {
-        toast.error('Unable to send OTP', {
-          description: error.message,
-        });
-      } else {
-        toast.error('Unable to send OTP', {
-          description: 'Please verify your mobile number and try again',
-        });
-      }
+      // Set inline error message
+      setApiErrors(prev => ({
+        ...prev,
+        requestOtp:
+          error.message || 'Unable to send OTP. Please verify your mobile number and try again.',
+      }));
     },
   });
 
@@ -87,6 +85,8 @@ export const useLogin = () => {
       authService.verifyOtp(mobile, otp),
     onSuccess: response => {
       if (response.success && response.data) {
+        // Clear any previous API errors
+        setApiErrors(prev => ({ ...prev, verifyOtp: undefined }));
         // Store the access token
         setToken(response.data.accessToken);
         // Store user information
@@ -95,25 +95,18 @@ export const useLogin = () => {
           name: response.data.user.fullName,
           email: response.data.user.email,
         });
-        toast.success('Login successful', {
-          description: `Welcome back, ${response.data.user.firstName}!`,
-        });
         // Redirect to the page they were trying to access, or home
         const from = location.state?.from?.pathname || '/';
         navigate(from, { replace: true });
       }
     },
     onError: (error: ApiError) => {
-      // Display specific error message to user
-      if (error.message) {
-        toast.error('Verification unsuccessful', {
-          description: error.message,
-        });
-      } else {
-        toast.error('Verification unsuccessful', {
-          description: 'Please check your OTP and try again',
-        });
-      }
+      // Set inline error message
+      setApiErrors(prev => ({
+        ...prev,
+        verifyOtp:
+          error.message || 'Verification unsuccessful. Please check your OTP and try again.',
+      }));
     },
   });
 
@@ -123,10 +116,9 @@ export const useLogin = () => {
     mutationFn: (mobile: string) => authService.requestOtp(mobile),
     onSuccess: response => {
       if (response.success) {
+        // Clear any previous API errors
+        setApiErrors(prev => ({ ...prev, resendOtp: undefined }));
         setResendTimer(30); // Reset timer
-        toast.success('OTP resent successfully', {
-          description: 'Please check your mobile for the new verification code',
-        });
         const timer = setInterval(() => {
           setResendTimer(prev => {
             if (prev <= 1) {
@@ -139,16 +131,11 @@ export const useLogin = () => {
       }
     },
     onError: (error: ApiError) => {
-      // Display specific error message to user
-      if (error.message) {
-        toast.error('Unable to resend OTP', {
-          description: error.message,
-        });
-      } else {
-        toast.error('Unable to resend OTP', {
-          description: 'Please try again in a moment',
-        });
-      }
+      // Set inline error message
+      setApiErrors(prev => ({
+        ...prev,
+        resendOtp: error.message || 'Unable to resend OTP. Please try again in a moment.',
+      }));
     },
   });
 
@@ -179,11 +166,17 @@ export const useLogin = () => {
     setData(prev => ({ ...prev, otp: '' })); // Clear OTP when going back
   };
 
+  const clearApiErrors = () => {
+    setApiErrors({});
+  };
+
   return {
     stage,
     data,
     setData,
     errors,
+    apiErrors,
+    clearApiErrors,
     validate,
     resendTimer,
     requestOtp,

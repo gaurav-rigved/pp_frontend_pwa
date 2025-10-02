@@ -10,6 +10,12 @@ interface OtpFormProps {
   data: LoginFormData;
   setData: React.Dispatch<React.SetStateAction<LoginFormData>>;
   errors: Partial<Record<keyof LoginFormData, string>>;
+  apiErrors: {
+    requestOtp?: string;
+    verifyOtp?: string;
+    resendOtp?: string;
+  };
+  clearApiErrors: () => void;
   resendTimer: number;
   verifyOtpMutation: {
     mutate: (params: { mobile: string; otp: string }) => void;
@@ -30,6 +36,8 @@ export default function OtpForm({
   data,
   setData,
   errors,
+  apiErrors,
+  clearApiErrors,
   resendTimer,
   verifyOtpMutation,
   resendOtpMutation,
@@ -83,20 +91,50 @@ export default function OtpForm({
             <InputOTP
               maxLength={6}
               value={data.otp}
-              onChange={val => setData(p => ({ ...p, otp: val.replace(/\D/g, '').slice(0, 6) }))}
-              aria-invalid={!!errors.otp}
+              onChange={val => {
+                setData(p => ({ ...p, otp: val.replace(/\D/g, '').slice(0, 6) }));
+                // Clear API errors when user starts typing
+                if (apiErrors.verifyOtp && val.length > 0) {
+                  clearApiErrors();
+                }
+              }}
+              aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
               aria-describedby={errors.otp ? 'otp-error' : undefined}
               containerClassName='w-full'
               disabled={verifyOtpMutation.isPending || resendOtpMutation.isPending}
               data-otp-input
             >
               <InputOTPGroup className='gap-2'>
-                <InputOTPSlot index={0} className='h-9 w-9' aria-invalid={!!errors.otp} />
-                <InputOTPSlot index={1} className='h-9 w-9' aria-invalid={!!errors.otp} />
-                <InputOTPSlot index={2} className='h-9 w-9' aria-invalid={!!errors.otp} />
-                <InputOTPSlot index={3} className='h-9 w-9' aria-invalid={!!errors.otp} />
-                <InputOTPSlot index={4} className='h-9 w-9' aria-invalid={!!errors.otp} />
-                <InputOTPSlot index={5} className='h-9 w-9' aria-invalid={!!errors.otp} />
+                <InputOTPSlot
+                  index={0}
+                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
+                />
+                <InputOTPSlot
+                  index={1}
+                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
+                />
+                <InputOTPSlot
+                  index={2}
+                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
+                />
+                <InputOTPSlot
+                  index={3}
+                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
+                />
+                <InputOTPSlot
+                  index={4}
+                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
+                />
+                <InputOTPSlot
+                  index={5}
+                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
+                />
               </InputOTPGroup>
             </InputOTP>
 
@@ -123,6 +161,8 @@ export default function OtpForm({
             {errors.otp}
           </p>
         )}
+        {apiErrors.verifyOtp && <p className='text-xs text-destructive'>{apiErrors.verifyOtp}</p>}
+        {apiErrors.resendOtp && <p className='text-xs text-destructive'>{apiErrors.resendOtp}</p>}
       </div>
 
       <Button

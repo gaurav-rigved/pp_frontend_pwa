@@ -12,6 +12,11 @@ interface MobileFormProps {
   data: LoginFormData;
   setData: React.Dispatch<React.SetStateAction<LoginFormData>>;
   errors: Partial<Record<keyof LoginFormData, string>>;
+  apiErrors: {
+    requestOtp?: string;
+    verifyOtp?: string;
+    resendOtp?: string;
+  };
   validate: (mode: 'mobile' | 'otp') => boolean;
   requestOtpMutation: {
     mutate: (mobile: string) => void;
@@ -25,11 +30,12 @@ export default function MobileForm({
   data,
   setData,
   errors,
+  apiErrors,
   validate,
   requestOtpMutation,
   requestOtp,
 }: MobileFormProps) {
-  const showMobileError = !!errors.mobile || !!requestOtpMutation.error;
+  const showMobileError = !!errors.mobile || !!apiErrors.requestOtp;
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,18 +85,15 @@ export default function MobileForm({
             disabled={requestOtpMutation.isPending}
           />
         </div>
-        <p
-          id='mobile-help'
-          className={`text-[11px] ${requestOtpMutation.error ? 'text-destructive' : 'text-muted-foreground'}`}
-        >
-          {(requestOtpMutation.error as { message?: string })?.message ||
-            'Enter 10-digit mobile number.'}
-        </p>
         {errors.mobile && (
           <p id='mobile-error' className='text-xs text-destructive'>
             {errors.mobile}
           </p>
         )}
+        {apiErrors.requestOtp && <p className='text-xs text-destructive'>{apiErrors.requestOtp}</p>}
+        <p id='mobile-help' className='text-[11px] text-muted-foreground'>
+          Enter 10-digit mobile number.
+        </p>
       </div>
 
       <Button
