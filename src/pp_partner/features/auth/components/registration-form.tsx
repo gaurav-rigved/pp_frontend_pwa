@@ -13,6 +13,7 @@ import {
 import { Input } from '../../../../components/ui/input';
 import { Label } from '../../../../components/ui/label';
 import { Checkbox } from '../../../../components/ui/checkbox';
+import { cn } from '../../../../lib/utils';
 import { type SignUpFormData } from '../types/signup';
 import { Link } from 'react-router-dom';
 import { VerificationStep } from './verification-step';
@@ -160,17 +161,19 @@ export function RegistrationForm() {
   return (
     <div className='w-full mx-auto px-3 sm:px-4'>
       {/* Logo */}
-      <div className='text-center mb-4'>
-        <h1 className='text-2xl font-bold text-[color:var(--ef-primary)]'>edufund</h1>
+      <div className='text-center mb-3 sm:mb-4'>
+        <h1 className='text-xl sm:text-2xl font-bold text-[color:var(--ef-primary)]'>edufund</h1>
       </div>
 
-      <Card className='max-w-[520px] mx-auto bg-white'>
-        <CardHeader>
-          <CardTitle className='text-xl'>Let's get started</CardTitle>
-          <CardDescription>Grow with confidence, partner with EduFund.</CardDescription>
+      <Card className='w-full sm:w-[530px] mx-auto bg-white'>
+        <CardHeader className='p-4 sm:p-5 max-[360px]:p-3 pb-3'>
+          <CardTitle className='text-base'>Let's get started</CardTitle>
+          <CardDescription className='text-xs'>
+            Grow with confidence, partner with EduFund.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className='space-y-3'>
+        <CardContent className='p-4 sm:p-5 max-[360px]:p-3 pt-3'>
+          <form onSubmit={handleSubmit} className='space-y-2 sm:space-y-3'>
             {/* First Name */}
             <div className='space-y-2'>
               <Label htmlFor='firstName' className='text-xs'>
@@ -195,6 +198,7 @@ export function RegistrationForm() {
                 aria-invalid={!!errors.firstName}
                 aria-describedby={errors.firstName ? 'firstName-error' : undefined}
                 required
+                className='h-9 max-[360px]:h-8'
                 autoComplete='given-name'
               />
               {errors.firstName && (
@@ -228,6 +232,7 @@ export function RegistrationForm() {
                 aria-invalid={!!errors.lastName}
                 aria-describedby={errors.lastName ? 'lastName-error' : undefined}
                 required
+                className='h-9 max-[360px]:h-8'
                 autoComplete='family-name'
               />
               {errors.lastName && (
@@ -242,11 +247,13 @@ export function RegistrationForm() {
               <Label htmlFor='mobileNumber' className='text-xs'>
                 Mobile number <span className='text-destructive'>*</span>
               </Label>
-              <div className='flex'>
-                <span
-                  className='flex select-none items-center px-2 rounded-l-md text-xs border border-input bg-input/30 text-muted-foreground'
-                  aria-hidden
-                >
+              <div
+                className={cn(
+                  'flex items-center h-9 max-[360px]:h-8 rounded-md px-2 border bg-white',
+                  errors.mobileNumber ? 'border-red-500' : 'border-input'
+                )}
+              >
+                <span className='select-none text-xs text-muted-foreground pr-2' aria-hidden>
                   +91
                 </span>
                 <Input
@@ -254,7 +261,6 @@ export function RegistrationForm() {
                   type='tel'
                   inputMode='numeric'
                   maxLength={10}
-                  pattern='[0-9]{10}'
                   placeholder='Enter mobile number'
                   value={formData.mobileNumber}
                   onChange={e => {
@@ -270,12 +276,12 @@ export function RegistrationForm() {
                   }}
                   aria-invalid={!!errors.mobileNumber}
                   aria-describedby={errors.mobileNumber ? 'mobileNumber-error' : 'mobileHelp'}
-                  className='flex-1 rounded-l-none'
+                  className='flex-1 h-full border-0 bg-transparent rounded-none focus-visible:outline-none focus-visible:ring-0'
                   required
                   autoComplete='tel-national'
                 />
               </div>
-              <p id='mobileHelp' className='text-[11px] text-muted-foreground'>
+              <p id='mobileHelp' className='text-[11px] text-muted-foreground max-[360px]:hidden'>
                 Enter 10-digit mobile number.
               </p>
               {errors.mobileNumber && (
@@ -312,6 +318,7 @@ export function RegistrationForm() {
                 aria-invalid={!!errors.emailId}
                 aria-describedby={errors.emailId ? 'emailId-error' : undefined}
                 required
+                className='h-9 max-[360px]:h-8'
                 autoComplete='email'
               />
               {errors.emailId && (
@@ -355,7 +362,11 @@ export function RegistrationForm() {
             {errors.agreeToTerms && <p className='text-xs text-red-600'>{errors.agreeToTerms}</p>}
 
             {/* Continue Button */}
-            <Button type='submit' className='w-full mt-4' disabled={!formData.agreeToTerms}>
+            <Button
+              type='submit'
+              className='w-full mt-3 sm:mt-4 h-9 max-[360px]:h-8 text-[13px]'
+              disabled={!formData.agreeToTerms}
+            >
               Continue
             </Button>
 
@@ -387,7 +398,7 @@ export function RegistrationForm() {
             )}
 
             {/* Login Link */}
-            <div className=' pt-3'>
+            <div className=' pt-2 sm:pt-3'>
               <p className='text-xs text-black'>
                 Already have an account?{' '}
                 <Link to='/login' className='font-medium underline underline-offset-2 text-primary'>

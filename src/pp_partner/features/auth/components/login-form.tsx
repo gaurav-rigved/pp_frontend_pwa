@@ -28,11 +28,11 @@ export default function LoginForm() {
         <h1 className='text-2xl font-semibold text-[color:var(--ef-primary)]'>edufund</h1>
       </div>
 
-      {/* Card width tuned to reference (≈530px) */}
-      <Card className='max-w-[530px] mx-auto bg-white'>
+      {/* Card with rounded border matching Figma */}
+      <Card className='max-w-[530px] mx-auto bg-white border-2 border-gray-200 rounded-2xl shadow-sm'>
         <CardHeader className='p-5 pb-3'>
-          <CardTitle className='text-base'>Sign in</CardTitle>
-          <CardDescription className='text-xs'>
+          <CardTitle className='text-lg font-semibold'>Sign in</CardTitle>
+          <CardDescription className='text-xs text-gray-500'>
             Grow with confidence, partner with EduFund.
           </CardDescription>
         </CardHeader>

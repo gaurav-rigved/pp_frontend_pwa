@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Label } from '@/components/ui/label';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import { Loader2, Pencil } from 'lucide-react';
 import { type LoginFormData } from '../types/login';
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -66,93 +66,88 @@ export default function OtpForm({
   return (
     <form onSubmit={onSubmit} className='space-y-3'>
       <div className='space-y-2'>
-        <div className='flex items-center justify-between'>
-          <Label className='text-xs'>Enter OTP</Label>
-          {onBackToMobile && (
-            <Button
-              type='button'
-              variant='ghost'
-              size='sm'
-              onClick={onBackToMobile}
-              className='text-xs h-6 px-2'
-            >
-              <ArrowLeft className='w-3 h-3 mr-1' />
-              Change number
-            </Button>
-          )}
-        </div>
+        <Label className='text-xs font-medium'>Enter OTP</Label>
         <p className='text-[11px] text-muted-foreground'>
-          Please enter the 6-digit OTP sent to +91{data.mobile}
+          Please enter OTP sent to{' '}
+          {onBackToMobile ? (
+            <button
+              type='button'
+              onClick={onBackToMobile}
+              className='text-primary hover:underline inline-flex items-center gap-1'
+            >
+              +91{data.mobile}
+              <Pencil className='w-3 h-3' />
+            </button>
+          ) : (
+            <span className='text-primary'>+91{data.mobile}</span>
+          )}
         </p>
 
-        {/* Framed OTP group to match screenshot */}
-        <div className='rounded-md border border-input bg-input/20 px-3 py-3'>
-          <div className='flex items-center justify-between gap-3'>
+        <div className='space-y-2'>
+          <div className='flex justify-center'>
             <InputOTP
               maxLength={6}
               value={data.otp}
               onChange={val => {
                 setData(p => ({ ...p, otp: val.replace(/\D/g, '').slice(0, 6) }));
-                // Clear API errors when user starts typing
                 if (apiErrors.verifyOtp && val.length > 0) {
                   clearApiErrors();
                 }
               }}
               aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
               aria-describedby={errors.otp ? 'otp-error' : undefined}
-              containerClassName='w-full'
               disabled={verifyOtpMutation.isPending || resendOtpMutation.isPending}
               data-otp-input
             >
-              <InputOTPGroup className='gap-2'>
+              <InputOTPGroup className='gap-2 max-[360px]:gap-1.5'>
                 <InputOTPSlot
                   index={0}
-                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  className={`h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 rounded-lg border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={1}
-                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  className={`h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 rounded-lg border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={2}
-                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  className={`h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 rounded-lg border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={3}
-                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  className={`h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 rounded-lg border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={4}
-                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  className={`h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 rounded-lg border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={5}
-                  className={`h-9 w-9 ${errors.otp || apiErrors.verifyOtp ? '!border-red-300 !border-2' : ''}`}
+                  className={`h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 rounded-lg border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
               </InputOTPGroup>
             </InputOTP>
-
-            {/* Dynamic resend timer */}
-            <div className='shrink-0'>
-              {resendTimer > 0 ? (
-                <span className='text-[11px] text-muted-foreground'>Resend in: {resendTimer}s</span>
-              ) : (
-                <button
-                  type='button'
-                  onClick={handleResendOtp}
-                  disabled={resendOtpMutation.isPending}
-                  className='text-[11px] text-primary hover:underline disabled:opacity-50'
-                >
-                  Resend OTP
-                </button>
-              )}
-            </div>
+          </div>
+          <div className='flex justify-end'>
+            {resendTimer > 0 ? (
+              <span className='text-[11px] text-muted-foreground'>
+                Resend in: {resendTimer} sec
+              </span>
+            ) : (
+              <button
+                type='button'
+                onClick={handleResendOtp}
+                disabled={resendOtpMutation.isPending}
+                className='text-[11px] text-primary hover:underline disabled:opacity-50'
+              >
+                Resend OTP
+              </button>
+            )}
           </div>
         </div>
 
