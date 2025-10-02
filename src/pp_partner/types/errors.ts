@@ -15,6 +15,7 @@ export interface ApiError extends Error {
   status?: number;
   code?: string;
   details?: Record<string, unknown>;
+  data?: unknown; // For additional error data
   timestamp?: string;
   path?: string;
   raw?: unknown;

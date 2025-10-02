@@ -37,12 +37,18 @@ export interface ApiResponse<T = unknown> {
 }
 
 export interface RegistrationErrorData {
+  userId: string;
+  email: string;
+  mobile: string;
+  firstName: string;
+  lastName: string;
   verificationStatus: {
     isMobileVerified: boolean;
     isEmailVerified: boolean;
     isPartnerRegistered: boolean;
   };
   nextStep: string;
+  registeredAt?: string;
   suggestion?: {
     recommendedFlow: string;
     existingEmail?: string;
@@ -79,6 +85,7 @@ export interface SignupResponse {
   firstName: string;
   lastName: string;
   nextStep: string;
+  nameUpdated?: boolean;
   verificationStatus: {
     isMobileVerified: boolean;
     isEmailVerified: boolean;

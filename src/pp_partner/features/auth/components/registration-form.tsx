@@ -17,6 +17,7 @@ import { type SignUpFormData } from '../types/signup';
 import { Link } from 'react-router-dom';
 import { VerificationStep } from './verification-step';
 import { EditOptionsStep } from './EditOptionsStep';
+import { ExistingUserModal } from './ExistingUserModal';
 import { useSignup } from '../hooks/useSignup';
 import {
   trimAndNormalizeMobile,
@@ -48,10 +49,13 @@ export function RegistrationForm() {
     emailOtpCooldown,
     showEditPhoneModal,
     showEditEmailModal,
+    showExistingUserModal,
     openEditPhoneModal,
     closeEditPhoneModal,
     openEditEmailModal,
     closeEditEmailModal,
+    closeExistingUserModal,
+    handleConfirmLogin,
     handleSignup,
     handleRequestMobileOtp,
     handleVerifyMobile,
@@ -75,6 +79,13 @@ export function RegistrationForm() {
       ...prev,
       [field]: value,
     }));
+
+    // Clear API errors when user changes the input that was causing the error
+    if (field === 'emailId') {
+      clearApiError('emailRegistration');
+    } else if (field === 'mobileNumber') {
+      clearApiError('mobileRegistration');
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -387,6 +398,13 @@ export function RegistrationForm() {
           </form>
         </CardContent>
       </Card>
+
+      {/* Existing User Modal */}
+      <ExistingUserModal
+        isOpen={showExistingUserModal}
+        onClose={closeExistingUserModal}
+        onConfirmLogin={handleConfirmLogin}
+      />
     </div>
   );
 }

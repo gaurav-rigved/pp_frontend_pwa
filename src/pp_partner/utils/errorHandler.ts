@@ -112,6 +112,7 @@ export class ErrorHandler {
       status,
       code: errorCode,
       details: responseData?.details as Record<string, unknown> | undefined,
+      data: responseData?.data, // Preserve the data field for auth responses
       timestamp: new Date().toISOString(),
       path: error.config?.url,
       raw: error,

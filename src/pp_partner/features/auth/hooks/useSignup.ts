@@ -56,6 +56,13 @@ export function useSignup() {
   // For modal management
   const [showEditPhoneModal, setShowEditPhoneModal] = useState(false);
   const [showEditEmailModal, setShowEditEmailModal] = useState(false);
+  const [showExistingUserModal, setShowExistingUserModal] = useState(false);
+  const [existingUserData, setExistingUserData] = useState<{
+    firstName: string;
+    lastName: string;
+    email: string;
+    mobile: string;
+  } | null>(null);
 
   const validateAll = (data: SignUpFormData) => {
     const result = SignUpSchema.safeParse(data);
@@ -128,49 +135,108 @@ export function useSignup() {
     },
     onSuccess: response => {
       if (response.success && response.data) {
-        // Clear any previous API errors
-        setApiErrors(prev => ({ ...prev, registration: undefined }));
-        // Scenario 1: Fresh User - proceed with normal flow
+        // Clear ALL previous API errors
+        setApiErrors(prev => ({
+          ...prev,
+          registration: undefined,
+          emailRegistration: undefined,
+          mobileRegistration: undefined,
+        }));
+
+        // Set user ID
         setUserId(response.data.userId);
-        setCurrentStage('mobile_verification');
-        setShowVerification(true);
-        // Automatically request mobile OTP after successful registration
-        const mobileWithCountryCode = formatMobileWithCountryCode(formData.mobileNumber);
-        requestMobileOtpMutation.mutate(mobileWithCountryCode);
+
+        // Handle different nextStep scenarios
+        if (response.data.nextStep === 'mobile_verification') {
+          // Fresh user or user details updated - proceed with mobile verification
+          setCurrentStage('mobile_verification');
+          setShowVerification(true);
+          // Automatically request mobile OTP after successful registration
+          const mobileWithCountryCode = formatMobileWithCountryCode(formData.mobileNumber);
+          requestMobileOtpMutation.mutate(mobileWithCountryCode);
+        } else if (response.data.nextStep === 'email_verification') {
+          // User already verified mobile but not email - go to email verification
+          setMobileVerified(true);
+          setCurrentStage('email_verification');
+          setShowVerification(true);
+          // Automatically request email OTP
+          requestEmailOtpMutation.mutate(formData.emailId);
+        }
       }
     },
     onError: (error: ApiError & { data?: RegistrationErrorData }) => {
-      // Handle different error scenarios based on API documentation
+      // Handle different error scenarios based on nextStep field
       if (error.data) {
         setConflictData(error.data);
+        setUserId(error.data.userId);
 
-        if (error.code === 'EMAIL_ALREADY_EXISTS') {
-          // Scenario 2: Email exists but mobile verified, go to email verification
-          if (
-            error.data.verificationStatus.isMobileVerified &&
-            !error.data.verificationStatus.isEmailVerified
-          ) {
-            setCurrentStage('email_verification');
-            setShowVerification(true);
+        // Check nextStep to determine the flow
+        if (error.data.nextStep === 'mobile_verification') {
+          // User details updated but not verified - proceed with mobile verification
+          setCurrentStage('mobile_verification');
+          setShowVerification(true);
+          // Clear ALL errors since this is a valid flow
+          setApiErrors(prev => ({
+            ...prev,
+            registration: undefined,
+            emailRegistration: undefined,
+            mobileRegistration: undefined,
+          }));
+          // Automatically request mobile OTP
+          const mobileWithCountryCode = formatMobileWithCountryCode(formData.mobileNumber);
+          requestMobileOtpMutation.mutate(mobileWithCountryCode);
+        } else if (error.data.nextStep === 'email_verification') {
+          // User already verified mobile but not email - go to email verification
+          setMobileVerified(true);
+          setCurrentStage('email_verification');
+          setShowVerification(true);
+          // Clear ALL errors since this is a valid flow
+          setApiErrors(prev => ({
+            ...prev,
+            registration: undefined,
+            emailRegistration: undefined,
+            mobileRegistration: undefined,
+          }));
+          // Automatically request email OTP
+          requestEmailOtpMutation.mutate(formData.emailId);
+        } else if (error.data.nextStep === 'complete') {
+          // User is already fully registered - show error AND modal
+          if (error.code === 'MOBILE_ALREADY_EXISTS') {
             setApiErrors(prev => ({
               ...prev,
-              emailRegistration: 'This email is already registered with EduFund',
+              mobileRegistration:
+                error.message || 'This mobile number is already registered with EduFund',
             }));
-            requestEmailOtpMutation.mutate(formData.emailId);
-          }
-        } else if (error.code === 'MOBILE_ALREADY_EXISTS') {
-          // Scenario 3: Mobile exists - show edit email option
-          if (error.data.suggestion?.emailMismatch) {
-            setShowEditOptions(true);
-            setEditableEmail(formData.emailId);
+          } else if (error.code === 'EMAIL_ALREADY_EXISTS') {
             setApiErrors(prev => ({
               ...prev,
-              mobileRegistration: 'This mobile number is already registered with EduFund',
+              emailRegistration: error.message || 'This email is already registered with EduFund',
+            }));
+          } else {
+            setApiErrors(prev => ({
+              ...prev,
+              registration:
+                error.message || 'This email or mobile number is already registered with EduFund',
             }));
           }
+
+          // Show modal asking if this is the user
+          setExistingUserData({
+            firstName: error.data.firstName,
+            lastName: error.data.lastName,
+            email: error.data.email,
+            mobile: error.data.mobile,
+          });
+          setShowExistingUserModal(true);
+        } else {
+          // Fallback for other scenarios
+          setApiErrors(prev => ({
+            ...prev,
+            registration: error.message || 'Registration failed. Please try again.',
+          }));
         }
       } else {
-        // Handle specific error codes or generic errors
+        // Handle specific error codes or generic errors when no data is provided
         if (error.code === 'MOBILE_ALREADY_EXISTS') {
           setApiErrors(prev => ({
             ...prev,
@@ -467,6 +533,14 @@ export function useSignup() {
   const closeEditPhoneModal = () => setShowEditPhoneModal(false);
   const openEditEmailModal = () => setShowEditEmailModal(true);
   const closeEditEmailModal = () => setShowEditEmailModal(false);
+  const closeExistingUserModal = () => {
+    setShowExistingUserModal(false);
+    setExistingUserData(null);
+  };
+  const handleConfirmLogin = () => {
+    closeExistingUserModal();
+    navigate('/login');
+  };
 
   const clearApiError = (field: keyof typeof apiErrors) => {
     setApiErrors(prev => ({ ...prev, [field]: undefined }));
@@ -499,10 +573,14 @@ export function useSignup() {
     emailOtpCooldown,
     showEditPhoneModal,
     showEditEmailModal,
+    showExistingUserModal,
+    existingUserData,
     openEditPhoneModal,
     closeEditPhoneModal,
     openEditEmailModal,
     closeEditEmailModal,
+    closeExistingUserModal,
+    handleConfirmLogin,
     handleSignup,
     handleRequestMobileOtp,
     handleVerifyMobile,
