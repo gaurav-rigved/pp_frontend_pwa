@@ -18,6 +18,8 @@ export interface ApiError extends Error {
   timestamp?: string;
   path?: string;
   raw?: unknown;
+  retryAfter?: number; // For rate limiting
+  data?: unknown; // For additional error data
 }
 
 export const ErrorCodes = {

@@ -1,8 +1,8 @@
 import axios, { AxiosError } from 'axios';
 import ENV from '../config/constant';
-import { useAuthStore } from '@/store/useAuthStore';
+import { useAuthStore } from '../store/useAuthStore';
 import { errorHandler } from './errorHandler';
-import { ApiError } from '@/types/errors';
+import { ApiError } from '../types/errors';
 
 console.log('🚀 Creating API instance with baseURL:', ENV.BASE_URL);
 
@@ -48,8 +48,11 @@ api.interceptors.response.use(
     return response.data;
   },
   (error: AxiosError<unknown>) => {
-    // Check if this is an OTP-related error (but allow registration errors to show toasts)
-    const isOtpError =
+    // Check if this is an auth-related error where we want to handle errors manually
+    const isManualErrorHandling =
+      error.config?.url?.includes('/auth/partner/register') ||
+      error.config?.url?.includes('/auth/partner/edit-phone') ||
+      error.config?.url?.includes('/auth/partner/edit-email') ||
       error.config?.url?.includes('/auth/partner/request-otp') ||
       error.config?.url?.includes('/auth/partner/verify-otp') ||
       error.config?.url?.includes('/auth/partner/request-mobile-otp') ||
@@ -59,7 +62,7 @@ api.interceptors.response.use(
 
     // Use the centralized error handler
     const apiError: ApiError = errorHandler.handleApiError(error, {
-      showToast: !isOtpError, // Don't show automatic toast for OTP errors, but show for registration errors
+      showToast: !isManualErrorHandling, // Don't show automatic toast for auth errors we handle manually
       logError: true,
       redirectOnAuthError: true,
     });
