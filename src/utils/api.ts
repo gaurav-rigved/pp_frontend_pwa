@@ -1,8 +1,8 @@
 import axios, { AxiosError } from 'axios';
 import ENV from '../config/constant';
-import { useAuthStore } from '@/store/useAuthStore';
+import { useAuthStore } from '../store/useAuthStore';
 import { errorHandler } from './errorHandler';
-import { ApiError } from '@/types/errors';
+import { ApiError } from '../types/errors';
 
 console.log('🚀 Creating API instance with baseURL:', ENV.BASE_URL);
 

@@ -32,8 +32,14 @@ export default function Header() {
 function UserMenu() {
   const { logout } = useAuthStore();
   const [profileDetails, setProfileDetails] = useState(getBasicProfileDetails());
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
+    // Check if user is admin
+    const adminToken = localStorage.getItem('admin_token');
+    const userRole = localStorage.getItem('user_role');
+    setIsAdmin(adminToken === 'admin_session_token' && userRole === 'admin');
+
     // Listen for profile updates
     const handleStorageChange = () => {
       setProfileDetails(getBasicProfileDetails());
@@ -53,8 +59,15 @@ function UserMenu() {
   }, []);
 
   const handleLogout = () => {
-    logout();
-    window.location.href = '/login';
+    if (isAdmin) {
+      // Clear admin session
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('user_role');
+      window.location.href = '/admin-login';
+    } else {
+      logout();
+      window.location.href = '/login';
+    }
   };
 
   const handleProfileClick = () => {
@@ -62,9 +75,9 @@ function UserMenu() {
   };
 
   // Use stored profile details or fallback
-  const displayName = profileDetails?.fullName || 'Partner';
-  const displayType = profileDetails?.partnerType || 'Individual';
-  const initials = profileDetails?.initials || 'P';
+  const displayName = profileDetails?.fullName || (isAdmin ? 'Admin' : 'Partner');
+  const displayType = isAdmin ? 'Administrator' : profileDetails?.partnerType || 'Individual';
+  const initials = profileDetails?.initials || (isAdmin ? 'A' : 'P');
 
   return (
     <DropdownMenu.Root>
