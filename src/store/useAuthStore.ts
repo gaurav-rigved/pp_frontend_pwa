@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { jwtDecode } from 'jwt-decode';
-import { clearBasicProfileDetails } from '@/utils/profileStorage';
+import { clearBasicProfileDetails } from '../utils/profileStorage';
 
 type JwtPayload = {
   sub?: string;

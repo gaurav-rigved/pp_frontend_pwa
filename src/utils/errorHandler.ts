@@ -5,7 +5,7 @@ import {
   ErrorCode,
   ERROR_MESSAGES,
   getErrorCodeFromStatus,
-} from '@/types/errors';
+} from '../types/errors';
 
 /**
  * Centralized error handler for the EduFund Partner Portal
@@ -185,7 +185,7 @@ export class ErrorHandler {
    */
   private handleAuthError(): void {
     // Import here to avoid circular dependencies
-    import('@/store/useAuthStore').then(({ useAuthStore }) => {
+    import('../store/useAuthStore').then(({ useAuthStore }) => {
       const { logout } = useAuthStore.getState();
       logout();
 

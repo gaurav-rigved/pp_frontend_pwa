@@ -2,7 +2,7 @@
  * Utility functions for storing and retrieving basic profile details in localStorage
  */
 
-import type { Partner } from '@/features/profile/types/profile';
+import type { Partner } from '../features/profile/types/profile';
 
 export interface BasicProfileDetails {
   fullName: string;

@@ -1,4 +1,4 @@
-import { ApiError } from '@/types/errors';
+import { ApiError } from '../types/errors';
 import { errorHandler } from './errorHandler';
 
 export interface RetryOptions {
@@ -23,15 +23,12 @@ export class RetryHandler {
   /**
    * Retry a function with exponential backoff
    */
-  public async retry<T>(
-    fn: () => Promise<T>,
-    options: RetryOptions = {}
-  ): Promise<T> {
+  public async retry<T>(fn: () => Promise<T>, options: RetryOptions = {}): Promise<T> {
     const {
       maxRetries = 3,
       baseDelay = 1000,
       maxDelay = 10000,
-      retryCondition = (error) => errorHandler.isRetryableError(error),
+      retryCondition = error => errorHandler.isRetryableError(error),
     } = options;
 
     let lastError: ApiError;
@@ -48,13 +45,10 @@ export class RetryHandler {
         }
 
         // Calculate delay with exponential backoff
-        const delay = Math.min(
-          baseDelay * Math.pow(2, attempt - 1),
-          maxDelay
-        );
+        const delay = Math.min(baseDelay * Math.pow(2, attempt - 1), maxDelay);
 
         console.log(`Retry attempt ${attempt}/${maxRetries} after ${delay}ms`);
-        
+
         // Wait before retrying
         await this.delay(delay);
       }
@@ -78,9 +72,9 @@ export class RetryHandler {
         return await fn();
       } catch (error) {
         lastError = error as ApiError;
-        
+
         const shouldRetry = await retryFn(lastError, attempt);
-        
+
         if (!shouldRetry) {
           throw lastError;
         }
@@ -100,7 +94,7 @@ export class RetryHandler {
   /**
    * Create a retry wrapper for API calls
    */
-  public createRetryWrapper<T extends (...args: any[]) => Promise<any>>(
+  public createRetryWrapper<T extends (...args: unknown[]) => Promise<unknown>>(
     fn: T,
     options: RetryOptions = {}
   ): T {
