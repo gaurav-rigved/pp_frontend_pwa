@@ -2,7 +2,8 @@
  * Utility functions for storing and retrieving basic profile details in localStorage
  */
 
-import type { Partner } from '../features/profile/types/profile';
+import type { Partner } from '@/features/profile/types/profile';
+import { secureStorage } from './secureStorage';
 
 export interface BasicProfileDetails {
   fullName: string;
@@ -18,23 +19,22 @@ export interface BasicProfileDetails {
 const PROFILE_STORAGE_KEY = 'partner_basic_details';
 
 /**
- * Store basic profile details in localStorage
+ * Store basic profile details in localStorage with encryption
  */
 export function storeBasicProfileDetails(details: BasicProfileDetails): void {
   try {
-    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(details));
+    secureStorage.setJSON(PROFILE_STORAGE_KEY, details);
   } catch (error) {
     console.error('Failed to store profile details:', error);
   }
 }
 
 /**
- * Get basic profile details from localStorage
+ * Get basic profile details from localStorage with decryption
  */
 export function getBasicProfileDetails(): BasicProfileDetails | null {
   try {
-    const stored = localStorage.getItem(PROFILE_STORAGE_KEY);
-    return stored ? JSON.parse(stored) : null;
+    return secureStorage.getJSON<BasicProfileDetails>(PROFILE_STORAGE_KEY);
   } catch (error) {
     console.error('Failed to retrieve profile details:', error);
     return null;
@@ -46,7 +46,7 @@ export function getBasicProfileDetails(): BasicProfileDetails | null {
  */
 export function clearBasicProfileDetails(): void {
   try {
-    localStorage.removeItem(PROFILE_STORAGE_KEY);
+    secureStorage.removeItem(PROFILE_STORAGE_KEY);
   } catch (error) {
     console.error('Failed to clear profile details:', error);
   }

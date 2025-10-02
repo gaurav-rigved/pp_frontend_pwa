@@ -1,24 +1,26 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter } from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
+import queryClient from './config/queryClient';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import App from './App.tsx';
+import ErrorProvider from './providers/ErrorProvider';
+import { initializeStorageEncryption } from './utils/storageMigration';
 import './index.css';
+import App from './App.tsx';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      gcTime: 10 * 60 * 1000, // 10 minutes
-    },
-  },
-});
+// Initialize storage encryption before app startup
+initializeStorageEncryption();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-      <ReactQueryDevtools initialIsOpen={false} />
-    </QueryClientProvider>
+    <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <ErrorProvider>
+          <App />
+          <ReactQueryDevtools initialIsOpen={false} />
+        </ErrorProvider>
+      </QueryClientProvider>
+    </BrowserRouter>
   </StrictMode>
 );

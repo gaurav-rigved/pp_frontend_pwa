@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import Header from '@/components/layouts/header';
 import AutoBreadcrumb from '@/components/layouts/auto-breadcrumb';
 import { useProfile } from '@/features/profile/hooks/useProfile';
+import { secureStorage } from '@/utils/secureStorage';
 
 type AppSidebarProps = {
   children?: React.ReactNode;
@@ -43,13 +44,13 @@ function SidebarMenuContent() {
   // Track previous pathname to detect actual navigation
   const prevPathnameRef = React.useRef(location.pathname);
 
-  // Initialize dropdown states from localStorage or default to false
+  // Initialize dropdown states from secure storage or default to false
   const [mfOpen, setMfOpen] = React.useState(() => {
-    const saved = localStorage.getItem('sidebar-mf-open');
+    const saved = secureStorage.getItem('sidebar-mf-open');
     return saved ? JSON.parse(saved) : false;
   });
   const [elOpen, setElOpen] = React.useState(() => {
-    const saved = localStorage.getItem('sidebar-el-open');
+    const saved = secureStorage.getItem('sidebar-el-open');
     return saved ? JSON.parse(saved) : false;
   });
 
@@ -65,13 +66,13 @@ function SidebarMenuContent() {
     return location.pathname.startsWith(path + '/');
   };
 
-  // Save dropdown states to localStorage when they change
+  // Save dropdown states to secure storage when they change
   React.useEffect(() => {
-    localStorage.setItem('sidebar-mf-open', JSON.stringify(mfOpen));
+    secureStorage.setItem('sidebar-mf-open', JSON.stringify(mfOpen));
   }, [mfOpen]);
 
   React.useEffect(() => {
-    localStorage.setItem('sidebar-el-open', JSON.stringify(elOpen));
+    secureStorage.setItem('sidebar-el-open', JSON.stringify(elOpen));
   }, [elOpen]);
 
   // Auto-expand parent menus based on current route only if not already set
