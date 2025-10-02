@@ -3,14 +3,13 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { LoginSchema, type LoginFormData } from '../types/login';
 import { authService } from '../services/auth.service';
-import { useAuthStore } from '../../../../store/useAuthStore';
-import { ApiError } from '../../../../types/errors';
-import { formatMobileWithCountryCode } from '../../../../utils/phoneUtils';
+import { ApiError } from '../../../types/errors';
+import { formatMobileWithCountryCode } from '../../../utils/phoneUtils';
+import { syncAuthStores } from '../../../utils/authSync';
 
 export const useLogin = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setToken, setUser } = useAuthStore();
 
   const [stage, setStage] = useState<'mobile' | 'otp'>('mobile');
   const [data, setData] = useState<LoginFormData>({ mobile: '', otp: '' });
@@ -87,14 +86,15 @@ export const useLogin = () => {
       if (response.success && response.data) {
         // Clear any previous API errors
         setApiErrors(prev => ({ ...prev, verifyOtp: undefined }));
-        // Store the access token
-        setToken(response.data.accessToken);
-        // Store user information
-        setUser({
-          id: response.data.user.userId,
-          name: response.data.user.fullName,
-          email: response.data.user.email,
+
+        // Sync both auth stores with the login data
+        syncAuthStores.setAuthData({
+          accessToken: response.data.accessToken,
+          refreshToken: response.data.refreshToken,
+          expiresIn: response.data.expiresIn,
+          user: response.data.user,
         });
+
         // Redirect to the page they were trying to access, or home
         const from = location.state?.from?.pathname || '/';
         navigate(from, { replace: true });

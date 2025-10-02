@@ -4,81 +4,116 @@ import { jwtDecode } from 'jwt-decode';
 import { clearBasicProfileDetails } from '../utils/profileStorage';
 
 type JwtPayload = {
+  userId?: string;
   sub?: string;
-  name?: string;
   email?: string;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+  fullName?: string;
+  userType?: string;
   [key: string]: unknown;
 };
 
 type User = {
-  id: string;
-  name?: string;
-  email?: string;
+  userId: string;
+  email: string;
+  mobile: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  userType: string;
+  lastLogin: string;
 } | null;
 
+type AuthTokens = {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: string;
+};
+
 type AuthState = {
-  token: string | null;
+  accessToken: string | null;
+  refreshToken: string | null;
   user: User;
-  setToken: (token: string | null) => void;
+  isRefreshing: boolean;
+  setTokens: (tokens: AuthTokens) => void;
   setUser: (user: User) => void;
+  setIsRefreshing: (isRefreshing: boolean) => void;
   logout: () => void;
+  clearTokens: () => void;
 };
 
 export const useAuthStore = create<AuthState>()(
   persist(
     set => ({
-      token: null,
+      accessToken: null,
+      refreshToken: null,
       user: null,
-      setToken: token => {
+      isRefreshing: false,
+      setTokens: ({ accessToken, refreshToken }) => {
         let user: User = null;
-        if (token) {
+        if (accessToken) {
           try {
-            const payload = jwtDecode<JwtPayload>(token);
-            user = {
-              id: String(payload.sub ?? ''),
-              name: typeof payload.name === 'string' ? payload.name : undefined,
-              email: typeof payload.email === 'string' ? payload.email : undefined,
-            };
+            const payload = jwtDecode<JwtPayload>(accessToken);
+            // Extract user info from token payload if user is not set separately
+            if (payload.userId) {
+              user = {
+                userId: payload.userId,
+                email: payload.email || '',
+                mobile: '', // Will be set separately when we have full user data
+                username: payload.username || '',
+                firstName: payload.firstName || '',
+                lastName: payload.lastName || '',
+                fullName: payload.fullName || '',
+                userType: payload.userType || '',
+                lastLogin: new Date().toISOString(),
+              };
+            }
           } catch {
             user = null;
           }
         }
-        set({ token, user });
+        set({ accessToken, refreshToken, user: user || useAuthStore.getState().user });
       },
       setUser: user => set({ user }),
+      setIsRefreshing: isRefreshing => set({ isRefreshing }),
       logout: () => {
         clearBasicProfileDetails();
-        set({ token: null, user: null });
+        set({ accessToken: null, refreshToken: null, user: null, isRefreshing: false });
+      },
+      clearTokens: () => {
+        set({ accessToken: null, refreshToken: null, isRefreshing: false });
       },
     }),
     {
-      name: 'auth',
+      name: 'partner-auth',
       storage: createJSONStorage(() => localStorage),
-      partialize: state => ({ token: state.token }),
+      partialize: state => ({
+        accessToken: state.accessToken,
+        refreshToken: state.refreshToken,
+        user: state.user,
+      }),
       onRehydrateStorage: () => state => {
-        const token = state?.token ?? null;
-        let user: User = null;
-        if (token) {
-          try {
-            const payload = jwtDecode<JwtPayload>(token);
-            user = {
-              id: String(payload.sub ?? ''),
-              name: typeof payload.name === 'string' ? payload.name : undefined,
-              email: typeof payload.email === 'string' ? payload.email : undefined,
-            };
-          } catch {
-            user = null;
-          }
+        // No need to decode token again on rehydration as we store user separately
+        if (state?.accessToken && state?.user) {
+          useAuthStore.setState({
+            accessToken: state.accessToken,
+            refreshToken: state.refreshToken,
+            user: state.user,
+          });
         }
-        useAuthStore.setState({ user });
       },
     }
   )
 );
 
-const initialToken = useAuthStore.getState().token;
-if (initialToken) {
-  useAuthStore.getState().setToken(initialToken);
+// Initialize store on load
+const initialState = useAuthStore.getState();
+if (initialState.accessToken && initialState.refreshToken) {
+  // Store is already initialized from persistence
+  console.log('Auth store initialized from localStorage');
 }
 
 export default useAuthStore;

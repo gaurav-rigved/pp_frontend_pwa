@@ -1,5 +1,5 @@
-import api from '../../../../utils/api';
-import { authApiEndpoints } from '../../../../api/auth';
+import api from '../../../utils/api';
+import { authApiEndpoints } from '../../../api/auth';
 
 export interface RequestOtpRequest {
   mobile: string;
@@ -35,6 +35,16 @@ export interface AuthTokenResponse {
   loginMethod: string;
 }
 
+export interface RefreshTokenRequest {
+  refreshToken: string;
+}
+
+export interface RefreshTokenResponse {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: string;
+}
+
 export const authService = {
   async requestOtp(mobile: string): Promise<ApiResponse> {
     const response = await api.post(authApiEndpoints.requestOtp, { mobile });
@@ -63,6 +73,21 @@ export const authService = {
 
   async verifyEmail(email: string, otp: string): Promise<ApiResponse> {
     const response = await api.post(authApiEndpoints.verifyEmail, { email, otp });
+    return response as unknown as ApiResponse;
+  },
+
+  async refreshToken(refreshToken: string): Promise<ApiResponse<RefreshTokenResponse>> {
+    const response = await api.post(authApiEndpoints.refresh, { refreshToken });
+    return response as unknown as ApiResponse<RefreshTokenResponse>;
+  },
+
+  async logout(): Promise<ApiResponse> {
+    const response = await api.post(authApiEndpoints.logout);
+    return response as unknown as ApiResponse;
+  },
+
+  async verifyToken(token: string): Promise<ApiResponse> {
+    const response = await api.post(authApiEndpoints.verifyToken, { token });
     return response as unknown as ApiResponse;
   },
 };

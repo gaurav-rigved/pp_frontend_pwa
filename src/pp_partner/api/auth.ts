@@ -6,4 +6,7 @@ export const authApiEndpoints = {
   verifyMobile: '/auth/partner/verify-mobile',
   requestEmailOtp: '/auth/partner/request-email-otp',
   verifyEmail: '/auth/partner/verify-email',
+  refresh: '/auth/refresh',
+  logout: '/auth/logout',
+  verifyToken: '/auth/verify-token',
 };
