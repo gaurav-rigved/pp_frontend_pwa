@@ -13,7 +13,7 @@ interface AgreementsSectionProps {
 export function AgreementsSection({ partner, isLoading }: AgreementsSectionProps) {
   if (isLoading) {
     return (
-      <SectionShell title='Agreements' defaultOpen>
+      <SectionShell title='Agreements' defaultOpen={false}>
         <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
           {[1, 2, 3, 4].map(i => (
             <div key={i} className='h-12 bg-gray-200 rounded animate-pulse' />
@@ -25,7 +25,7 @@ export function AgreementsSection({ partner, isLoading }: AgreementsSectionProps
 
   if (!partner?.profile?.agreements) {
     return (
-      <SectionShell title='Agreements' defaultOpen>
+      <SectionShell title='Agreements' defaultOpen={false}>
         <div className='text-center py-4'>
           <p className='text-[var(--ef-muted)]'>Agreement details not available</p>
         </div>
@@ -75,7 +75,7 @@ export function AgreementsSection({ partner, isLoading }: AgreementsSectionProps
   ];
 
   return (
-    <SectionShell title='Agreements' defaultOpen>
+    <SectionShell title='Agreements' defaultOpen={false}>
       <div className='grid grid-cols-1 gap-3'>
         {agreementItems.map(item => (
           <AgreementRow

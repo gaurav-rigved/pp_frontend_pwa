@@ -40,7 +40,7 @@ export function NomineeDetailsSection() {
     return (
       <SectionShell
         title='Nominee details'
-        defaultOpen
+        defaultOpen={false}
         status={<div className='h-6 w-16 bg-gray-200 rounded animate-pulse' />}
       >
         <div className='space-y-4'>
@@ -56,7 +56,7 @@ export function NomineeDetailsSection() {
     return (
       <SectionShell
         title='Nominee details'
-        defaultOpen
+        defaultOpen={false}
         status={<Badge className='border border-red-200 bg-red-50 text-red-700'>Error</Badge>}
       >
         <div className='text-center py-8'>
@@ -80,11 +80,11 @@ export function NomineeDetailsSection() {
     return (
       <SectionShell
         title='Nominee details'
-        defaultOpen
-        status={
-          <Badge className='border border-orange-200 bg-orange-50 text-orange-700'>Pending</Badge>
-        }
-        action={<AddNomineeDialog />}
+        defaultOpen={false}
+        // status={
+        //   <Badge className='border border-orange-200 bg-orange-50 text-orange-700'>Pending</Badge>
+        // }
+        // action={<AddNomineeDialog />}
       >
         <div className='text-center py-8'>
           <Users className='mx-auto h-12 w-12 text-gray-400 mb-4' />
@@ -100,18 +100,18 @@ export function NomineeDetailsSection() {
   return (
     <SectionShell
       title='Nominee details'
-      defaultOpen
-      status={
-        <Badge
-          className={
-            isComplete
-              ? 'border border-green-200 bg-green-50 text-green-700'
-              : 'border border-orange-200 bg-orange-50 text-orange-700'
-          }
-        >
-          {isComplete ? 'Complete' : `${totalAllocation}% allocated`}
-        </Badge>
-      }
+      defaultOpen={false}
+      // status={
+      //   <Badge
+      //     className={
+      //       isComplete
+      //         ? 'border border-green-200 bg-green-50 text-green-700'
+      //         : 'border border-orange-200 bg-orange-50 text-orange-700'
+      //     }
+      //   >
+      //     {isComplete ? 'Complete' : `${totalAllocation}% allocated`}
+      //   </Badge>
+      // }
       action={totalAllocation < 100 ? <AddNomineeDialog /> : undefined}
     >
       <div className='space-y-4'>

@@ -21,6 +21,14 @@ export interface AuthorizedSignatory {
   [key: string]: unknown;
 }
 
+export interface KartaDetails {
+  name?: string;
+  mobile?: string;
+  email?: string;
+  address?: ProfileAddress;
+  [key: string]: unknown;
+}
+
 export interface BusinessDetails {
   authorizedSignatory: AuthorizedSignatory;
 }
@@ -52,7 +60,7 @@ export interface Assignment {
 export interface BasicDetails {
   address: ProfileAddress;
   authorizedSignatory: AuthorizedSignatory;
-  kartaDetails: Record<string, unknown>;
+  kartaDetails: KartaDetails;
   mobile: string;
   email: string;
   gender?: string;

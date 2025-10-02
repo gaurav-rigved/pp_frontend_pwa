@@ -12,7 +12,7 @@ interface RmDetailsSectionProps {
 export function RmDetailsSection({ partner, isLoading }: RmDetailsSectionProps) {
   if (isLoading) {
     return (
-      <SectionShell title='RM details' defaultOpen>
+      <SectionShell title='RM details' defaultOpen={false}>
         <div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           <div className='h-4 bg-gray-200 rounded animate-pulse' />
           <div className='h-4 bg-gray-200 rounded animate-pulse' />
@@ -24,7 +24,7 @@ export function RmDetailsSection({ partner, isLoading }: RmDetailsSectionProps) 
 
   if (!partner?.profile?.rmDetails) {
     return (
-      <SectionShell title='RM details' defaultOpen>
+      <SectionShell title='RM details' defaultOpen={false}>
         <div className='text-center py-4'>
           <p className='text-[var(--ef-muted)]'>RM details not available</p>
         </div>
@@ -44,14 +44,14 @@ export function RmDetailsSection({ partner, isLoading }: RmDetailsSectionProps) 
   };
 
   return (
-    <SectionShell title='RM details' defaultOpen>
+    <SectionShell title='RM details' defaultOpen={false}>
       <div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
         {/* Row 1: Name | Mobile */}
         <div className='text-sm'>
           <div className='block sm:grid sm:grid-cols-[144px,1fr] sm:gap-2'>
             <span className='block text-[12px] font-medium text-slate-500'>Name:</span>
             <span className='mt-1 block text-[13px] font-bold text-slate-700 leading-5 break-words sm:mt-0'>
-              {rmDetails.name}
+              {rmDetails.name || 'Not provided'}
             </span>
           </div>
         </div>
@@ -59,7 +59,7 @@ export function RmDetailsSection({ partner, isLoading }: RmDetailsSectionProps) 
           <div className='block sm:grid sm:grid-cols-[144px,1fr] sm:gap-2'>
             <span className='block text-[12px] font-medium text-slate-500'>Mobile number:</span>
             <span className='mt-1 block text-[13px] font-bold text-slate-700 leading-5 break-words sm:mt-0'>
-              {rmDetails.mobile}
+              {rmDetails.mobile || 'Not provided'}
             </span>
           </div>
         </div>
@@ -69,7 +69,7 @@ export function RmDetailsSection({ partner, isLoading }: RmDetailsSectionProps) 
           <div className='block sm:grid sm:grid-cols-[144px,1fr] sm:gap-2'>
             <span className='block text-[12px] font-medium text-slate-500'>Email ID:</span>
             <span className='mt-1 block text-[13px] font-bold text-slate-700 leading-5 break-words sm:mt-0'>
-              {rmDetails.email}
+              {rmDetails.email || 'Not provided'}
             </span>
           </div>
         </div>

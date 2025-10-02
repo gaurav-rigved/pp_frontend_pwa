@@ -1,12 +1,13 @@
 import { SummaryCard } from '../components/SummaryCard';
 import { BasicDetailsSection } from '../components/BasicDetailsSection';
 import { BankDetailsSection } from '../components/BankDetailsSection';
-import { NomineeDetailsSection } from '../components/NomineeDetailsSection';
+// import { NomineeDetailsSection } from '../components/NomineeDetailsSection';
 import { RmDetailsSection } from '../components/RmDetailsSection';
 import { ProductsSection } from '../components/ProductsSection';
 import { AgreementsSection } from '../components/AgreementsSection';
 import { ArnDetailsSection } from '../components/ArnDetailsSection';
-import { AuthorizedSignatorySection } from '../components/AuthorizedSignatorySection';
+import { KartaDetailsSection } from '../components/KartaDetailsSection';
+// import { AuthorizedSignatorySection } from '../components/AuthorizedSignatorySection';
 import { useProfile } from '../hooks/useProfile';
 
 export default function ProfilePage() {
@@ -48,11 +49,12 @@ export default function ProfilePage() {
 
         <div className='mt-4 space-y-4'>
           <BasicDetailsSection partner={partner} isLoading={isLoading} />
-          <AuthorizedSignatorySection partner={partner} isLoading={isLoading} />
+          {/* <AuthorizedSignatorySection partner={partner} isLoading={isLoading} /> */}
+          <KartaDetailsSection partner={partner} isLoading={isLoading} />
           <ArnDetailsSection partner={partner} isLoading={isLoading} />
           <BankDetailsSection partner={partner} isLoading={isLoading} />
 
-          <NomineeDetailsSection />
+          {/* <NomineeDetailsSection /> */}
           <RmDetailsSection partner={partner} isLoading={isLoading} />
           <ProductsSection partner={partner} isLoading={isLoading} />
           <AgreementsSection partner={partner} isLoading={isLoading} />

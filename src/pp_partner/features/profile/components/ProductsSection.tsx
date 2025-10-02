@@ -12,7 +12,7 @@ interface ProductsSectionProps {
 export function ProductsSection({ partner, isLoading }: ProductsSectionProps) {
   if (isLoading) {
     return (
-      <SectionShell title='Products' defaultOpen>
+      <SectionShell title='Products' defaultOpen={false}>
         <div className='space-y-4'>
           <div className='h-4 bg-gray-200 rounded animate-pulse' />
           <div className='h-4 bg-gray-200 rounded animate-pulse' />
@@ -23,7 +23,7 @@ export function ProductsSection({ partner, isLoading }: ProductsSectionProps) {
 
   if (!partner?.profile?.products) {
     return (
-      <SectionShell title='Products' defaultOpen>
+      <SectionShell title='Products' defaultOpen={false}>
         <p className='text-sm text-slate-600'>No products linked yet.</p>
       </SectionShell>
     );
@@ -35,7 +35,7 @@ export function ProductsSection({ partner, isLoading }: ProductsSectionProps) {
     : 'Not activated';
 
   return (
-    <SectionShell title='Products' defaultOpen>
+    <SectionShell title='Products' defaultOpen={false}>
       <div className='space-y-4'>
         {/* Mutual Fund Product */}
         <div className='p-4 border border-gray-200 rounded-lg'>
