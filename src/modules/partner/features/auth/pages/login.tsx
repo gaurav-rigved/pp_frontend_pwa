@@ -1,24 +1,17 @@
-import LoginForm from "../components/login-form";
+import LoginForm from '../components/login-form';
 
 export default function Login() {
-    return (
-        <main
-        className="h-screen w-full overflow-hidden"
-        style={{
-          background: `
-            radial-gradient(circle at center, rgba(255,255,255,1) 0%, rgba(255,255,255,0.9) 30%, rgba(255,255,255,0.7) 60%, rgba(255,255,255,0) 100%),
-            linear-gradient(135deg, rgba(0, 122, 255, 0.25) 0%, rgba(0, 122, 255, 0) 60%),
-            linear-gradient(225deg, rgba(0, 122, 255, 0.25) 0%, rgba(0, 122, 255, 0) 60%),
-            linear-gradient(45deg, rgba(0, 122, 255, 0.15) 0%, rgba(0, 122, 255, 0) 70%),
-            linear-gradient(-45deg, rgba(0, 122, 255, 0.15) 0%, rgba(0, 122, 255, 0) 70%)
-          `,
-          backgroundColor: "#f9fbff",
-          backgroundBlendMode: "screen",
-        }}
-      >
-            <div className="flex h-full items-center justify-center px-4">
-                <LoginForm />
-            </div>
-        </main>
-    );
+  return (
+    <main
+      className='min-h-screen w-full overflow-y-auto'
+      style={{
+        background:
+          'linear-gradient(324.96deg, rgba(0, 122, 255, 0.15) 4.39%, rgba(0, 122, 255, 0) 69.01%)',
+      }}
+    >
+      <div className='flex h-full items-start justify-center px-4 pt-20'>
+        <LoginForm />
+      </div>
+    </main>
+  );
 }

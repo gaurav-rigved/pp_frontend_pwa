@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useLogin } from '../hooks/useLogin';
 import MobileForm from './MobileForm';
 import OtpForm from './OtpForm';
+import logoBlue from '@/assets/logo_blue.png';
 
 export default function LoginForm() {
   const {
@@ -9,6 +10,7 @@ export default function LoginForm() {
     data,
     setData,
     errors,
+
     validate,
     resendTimer,
     requestOtp,
@@ -23,18 +25,18 @@ export default function LoginForm() {
   return (
     <div className='w-full mx-auto px-3 sm:px-4'>
       <div className='text-center mb-4'>
-        <h1 className='text-2xl font-semibold text-[color:var(--ef-primary)]'>edufund</h1>
+        <img src={logoBlue} alt='EduFund' className='h-6 mx-auto' />
       </div>
 
-      {/* Card width tuned to reference (≈530px) */}
-      <Card className='max-w-[530px] mx-auto bg-white'>
-        <CardHeader className='p-5 pb-3'>
-          <CardTitle className='text-base'>Sign in</CardTitle>
-          <CardDescription className='text-xs'>
+      {/* Card with rounded border matching Figma */}
+      <Card className='max-w-[530px] mx-auto bg-white border-2 border-gray-200 rounded-2xl shadow-sm'>
+        <CardHeader className='p-5 pt-0 pb-0'>
+          <CardTitle className='text-lg font-semibold'>Sign in</CardTitle>
+          <CardDescription className='text-xs text-gray-500'>
             Grow with confidence, partner with EduFund.
           </CardDescription>
         </CardHeader>
-        <CardContent className='p-5 pt-3'>
+        <CardContent className='p-5 pt-0'>
           {stage === 'mobile' && (
             <MobileForm
               data={data}
