@@ -1,6 +1,5 @@
 import AlertBanner from './AlertBanner';
 import MainContent from './MainContent';
-import Illustration from './Illustration';
 
 interface DefaultScreenProps {
   onLearnMore: () => void;
@@ -12,9 +11,8 @@ export default function DefaultScreen({ onLearnMore, onActivate }: DefaultScreen
     <main className='min-h-dvh bg-[var(--ef-bg)] text-slate-800'>
       <div className='mx-auto max-w-screen-2xl px-4 sm:px-6 py-6'>
         <AlertBanner />
-        <div className='bg-white rounded-lg border border-slate-200 shadow-sm p-6 relative'>
+        <div className='bg-white rounded-lg border border-slate-200 shadow-sm p-6'>
           <MainContent onLearnMore={onLearnMore} onActivate={onActivate} />
-          <Illustration />
         </div>
       </div>
     </main>

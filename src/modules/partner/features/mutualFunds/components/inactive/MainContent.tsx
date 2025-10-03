@@ -1,4 +1,6 @@
 import { getBasicProfileDetails } from '@/utils/profileStorage';
+import { FeatureCard } from '@/components/ui/FeatureCard';
+import WalletIcon from '@/assets/Wallet.png';
 
 interface MainContentProps {
   onLearnMore: () => void;
@@ -10,29 +12,13 @@ export default function MainContent({ onLearnMore, onActivate }: MainContentProp
   const firstName = profileDetails?.firstName || 'Partner';
 
   return (
-    <div className='space-y-4 pr-20'>
-      <div>
-        <h1 className='text-3xl font-bold text-slate-900 mb-3'>Mutual funds</h1>
-        <p className='text-base text-slate-600'>
-          Ready to boost your income, {firstName}? Activate mutual funds on EduFund and start
-          earning high commissions.
-        </p>
-      </div>
-
-      <div className='flex flex-col sm:flex-row gap-3'>
-        <button
-          onClick={onLearnMore}
-          className='px-5 py-2.5 border-2 border-[var(--ef-primary)] text-[var(--ef-primary)] rounded-lg font-medium hover:bg-[var(--ef-primary)] hover:text-white transition-colors text-sm'
-        >
-          Learn more
-        </button>
-        <button
-          onClick={onActivate}
-          className='px-5 py-2.5 bg-[var(--ef-primary)] text-white rounded-lg font-medium hover:bg-[var(--ef-primary)]/90 transition-colors text-sm'
-        >
-          Activate now
-        </button>
-      </div>
-    </div>
+    <FeatureCard
+      title='Mutual funds'
+      desc={`Ready to boost your income, ${firstName}? Activate mutual funds on EduFund and start earning high commissions.`}
+      icon={<img src={WalletIcon} alt='Wallet' className='size-8' />}
+      onLearnMore={onLearnMore}
+      onActivate={onActivate}
+      canActivate={true}
+    />
   );
 }

@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { FeatureCard } from '@/components/ui/FeatureCard';
 import {
   TrendingUp,
   Users,
@@ -101,16 +102,16 @@ export default function HomePage() {
           <FeatureCard
             title='Mutual funds'
             desc={`Ready to boost your income${profileData?.partner?.fullName ? `, ${profileData.partner.fullName.split(' ')[0]}` : ''}? Activate mutual funds on EduFund and start earning high commissions.`}
-            icon={<img src={WalletIcon} alt='Wallet' className='size-6' />}
-            onLearnHref='/mutual-fund'
+            icon={<img src={WalletIcon} alt='Wallet' className='size-8' />}
+            onLearnHref='/mutual-fund/learn'
             onActivateHref='/mutual-fund/activate'
             canActivate={profileData?.partner?.stats?.canActivateServices?.mutualFunds ?? true}
           />
           <FeatureCard
             title='Education loan'
             desc={`Start distributing education loans through EduFund${profileData?.partner?.fullName ? `, ${profileData.partner.fullName.split(' ')[0]}` : ''}. Help your clients fulfill their dreams and activate a new revenue stream.`}
-            icon={<img src={EducationIcon} alt='Education' className='size-6' />}
-            onLearnHref='/edu-loan'
+            icon={<img src={EducationIcon} alt='Education' className='size-8' />}
+            onLearnHref='/edu-loan/learn'
             onActivateHref='/edu-loan/activate'
             canActivate={profileData?.partner?.stats?.canActivateServices?.loans ?? true}
           />
@@ -164,15 +165,6 @@ function WelcomeBanner({ profileData }: { profileData?: ProfileData }) {
     </Card>
   );
 }
-
-type FeatureCardProps = {
-  title: string;
-  desc: string;
-  icon: React.ReactNode;
-  onLearnHref?: string;
-  onActivateHref?: string;
-  canActivate?: boolean;
-};
 
 function MutualFundsDashboard({ profileData }: { profileData?: ProfileData }) {
   const partner = profileData?.partner;
@@ -376,7 +368,7 @@ function EducationLoanActivationCard({ profileData }: { profileData?: ProfileDat
           </p>
           <div className='mt-4 flex flex-col gap-3 sm:flex-row'>
             <Button variant='outline' className='border-[var(--ef-card)]' asChild>
-              <a href='/edu-loan'>Learn more</a>
+              <a href='/edu-loan/learn'>Learn more</a>
             </Button>
             <Button
               className={`${canActivate ? 'bg-[var(--ef-secondary)] text-white hover:brightness-95' : 'bg-gray-400 text-white cursor-not-allowed'}`}
@@ -392,8 +384,8 @@ function EducationLoanActivationCard({ profileData }: { profileData?: ProfileDat
           </div>
         </div>
         <div className='flex justify-center sm:block sm:shrink-0'>
-          <div className='grid size-12 place-items-center rounded-full bg-[var(--ef-card)] text-[var(--ef-secondary)]'>
-            <img src={EducationIcon} alt='Education' className='size-6' />
+          <div className='grid size-16 place-items-center rounded-full bg-[var(--ef-card)] text-[var(--ef-secondary)]'>
+            <img src={EducationIcon} alt='Education' className='size-8' />
           </div>
         </div>
       </CardContent>
@@ -418,7 +410,7 @@ function MutualFundsActivationCard({ profileData }: { profileData?: ProfileData 
           </p>
           <div className='mt-4 flex flex-col gap-3 sm:flex-row'>
             <Button variant='outline' className='border-[var(--ef-card)]' asChild>
-              <a href='/mutual-fund'>Learn more</a>
+              <a href='/mutual-fund/learn'>Learn more</a>
             </Button>
             <Button
               className={`${canActivate ? 'bg-[var(--ef-secondary)] text-white hover:brightness-95' : 'bg-gray-400 text-white cursor-not-allowed'}`}
@@ -434,8 +426,8 @@ function MutualFundsActivationCard({ profileData }: { profileData?: ProfileData 
           </div>
         </div>
         <div className='flex justify-center sm:block sm:shrink-0'>
-          <div className='grid size-12 place-items-center rounded-full bg-[var(--ef-card)] text-[var(--ef-secondary)]'>
-            <img src={WalletIcon} alt='Wallet' className='size-6' />
+          <div className='grid size-16 place-items-center rounded-full bg-[var(--ef-card)] text-[var(--ef-secondary)]'>
+            <img src={WalletIcon} alt='Wallet' className='size-8' />
           </div>
         </div>
       </CardContent>
@@ -516,47 +508,6 @@ function MetricCard({ title, value, icon, details, buttonText, buttonHref }: Met
               <span className='font-medium text-gray-900'>{detail.value}</span>
             </div>
           ))}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function FeatureCard({
-  title,
-  desc,
-  icon,
-  onLearnHref = '#',
-  onActivateHref = '#',
-  canActivate = true,
-}: FeatureCardProps) {
-  return (
-    <Card className='border-[var(--ef-card)] bg-white'>
-      <CardContent className='flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6'>
-        <div className='flex-1'>
-          <h3 className='text-lg font-semibold text-slate-900'>{title}</h3>
-          <p className='mt-1 max-w-3xl text-sm text-slate-600'>{desc}</p>
-          <div className='mt-4 flex flex-col gap-3 sm:flex-row'>
-            <Button variant='outline' className='border-[var(--ef-card)]' asChild>
-              <a href={onLearnHref}>Learn more</a>
-            </Button>
-            <Button
-              className={`${canActivate ? 'bg-[var(--ef-secondary)] text-white hover:brightness-95' : 'bg-gray-400 text-white cursor-not-allowed'}`}
-              disabled={!canActivate}
-              asChild={canActivate}
-            >
-              {canActivate ? (
-                <a href={onActivateHref}>Activate now</a>
-              ) : (
-                <span>Complete verification</span>
-              )}
-            </Button>
-          </div>
-        </div>
-        <div className='flex justify-center sm:block sm:shrink-0'>
-          <div className='grid size-12 place-items-center rounded-full bg-[var(--ef-card)] text-[var(--ef-secondary)]'>
-            {icon}
-          </div>
         </div>
       </CardContent>
     </Card>

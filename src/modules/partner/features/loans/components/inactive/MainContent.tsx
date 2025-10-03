@@ -1,3 +1,6 @@
+import { FeatureCard } from '@/components/ui/FeatureCard';
+import EducationIcon from '@/assets/images/landing/Layer 2.png';
+
 interface MainContentProps {
   onLearnMore: () => void;
   onActivate: () => void;
@@ -5,29 +8,13 @@ interface MainContentProps {
 
 export default function MainContent({ onLearnMore, onActivate }: MainContentProps) {
   return (
-    <div className='space-y-4 pr-20'>
-      <div>
-        <h1 className='text-3xl font-bold text-slate-900 mb-3'>Education loan</h1>
-        <p className='text-base text-slate-600'>
-          Ready to boost your income? Activate mutual funds on EduFund and start earning high
-          commissions.
-        </p>
-      </div>
-
-      <div className='flex flex-col sm:flex-row gap-3'>
-        <button
-          onClick={onLearnMore}
-          className='px-5 py-2.5 border-2 border-[var(--ef-primary)] text-[var(--ef-primary)] rounded-lg font-medium hover:bg-[var(--ef-primary)] hover:text-white transition-colors text-sm'
-        >
-          Learn more
-        </button>
-        <button
-          onClick={onActivate}
-          className='px-5 py-2.5 bg-[var(--ef-primary)] text-white rounded-lg font-medium hover:bg-[var(--ef-primary)]/90 transition-colors text-sm'
-        >
-          Activate now
-        </button>
-      </div>
-    </div>
+    <FeatureCard
+      title='Education loan'
+      desc='Start distributing education loans through EduFund. Help your clients fulfill their dreams and activate a new revenue stream.'
+      icon={<img src={EducationIcon} alt='Education' className='size-8' />}
+      onLearnMore={onLearnMore}
+      onActivate={onActivate}
+      canActivate={true}
+    />
   );
 }

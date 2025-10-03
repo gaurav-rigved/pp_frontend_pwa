@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Phone, Mail, X, Check } from 'lucide-react';
+import { Loader2, Mail, X, Check, Smartphone, Edit3 } from 'lucide-react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+import { UpdateDialog } from './UpdateDialog';
 
 interface VerificationStepProps {
   userEmail: string;
@@ -59,6 +60,8 @@ export function VerificationStep({
 }: VerificationStepProps) {
   const [mobileVerificationFailed, setMobileVerificationFailed] = useState(false);
   const [emailVerificationFailed, setEmailVerificationFailed] = useState(false);
+  const [isMobileDialogOpen, setIsMobileDialogOpen] = useState(false);
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 
   // Reset failure states when OTP changes
   useEffect(() => {
@@ -127,8 +130,8 @@ export function VerificationStep({
               <div className='p-4 rounded-lg border border-gray-200 bg-white'>
                 <div className='flex items-center justify-between mb-3'>
                   <div className='flex items-center gap-3 flex-1 min-w-0'>
-                    <div className='flex items-center justify-center w-8 h-8 rounded-full bg-pink-100 shrink-0'>
-                      <Phone className='w-4 h-4 text-pink-600' />
+                    <div className='flex items-center justify-center w-8 h-8 rounded-full bg-[#E91C8F] shrink-0'>
+                      <Smartphone className='w-4 h-4 text-white text-bold' />
                     </div>
                     <div className='flex-1 min-w-0'>
                       <p className='text-sm font-medium text-gray-900 mb-1'>
@@ -141,6 +144,12 @@ export function VerificationStep({
                           <>
                             Please enter OTP sent to{' '}
                             <span className='text-blue-600 font-medium'>{maskedMobile}</span>
+                            <button
+                              onClick={() => setIsMobileDialogOpen(true)}
+                              className='ml-1 inline-flex items-center justify-center w-4 h-4 text-blue-600 hover:text-blue-700'
+                            >
+                              <Edit3 className='w-3 h-3' />
+                            </button>
                           </>
                         )}
                       </p>
@@ -172,7 +181,7 @@ export function VerificationStep({
                         onChange={val => setMobileOtp(val.replace(/\D/g, '').slice(0, 6))}
                         disabled={isMobileVerifying || requestMobileOtpMutation.isPending}
                       >
-                        <InputOTPGroup className='gap-1 sm:gap-2 max-[360px]:gap-0.5'>
+                        <InputOTPGroup className='gap-1 sm:gap-6 max-[360px]:gap-0.5'>
                           <InputOTPSlot
                             index={0}
                             className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
@@ -218,7 +227,7 @@ export function VerificationStep({
                           isMobileVerifying ||
                           requestMobileOtpMutation.isPending
                         }
-                        className='w-full h-11 sm:h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm font-medium border border-blue-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200'
+                        className='w-full h-11 sm:h-12 bg-blue-700 text-white text-sm font-medium border border-gray-200 disabled:bg-blue-200 disabled:text-gray-400 disabled:border-gray-200'
                         variant='outline'
                       >
                         {isMobileVerifying ? (
@@ -241,8 +250,8 @@ export function VerificationStep({
               <div className='p-4 rounded-lg border border-gray-200 bg-white'>
                 <div className='flex items-center justify-between mb-3'>
                   <div className='flex items-center gap-3 flex-1 min-w-0'>
-                    <div className='flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 shrink-0'>
-                      <Mail className='w-4 h-4 text-pink-500' />
+                    <div className='flex items-center justify-center w-8 h-8 rounded-full bg-[#E91C8F] shrink-0'>
+                      <Mail className='w-4 h-4 text-white text-bold' />
                     </div>
                     <div className='flex-1 min-w-0'>
                       <p className='text-sm font-medium text-gray-900 mb-1'>
@@ -252,6 +261,12 @@ export function VerificationStep({
                         <p className='text-xs text-gray-500'>
                           Please enter OTP sent to{' '}
                           <span className='text-blue-600 font-medium'>{maskedEmail}</span>
+                          <button
+                            onClick={() => setIsEmailDialogOpen(true)}
+                            className='ml-1 inline-flex items-center justify-center w-4 h-4 text-blue-600 hover:text-blue-700'
+                          >
+                            <Edit3 className='w-3 h-3' />
+                          </button>
                         </p>
                       )}
                     </div>
@@ -282,7 +297,7 @@ export function VerificationStep({
                         onChange={val => setEmailOtp(val.replace(/\D/g, '').slice(0, 6))}
                         disabled={isVerifying || requestEmailOtpMutation.isPending}
                       >
-                        <InputOTPGroup className='gap-1 sm:gap-2 max-[360px]:gap-0.5'>
+                        <InputOTPGroup className='gap-1 sm:gap-6 max-[360px]:gap-0.5'>
                           <InputOTPSlot
                             index={0}
                             className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
@@ -326,7 +341,7 @@ export function VerificationStep({
                         disabled={
                           emailOtp.length !== 6 || isVerifying || requestEmailOtpMutation.isPending
                         }
-                        className='w-full h-11 sm:h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm font-medium border border-blue-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200'
+                        className='w-full h-11 sm:h-12 bg-blue-700 hover:bg-blue-700 text-white text-sm font-medium border border-gray-200 disabled:bg-blue-200 disabled:text-gray-400 disabled:border-gray-200'
                         variant='outline'
                       >
                         {isVerifying ? (
@@ -356,6 +371,27 @@ export function VerificationStep({
           )}
         </CardContent>
       </Card>
+
+      {/* Update Dialogs */}
+      <UpdateDialog
+        isOpen={isMobileDialogOpen}
+        onClose={() => setIsMobileDialogOpen(false)}
+        type='mobile'
+        onUpdate={newValue => {
+          // Handle mobile number update logic here
+          console.log('Updating mobile to:', newValue);
+        }}
+      />
+
+      <UpdateDialog
+        isOpen={isEmailDialogOpen}
+        onClose={() => setIsEmailDialogOpen(false)}
+        type='email'
+        onUpdate={newValue => {
+          // Handle email update logic here
+          console.log('Updating email to:', newValue);
+        }}
+      />
     </div>
   );
 }

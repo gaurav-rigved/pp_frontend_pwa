@@ -97,24 +97,24 @@ export default function AppRoutes() {
       <Route
         path='/mutual-fund/activate'
         element={
-          <div className="flex h-screen w-full flex-col">
-            <div className="flex flex-1 overflow-hidden">
+          <div className='flex h-screen w-full flex-col'>
+            <div className='flex flex-1 overflow-hidden'>
               {/* Sidebar for activation */}
-              <div className="w-64 bg-white border-r border-slate-200 flex flex-col">
-                <div className="p-6 border-b border-slate-200">
-                  <img src="/logo.png" alt="EduFund Logo" className="h-8" />
+              <div className='w-64 bg-white border-r border-slate-200 flex flex-col'>
+                <div className='p-6 border-b border-slate-200'>
+                  <img src='/logo.png' alt='EduFund Logo' className='h-8' />
                 </div>
-                <nav className="flex-1 p-4">
-                  <div className="space-y-2">
-                    <div className="text-sm font-medium text-slate-600 mb-4">Activation</div>
-                    <div className="bg-blue-50 text-blue-700 px-3 py-2 rounded-md text-sm font-medium">
+                <nav className='flex-1 p-4'>
+                  <div className='space-y-2'>
+                    <div className='text-sm font-medium text-slate-600 mb-4'>Activation</div>
+                    <div className='bg-blue-50 text-blue-700 px-3 py-2 rounded-md text-sm font-medium'>
                       Mutual Funds
                     </div>
                   </div>
                 </nav>
               </div>
               {/* Main content */}
-              <div className="flex-1 flex flex-col overflow-hidden">
+              <div className='flex-1 flex flex-col overflow-hidden'>
                 <OnboardingLayout
                   onComplete={() => {
                     // Redirect to dashboard after completion
@@ -130,24 +130,24 @@ export default function AppRoutes() {
       <Route
         path='/edu-loan/activate'
         element={
-          <div className="flex h-screen w-full flex-col">
-            <div className="flex flex-1 overflow-hidden">
+          <div className='flex h-screen w-full flex-col'>
+            <div className='flex flex-1 overflow-hidden'>
               {/* Sidebar for activation */}
-              <div className="w-64 bg-white border-r border-slate-200 flex flex-col">
-                <div className="p-6 border-b border-slate-200">
-                  <img src="/logo.png" alt="EduFund Logo" className="h-8" />
+              <div className='w-64 bg-white border-r border-slate-200 flex flex-col'>
+                <div className='p-6 border-b border-slate-200'>
+                  <img src='/logo.png' alt='EduFund Logo' className='h-8' />
                 </div>
-                <nav className="flex-1 p-4">
-                  <div className="space-y-2">
-                    <div className="text-sm font-medium text-slate-600 mb-4">Activation</div>
-                    <div className="bg-blue-50 text-blue-700 px-3 py-2 rounded-md text-sm font-medium">
+                <nav className='flex-1 p-4'>
+                  <div className='space-y-2'>
+                    <div className='text-sm font-medium text-slate-600 mb-4'>Activation</div>
+                    <div className='bg-blue-50 text-blue-700 px-3 py-2 rounded-md text-sm font-medium'>
                       Education Loans
                     </div>
                   </div>
                 </nav>
               </div>
               {/* Main content */}
-              <div className="flex-1 flex flex-col overflow-hidden">
+              <div className='flex-1 flex flex-col overflow-hidden'>
                 <EduLoanOnboardingLayout
                   onComplete={() => {
                     // Redirect to dashboard after completion
@@ -192,6 +192,8 @@ export default function AppRoutes() {
         {/* Inactive page - accessible without guard */}
         <Route path='/mutual-fund/inactive' element={<MutualFundInactivePage />} />
 
+        {/* Landing page - accessible without guard */}
+        <Route path='/mutual-fund/learn' element={<MutualFundLanding />} />
 
         {/* Client Management */}
         <Route
@@ -262,6 +264,8 @@ export default function AppRoutes() {
         {/* Inactive page - accessible without guard */}
         <Route path='/edu-loan/inactive' element={<EduLoanInactivePage />} />
 
+        {/* Landing page - accessible without guard */}
+        <Route path='/edu-loan/learn' element={<EduLoanDashboard />} />
 
         {/* Lead Management */}
         <Route
