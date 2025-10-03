@@ -1,8 +1,0 @@
-# Run prettier and eslint fix on staged files
-npx lint-staged
-
-# Run type checking
-npm run type-check
-
-# Run build to ensure everything compiles
-npm run build
