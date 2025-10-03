@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle2, Loader2, Phone, Mail, X } from 'lucide-react';
+import { Loader2, Phone, Mail, X, Check } from 'lucide-react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 
 interface VerificationStepProps {
@@ -110,9 +110,9 @@ export function VerificationStep({
         <h1 className='text-xl sm:text-2xl font-bold text-[color:var(--ef-primary)]'>edufund</h1>
       </div>
 
-      <Card className='w-full max-w-[480px] sm:max-w-[520px] mx-auto bg-white shadow-sm border border-gray-200 rounded-2xl'>
-        <CardHeader className='p-4 sm:p-5 pb-2 text-left'>
-          <CardTitle className='text-xl sm:text-base font-bold text-gray-900'>
+      <Card className='w-full max-w-[530px] mx-auto bg-white shadow-sm border border-[#E7EBFB] rounded-2xl'>
+        <CardHeader className='px-8 py-7.5 pb-0 text-left'>
+          <CardTitle className='text-xl font-bold text-gray-900'>
             Just few steps left to onboard
           </CardTitle>
           <CardDescription className='text-xs text-gray-600'>
@@ -120,12 +120,12 @@ export function VerificationStep({
           </CardDescription>
         </CardHeader>
 
-        <CardContent className='p-4 sm:p-5 pt-2'>
+        <CardContent className='px-8 py-7.5 pt-3'>
           <div className='space-y-3'>
             {/* Mobile Verification */}
             <div className='space-y-3'>
-              <div className='p-3 sm:p-4 rounded-lg border border-gray-200 bg-white'>
-                <div className='flex items-center justify-between mb-4'>
+              <div className='p-4 rounded-lg border border-gray-200 bg-white'>
+                <div className='flex items-center justify-between mb-3'>
                   <div className='flex items-center gap-3 flex-1 min-w-0'>
                     <div className='flex items-center justify-center w-8 h-8 rounded-full bg-pink-100 shrink-0'>
                       <Phone className='w-4 h-4 text-pink-600' />
@@ -135,24 +135,26 @@ export function VerificationStep({
                         Complete mobile verification
                       </p>
                       <p className='text-xs text-gray-500'>
-                        Please enter OTP sent to{' '}
-                        <span className='text-blue-600 font-medium'>{maskedMobile}</span>
+                        {mobileVerified ? (
+                          'Mobile number successfully verified'
+                        ) : (
+                          <>
+                            Please enter OTP sent to{' '}
+                            <span className='text-blue-600 font-medium'>{maskedMobile}</span>
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>
                   {mobileVerified ? (
-                    <CheckCircle2 className='w-5 h-5 text-green-600 shrink-0' />
+                    <div className='w-5 h-5 bg-green-600 rounded-full flex items-center justify-center shrink-0'>
+                      <Check className='w-3 h-3 text-white' />
+                    </div>
                   ) : mobileVerificationFailed ? (
                     <X className='w-5 h-5 text-red-600 shrink-0' />
                   ) : isMobileVerifying ? (
                     <Loader2 className='w-5 h-5 text-pink-500 shrink-0 animate-spin' />
-                  ) : (
-                    <div className='w-5 h-5 shrink-0 flex items-center justify-center'>
-                      <div className='w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center text-gray-400 text-xs font-bold'>
-                        1
-                      </div>
-                    </div>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* Mobile OTP Input - Inside the card */}
@@ -236,8 +238,8 @@ export function VerificationStep({
 
             {/* Email Verification */}
             <div className={`space-y-3 ${!mobileVerified ? 'opacity-40 pointer-events-none' : ''}`}>
-              <div className='p-3 sm:p-4 rounded-lg border border-gray-200 bg-white'>
-                <div className='flex items-center justify-between mb-4'>
+              <div className='p-4 rounded-lg border border-gray-200 bg-white'>
+                <div className='flex items-center justify-between mb-3'>
                   <div className='flex items-center gap-3 flex-1 min-w-0'>
                     <div className='flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 shrink-0'>
                       <Mail className='w-4 h-4 text-pink-500' />
@@ -246,34 +248,26 @@ export function VerificationStep({
                       <p className='text-sm font-medium text-gray-900 mb-1'>
                         Complete email ID verification
                       </p>
-                      <p className='text-xs text-gray-500'>
-                        Please enter OTP sent to{' '}
-                        <span className='text-blue-600 font-medium'>{maskedEmail}</span>
-                      </p>
+                      {mobileVerified && (
+                        <p className='text-xs text-gray-500'>
+                          Please enter OTP sent to{' '}
+                          <span className='text-blue-600 font-medium'>{maskedEmail}</span>
+                        </p>
+                      )}
                     </div>
                   </div>
                   {emailVerified ? (
-                    <CheckCircle2 className='w-5 h-5 text-green-600 shrink-0' />
+                    <div className='w-5 h-5 bg-green-600 rounded-full flex items-center justify-center shrink-0'>
+                      <Check className='w-3 h-3 text-white' />
+                    </div>
                   ) : emailVerificationFailed ? (
                     <X className='w-5 h-5 text-red-600 shrink-0' />
                   ) : isVerifying ? (
                     <Loader2 className='w-5 h-5 text-blue-500 shrink-0 animate-spin' />
-                  ) : mobileVerified ? (
-                    <div className='w-5 h-5 shrink-0 flex items-center justify-center'>
-                      <div className='w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center text-gray-400 text-xs font-bold'>
-                        2
-                      </div>
-                    </div>
-                  ) : (
-                    <div className='w-5 h-5 shrink-0 flex items-center justify-center'>
-                      <div className='w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center text-gray-300 text-xs font-bold'>
-                        2
-                      </div>
-                    </div>
-                  )}
+                  ) : null}
                 </div>
 
-                {/* Email OTP Input - Inside the card when mobile is verified */}
+                {/* Email OTP Input - Only show when mobile is verified */}
                 {mobileVerified && !emailVerified && (
                   <div className='space-y-4'>
                     {requestEmailOtpMutation.isPending && (
@@ -341,7 +335,7 @@ export function VerificationStep({
                             Verifying...
                           </>
                         ) : (
-                          'Verify'
+                          'Verify email ID'
                         )}
                       </Button>
                     </div>
