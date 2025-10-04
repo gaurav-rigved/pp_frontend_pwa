@@ -52,6 +52,16 @@ import ExamplePage from '@/modules/admin/features/clients/pages/ExamplePage';
 import LoanDashboard from '@/modules/admin/features/loans/pages/LoanDashboard';
 import LoanApplicantListing from '@/modules/admin/features/loans/pages/LoanApplicantListing';
 import LoanApplicantDetail from '@/modules/admin/features/loans/pages/LoanApplicantDetail';
+import LoanLenders from '@/modules/admin/features/loans/pages/LoanLenders';
+import LoanPayouts from '@/modules/admin/features/loans/pages/LoanPayouts';
+import MFDashboard from '@/modules/admin/features/mutualFunds/pages/MFDashboard';
+import MFClients from '@/modules/admin/features/mutualFunds/pages/MFClients';
+import MFProposals from '@/modules/admin/features/mutualFunds/pages/MFProposals';
+import MFTransactions from '@/modules/admin/features/mutualFunds/pages/MFTransactions';
+import MFEarnings from '@/modules/admin/features/mutualFunds/pages/MFEarnings';
+import MFPayouts from '@/modules/admin/features/mutualFunds/pages/MFPayouts';
+import AllPartners from '@/modules/admin/features/partners/pages/AllPartners';
+import PartnerPerformance from '@/modules/admin/features/partners/pages/PartnerPerformance';
 import Unauthorized from '@/components/Unauthorized';
 
 export default function AppRoutes() {
@@ -326,9 +336,25 @@ export default function AppRoutes() {
       >
         <Route index element={<ExamplePage />} />
         <Route path='clients' element={<ExamplePage />} />
+
+        {/* Loans Routes */}
         <Route path='loans/dashboard' element={<LoanDashboard />} />
         <Route path='loans/applicants' element={<LoanApplicantListing />} />
         <Route path='loans/applicants/:id' element={<LoanApplicantDetail />} />
+        <Route path='loans/lenders' element={<LoanLenders />} />
+        <Route path='loans/payouts' element={<LoanPayouts />} />
+
+        {/* Mutual Funds Routes */}
+        <Route path='mutual-funds/dashboard' element={<MFDashboard />} />
+        <Route path='mutual-funds/clients' element={<MFClients />} />
+        <Route path='mutual-funds/proposals' element={<MFProposals />} />
+        <Route path='mutual-funds/transactions' element={<MFTransactions />} />
+        <Route path='mutual-funds/earnings' element={<MFEarnings />} />
+        <Route path='mutual-funds/payouts' element={<MFPayouts />} />
+
+        {/* Partners Routes */}
+        <Route path='partners' element={<AllPartners />} />
+        <Route path='partners/performance' element={<PartnerPerformance />} />
       </Route>
     </Routes>
   );

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/useToast';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
+import { adminAuthService } from '../services/adminAuth.service';
 
 interface AdminLoginData {
   email: string;
@@ -42,61 +43,58 @@ export function AdminLoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
 
     setIsLoading(true);
-    
+
     try {
-      // For demo purposes, we'll simulate admin login with the specified credentials
-      // In a real application, this would make an API call to verify admin credentials
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Check if credentials match the specified admin credentials
-      if (data.email === 'test@gmail.com' && data.password === 'qwerty@12') {
-        // Create a mock admin JWT token with admin privileges
-        const mockAdminToken = btoa(JSON.stringify({
-          email: 'test@gmail.com',
-          role: 'ADMIN',
-          isAdmin: true,
-          permissions: ['ADMIN'],
-          exp: Date.now() + (24 * 60 * 60 * 1000), // 24 hours
-        }));
-        
-        // Set the admin token in the auth store
-        setToken(mockAdminToken);
-        
-        toast.success("Admin login successful!", {
-          description: "Welcome to the EduFund admin portal.",
+      // Call the admin login API
+      const response = await adminAuthService.login(data.email, data.password);
+
+      if (response.success && response.data) {
+        // Set the access token in the auth store
+        setToken(response.data.accessToken);
+
+        // Store the refresh token in localStorage for token refresh
+        localStorage.setItem('admin_refresh_token', response.data.refreshToken);
+
+        toast.success('Admin login successful!', {
+          description: `Welcome back, ${response.data.user.fullName}!`,
         });
-        
-        // Redirect to admin dashboard
-        navigate('/admin');
+
+        // Redirect to admin loans dashboard
+        navigate('/admin/loans/dashboard');
       } else {
-        toast.error("Invalid credentials", {
-          description: "Please check your email and password.",
+        toast.error('Invalid credentials', {
+          description: response.message || 'Please check your email and password.',
         });
       }
     } catch (error) {
-      toast.error("Login failed", {
-        description: "Please try again later.",
+      // Handle error - extract message from ApiError
+      let errorMessage = 'Please try again later.';
+      if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = (error as { message: string }).message;
+      }
+
+      toast.error('Login failed', {
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleInputChange = (field: keyof AdminLoginData) => (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setData(prev => ({ ...prev, [field]: e.target.value }));
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }));
-    }
-  };
+  const handleInputChange =
+    (field: keyof AdminLoginData) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setData(prev => ({ ...prev, [field]: e.target.value }));
+      // Clear error when user starts typing
+      if (errors[field]) {
+        setErrors(prev => ({ ...prev, [field]: undefined }));
+      }
+    };
 
   return (
     <div className='w-full mx-auto px-3 sm:px-4'>
@@ -128,9 +126,7 @@ export function AdminLoginForm() {
                 className={errors.email ? 'border-red-500' : ''}
                 disabled={isLoading}
               />
-              {errors.email && (
-                <p className='text-sm text-red-500'>{errors.email}</p>
-              )}
+              {errors.email && <p className='text-sm text-red-500'>{errors.email}</p>}
             </div>
 
             {/* Password Field */}
@@ -147,23 +143,17 @@ export function AdminLoginForm() {
                 className={errors.password ? 'border-red-500' : ''}
                 disabled={isLoading}
               />
-              {errors.password && (
-                <p className='text-sm text-red-500'>{errors.password}</p>
-              )}
+              {errors.password && <p className='text-sm text-red-500'>{errors.password}</p>}
             </div>
 
             {/* Submit Button */}
-            <Button
-              type='submit'
-              className='w-full'
-              disabled={isLoading}
-            >
+            <Button type='submit' className='w-full' disabled={isLoading}>
               {isLoading ? 'Signing In...' : 'Sign In'}
             </Button>
           </form>
 
           {/* Signup Link */}
-          <div className='mt-4 text-center'>
+          {/* <div className='mt-4 text-center'>
             <p className='text-sm text-gray-600'>
               Don't have an admin account?{' '}
               <Link
@@ -173,16 +163,13 @@ export function AdminLoginForm() {
                 Sign up
               </Link>
             </p>
-          </div>
+          </div> */}
 
           {/* Partner Login Link */}
           <div className='mt-2 text-center'>
             <p className='text-sm text-gray-600'>
               Are you a partner?{' '}
-              <Link
-                to='/login'
-                className='text-blue-600 hover:text-blue-700 font-medium'
-              >
+              <Link to='/login' className='text-blue-600 hover:text-blue-700 font-medium'>
                 Partner Login
               </Link>
             </p>

@@ -14,10 +14,10 @@ export const useAuth = () => {
     },
     onSuccess: (response: ApiResponse<AuthTokenResponse>) => {
       if (response.success && response.data) {
-        const { user, accessToken } = response.data;
+        const { user, accessToken, refreshToken } = response.data;
 
-        // Set token in store
-        authStore.setToken(accessToken);
+        // Set tokens in store
+        authStore.setTokens(accessToken, refreshToken);
 
         // Set user data - map to match auth store structure
         authStore.setUser({
@@ -68,8 +68,8 @@ export const useAuth = () => {
     },
     onSuccess: response => {
       if (response.success && response.data) {
-        const { accessToken } = response.data;
-        authStore.setToken(accessToken);
+        const { accessToken, refreshToken } = response.data;
+        authStore.setTokens(accessToken, refreshToken);
       }
     },
     onError: () => {
@@ -83,12 +83,13 @@ export const useAuth = () => {
     // State
     user: authStore.user,
     token: authStore.token,
+    refreshToken: authStore.refreshToken,
     isAuthenticated: !!authStore.token && !!authStore.user,
 
     // Actions
     login: loginMutation.mutateAsync,
     logout: logoutMutation.mutateAsync,
-    refreshToken: refreshTokenMutation.mutateAsync,
+    refreshTokens: refreshTokenMutation.mutateAsync,
 
     // Mutation states
     isLoggingIn: loginMutation.isPending,
@@ -96,6 +97,7 @@ export const useAuth = () => {
 
     // Direct store actions (for use in components)
     setToken: authStore.setToken,
+    setTokens: authStore.setTokens,
     setUser: authStore.setUser,
   };
 };

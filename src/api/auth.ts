@@ -8,7 +8,13 @@ export const authApiEndpoints = {
   verifyEmail: '/auth/partner/verify-email',
   editPhone: '/auth/partner/edit-phone',
   editEmail: '/auth/partner/edit-email',
-  refresh: '/auth/partner/refresh-token',
+  refresh: '/auth/refresh',
   logout: '/auth/partner/logout',
   verifyToken: '/auth/partner/verify-token',
+  // Admin endpoints
+  adminLogin: '/auth/login',
+  adminRefresh: '/auth/refresh',
+  adminLogout: '/auth/logout',
+  adminChangePassword: '/auth/change-password',
+  adminProfile: '/admin/profile',
 };

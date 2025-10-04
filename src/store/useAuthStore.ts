@@ -5,9 +5,12 @@ import { clearBasicProfileDetails } from '@/utils/profileStorage';
 
 type JwtPayload = {
   sub?: string;
+  userId?: string;
   name?: string;
+  firstName?: string;
   email?: string;
   role?: string;
+  userType?: string;
   isAdmin?: boolean;
   permissions?: string[];
   [key: string]: unknown;
@@ -24,8 +27,10 @@ type User = {
 
 type AuthState = {
   token: string | null;
+  refreshToken: string | null;
   user: User;
   isAdmin: boolean;
+  setTokens: (accessToken: string | null, refreshToken?: string | null) => void;
   setToken: (token: string | null) => void;
   setUser: (user: User) => void;
   logout: () => void;
@@ -35,14 +40,15 @@ export const useAuthStore = create<AuthState>()(
   persist(
     set => ({
       token: null,
+      refreshToken: null,
       user: null,
       isAdmin: false,
-      setToken: token => {
+      setTokens: (accessToken, refreshTokenValue) => {
         let user: User = null;
         let isAdmin = false;
-        if (token) {
+        if (accessToken) {
           try {
-            const payload = jwtDecode<JwtPayload>(token);
+            const payload = jwtDecode<JwtPayload>(accessToken);
             user = {
               id: String(payload.sub ?? ''),
               name: typeof payload.name === 'string' ? payload.name : undefined,
@@ -51,10 +57,84 @@ export const useAuthStore = create<AuthState>()(
               isAdmin: Boolean(payload.isAdmin),
               permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
             };
-            isAdmin = Boolean(payload.isAdmin) || payload.role === 'ADMIN' || (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+            isAdmin =
+              Boolean(payload.isAdmin) ||
+              payload.role === 'ADMIN' ||
+              (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
           } catch {
             user = null;
             isAdmin = false;
+          }
+        }
+        set({
+          token: accessToken,
+          refreshToken: refreshTokenValue ?? null,
+          user,
+          isAdmin,
+        });
+      },
+      setToken: token => {
+        let user: User = null;
+        let isAdmin = false;
+        if (token) {
+          try {
+            // Try JWT decode first (for real JWT tokens)
+            const payload = jwtDecode<JwtPayload>(token);
+            user = {
+              id: String(payload.sub ?? payload.userId ?? ''),
+              name:
+                typeof payload.name === 'string'
+                  ? payload.name
+                  : typeof payload.firstName === 'string'
+                    ? payload.firstName
+                    : undefined,
+              email: typeof payload.email === 'string' ? payload.email : undefined,
+              role:
+                typeof payload.role === 'string'
+                  ? payload.role
+                  : typeof payload.userType === 'string'
+                    ? payload.userType
+                    : undefined,
+              isAdmin: Boolean(payload.isAdmin),
+              permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
+            };
+            // Check multiple fields for admin status
+            isAdmin =
+              Boolean(payload.isAdmin) ||
+              payload.role === 'ADMIN' ||
+              payload.userType === 'admin' ||
+              (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+          } catch {
+            // If JWT decode fails, try base64 decode (for mock admin tokens)
+            try {
+              const payload = JSON.parse(atob(token)) as JwtPayload;
+              user = {
+                id: String(payload.sub ?? payload.userId ?? ''),
+                name:
+                  typeof payload.name === 'string'
+                    ? payload.name
+                    : typeof payload.firstName === 'string'
+                      ? payload.firstName
+                      : undefined,
+                email: typeof payload.email === 'string' ? payload.email : undefined,
+                role:
+                  typeof payload.role === 'string'
+                    ? payload.role
+                    : typeof payload.userType === 'string'
+                      ? payload.userType
+                      : undefined,
+                isAdmin: Boolean(payload.isAdmin),
+                permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
+              };
+              isAdmin =
+                Boolean(payload.isAdmin) ||
+                payload.role === 'ADMIN' ||
+                payload.userType === 'admin' ||
+                (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+            } catch {
+              user = null;
+              isAdmin = false;
+            }
           }
         }
         set({ token, user, isAdmin });
@@ -62,7 +142,7 @@ export const useAuthStore = create<AuthState>()(
       setUser: user => set({ user }),
       logout: () => {
         clearBasicProfileDetails();
-        set({ token: null, user: null, isAdmin: false });
+        set({ token: null, refreshToken: null, user: null, isAdmin: false });
       },
     }),
     {
@@ -76,7 +156,7 @@ export const useAuthStore = create<AuthState>()(
             return null;
           }
         },
-        setItem: (name: string, value: any) => {
+        setItem: (name: string, value: unknown) => {
           try {
             localStorage.setItem(name, JSON.stringify(value));
           } catch {
@@ -91,29 +171,77 @@ export const useAuthStore = create<AuthState>()(
           }
         },
       },
-      partialize: (state: AuthState) => ({ token: state.token } as any),
+      partialize: (state: AuthState) => ({
+        token: state.token,
+        refreshToken: state.refreshToken,
+      }),
       onRehydrateStorage: () => state => {
         const token = state?.token ?? null;
+        const refreshToken = state?.refreshToken ?? null;
         let user: User = null;
         let isAdmin = false;
         if (token) {
           try {
+            // Try JWT decode first (for real JWT tokens)
             const payload = jwtDecode<JwtPayload>(token);
             user = {
-              id: String(payload.sub ?? ''),
-              name: typeof payload.name === 'string' ? payload.name : undefined,
+              id: String(payload.sub ?? payload.userId ?? ''),
+              name:
+                typeof payload.name === 'string'
+                  ? payload.name
+                  : typeof payload.firstName === 'string'
+                    ? payload.firstName
+                    : undefined,
               email: typeof payload.email === 'string' ? payload.email : undefined,
-              role: typeof payload.role === 'string' ? payload.role : undefined,
+              role:
+                typeof payload.role === 'string'
+                  ? payload.role
+                  : typeof payload.userType === 'string'
+                    ? payload.userType
+                    : undefined,
               isAdmin: Boolean(payload.isAdmin),
               permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
             };
-            isAdmin = Boolean(payload.isAdmin) || payload.role === 'ADMIN' || (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+            // Check multiple fields for admin status
+            isAdmin =
+              Boolean(payload.isAdmin) ||
+              payload.role === 'ADMIN' ||
+              payload.userType === 'admin' ||
+              (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
           } catch {
-            user = null;
-            isAdmin = false;
+            // If JWT decode fails, try base64 decode (for mock admin tokens)
+            try {
+              const payload = JSON.parse(atob(token)) as JwtPayload;
+              user = {
+                id: String(payload.sub ?? payload.userId ?? ''),
+                name:
+                  typeof payload.name === 'string'
+                    ? payload.name
+                    : typeof payload.firstName === 'string'
+                      ? payload.firstName
+                      : undefined,
+                email: typeof payload.email === 'string' ? payload.email : undefined,
+                role:
+                  typeof payload.role === 'string'
+                    ? payload.role
+                    : typeof payload.userType === 'string'
+                      ? payload.userType
+                      : undefined,
+                isAdmin: Boolean(payload.isAdmin),
+                permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
+              };
+              isAdmin =
+                Boolean(payload.isAdmin) ||
+                payload.role === 'ADMIN' ||
+                payload.userType === 'admin' ||
+                (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+            } catch {
+              user = null;
+              isAdmin = false;
+            }
           }
         }
-        useAuthStore.setState({ user, isAdmin });
+        useAuthStore.setState({ user, isAdmin, refreshToken });
       },
     }
   )
