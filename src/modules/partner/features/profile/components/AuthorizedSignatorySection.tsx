@@ -13,7 +13,7 @@ export function AuthorizedSignatorySection({
 }: AuthorizedSignatorySectionProps) {
   if (isLoading) {
     return (
-      <SectionShell title='Authorised signatory details' defaultOpen>
+      <SectionShell title='Authorised signatory details' defaultOpen={false}>
         <div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           <div className='h-4 bg-gray-200 rounded animate-pulse' />
           <div className='h-4 bg-gray-200 rounded animate-pulse' />
@@ -30,7 +30,7 @@ export function AuthorizedSignatorySection({
 
   if (!hasAuthorizedSignatory) {
     return (
-      <SectionShell title='Authorised signatory details' defaultOpen>
+      <SectionShell title='Authorised signatory details' defaultOpen={false}>
         <div className='text-center py-4'>
           <p className='text-[var(--ef-muted)]'>
             No authorized signatory details available. This section is typically used for business
@@ -45,16 +45,16 @@ export function AuthorizedSignatorySection({
   const { authorizedSignatory } = partner.profile.basicDetails;
 
   return (
-    <SectionShell title='Authorised signatory details' defaultOpen>
+    <SectionShell title='Authorised signatory details' defaultOpen={false}>
       <div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
         <div className='text-sm'>
-          <DetailRow label='Name:' value={authorizedSignatory.name || 'Not provided'} />
+          <DetailRow label='Name:' value={authorizedSignatory?.name || 'Not provided'} />
         </div>
         <div className='text-sm'>
-          <DetailRow label='Mobile number:' value={authorizedSignatory.mobile || 'Not provided'} />
+          <DetailRow label='Mobile number:' value={authorizedSignatory?.mobile || 'Not provided'} />
         </div>
         <div className='text-sm sm:col-span-2'>
-          <DetailRow label='Email ID:' value={authorizedSignatory.email || 'Not provided'} />
+          <DetailRow label='Email ID:' value={authorizedSignatory?.email || 'Not provided'} />
         </div>
       </div>
     </SectionShell>

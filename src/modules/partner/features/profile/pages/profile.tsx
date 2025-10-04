@@ -6,6 +6,7 @@ import { RmDetailsSection } from '../components/RmDetailsSection';
 import { ProductsSection } from '../components/ProductsSection';
 import { AgreementsSection } from '../components/AgreementsSection';
 import { ArnDetailsSection } from '../components/ArnDetailsSection';
+import { KartaDetailsSection } from '../components/KartaDetailsSection';
 import { AuthorizedSignatorySection } from '../components/AuthorizedSignatorySection';
 import { useProfile } from '../hooks/useProfile';
 
@@ -36,6 +37,50 @@ export default function ProfilePage() {
   }
 
   const partner = profileData?.partner;
+  const partnerType = partner?.partnerType; // "Individual", "Corporate", "HUF"
+
+  // Function to render sections based on partner type
+  const renderSections = () => {
+    const commonSections = [
+      <BasicDetailsSection key='basic' partner={partner} isLoading={isLoading} />,
+    ];
+
+    const endSections = [
+      <ArnDetailsSection key='arn' partner={partner} isLoading={isLoading} />,
+      <BankDetailsSection key='bank' partner={partner} isLoading={isLoading} />,
+      <RmDetailsSection key='rm' partner={partner} isLoading={isLoading} />,
+      <ProductsSection key='products' partner={partner} isLoading={isLoading} />,
+      <AgreementsSection key='agreements' partner={partner} isLoading={isLoading} />,
+    ];
+
+    let middleSections = [];
+
+    switch (partnerType) {
+      case 'Individual':
+        middleSections = [
+          <NomineeDetailsSection key='nominee' partner={partner} isLoading={isLoading} />,
+        ];
+        break;
+      case 'Corporate':
+        middleSections = [
+          <AuthorizedSignatorySection key='signatory' partner={partner} isLoading={isLoading} />,
+        ];
+        break;
+      case 'HUF':
+        middleSections = [
+          <KartaDetailsSection key='karta' partner={partner} isLoading={isLoading} />,
+        ];
+        break;
+      default:
+        // Default to Individual if partnerType is not recognized
+        middleSections = [
+          <NomineeDetailsSection key='nominee' partner={partner} isLoading={isLoading} />,
+        ];
+        break;
+    }
+
+    return [...commonSections, ...middleSections, ...endSections];
+  };
 
   return (
     <main className='min-h-dvh bg-[var(--ef-bg)] text-[var(--ef-text)]'>
@@ -46,17 +91,7 @@ export default function ProfilePage() {
 
         <SummaryCard partner={partner} isLoading={isLoading} />
 
-        <div className='mt-4 space-y-4'>
-          <BasicDetailsSection partner={partner} isLoading={isLoading} />
-          <AuthorizedSignatorySection partner={partner} isLoading={isLoading} />
-          <ArnDetailsSection partner={partner} isLoading={isLoading} />
-          <BankDetailsSection partner={partner} isLoading={isLoading} />
-
-          <NomineeDetailsSection />
-          <RmDetailsSection partner={partner} isLoading={isLoading} />
-          <ProductsSection partner={partner} isLoading={isLoading} />
-          <AgreementsSection partner={partner} isLoading={isLoading} />
-        </div>
+        <div className='mt-4 space-y-4'>{renderSections()}</div>
       </div>
     </main>
   );

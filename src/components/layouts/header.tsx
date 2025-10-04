@@ -6,6 +6,8 @@ import { HamburgerMenu } from '@/components/ui/hamburger-menu';
 import logo from '@/assets/logo.png';
 import { getBasicProfileDetails } from '@/utils/profileStorage';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useProfile } from '@/modules/partner/features/profile/hooks/useProfile';
+import { Partner } from '@/modules/partner/features/profile/types/profile';
 import { useState, useEffect } from 'react';
 
 export default function Header() {
@@ -31,6 +33,7 @@ export default function Header() {
 
 function UserMenu() {
   const { logout } = useAuthStore();
+  const { data: profileData } = useProfile();
   const [profileDetails, setProfileDetails] = useState(getBasicProfileDetails());
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -74,10 +77,33 @@ function UserMenu() {
     window.location.href = '/profile';
   };
 
-  // Use stored profile details or fallback
-  const displayName = profileDetails?.fullName || (isAdmin ? 'Admin' : 'Partner');
-  const displayType = isAdmin ? 'Administrator' : profileDetails?.partnerType || 'Individual';
-  const initials = profileDetails?.initials || (isAdmin ? 'A' : 'P');
+  // Helper function to generate initials from name
+  const generateInitials = (partner: Partner | null | undefined) => {
+    if (partner?.fullName) {
+      return partner.fullName
+        .split(' ')
+        .map((name: string) => name.charAt(0))
+        .join('')
+        .toUpperCase()
+        .substring(0, 2);
+    }
+    if (partner?.personalDetails?.firstName) {
+      const firstName = partner.personalDetails.firstName.charAt(0);
+      const lastName = partner.personalDetails?.lastName?.charAt(0) || '';
+      return (firstName + lastName).toUpperCase();
+    }
+    return null;
+  };
+
+  // Use live profile data first, then stored profile details, or fallback
+  const livePartner = profileData?.partner;
+  const displayName =
+    livePartner?.fullName || profileDetails?.fullName || (isAdmin ? 'Admin' : 'Partner');
+  const displayType = isAdmin
+    ? 'Administrator'
+    : livePartner?.partnerType || profileDetails?.partnerType || 'Individual';
+  const initials =
+    generateInitials(livePartner) || profileDetails?.initials || (isAdmin ? 'A' : 'P');
 
   return (
     <DropdownMenu.Root>
