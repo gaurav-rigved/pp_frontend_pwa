@@ -37,7 +37,7 @@ export default function LoginForm() {
       >
         <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 pt-16'>
           <div className='text-center mb-6'>
-            <img src={LogoSvg} alt='EduFund' className='h-8 mx-auto' />
+            <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>
 
           {/* Card width tuned to reference (≈530px) */}

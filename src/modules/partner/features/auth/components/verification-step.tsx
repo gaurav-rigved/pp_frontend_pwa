@@ -113,8 +113,8 @@ export function VerificationStep({
   return (
     <div className='w-full mx-auto px-3 sm:px-4'>
       {/* Logo */}
-      <div className='text-center mb-4 sm:mb-6'>
-        <img src={LogoSvg} alt='EduFund' className='h-6 sm:h-8 mx-auto' />
+      <div className='text-center  mb-4 sm:mb-6'>
+        <img src={LogoSvg} alt='EduFund' className='h-6 sm:h-6 mx-auto' />
       </div>
 
       <Card className='w-full max-w-[530px] mx-auto bg-white shadow-sm border border-[#E7EBFB] rounded-2xl'>

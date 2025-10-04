@@ -148,11 +148,11 @@ export function RegistrationForm() {
         <div className='w-full max-w-[520px] mx-auto px-3 sm:px-4 py-8'>
           {/* Logo */}
           <div className='text-center mb-6'>
-            <img src={LogoSvg} alt='EduFund' className='h-8 mx-auto' />
+            <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>
 
           <Card className='bg-white/95 backdrop-blur-sm shadow-xl border-0'>
-            <CardHeader className='pb-4'>
+            <CardHeader className='pb-0'>
               <CardTitle className='text-2xl font-semibold'>Let's get started</CardTitle>
               <CardDescription className='text-gray-600'>
                 Grow with confidence, partner with EduFund.
