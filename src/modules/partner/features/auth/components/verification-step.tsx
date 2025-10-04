@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Check, Loader2, Smartphone, Mail, X, Pencil } from 'lucide-react';
+import { Loader2, Mail, X, Check, Smartphone, Edit3 } from 'lucide-react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { EditPhoneModal } from './EditPhoneModal';
-import { EditEmailModal } from './EditEmailModal';
+import { UpdateDialog } from './UpdateDialog';
 import LogoSvg from '@/assets/logo/logo.svg';
 
 interface VerificationStepProps {
@@ -16,28 +15,12 @@ interface VerificationStepProps {
   setEmailOtp: (otp: string) => void;
   mobileVerified: boolean;
   emailVerified: boolean;
-  mobileOtpCooldown?: number;
-  emailOtpCooldown?: number;
+  isVerifying: boolean;
+  isMobileVerifying: boolean;
   onRequestMobileOtp: () => void;
   onVerifyMobile: () => void;
   onRequestEmailOtp: () => void;
   onVerifyEmail: () => void;
-  onEditPhone?: (newPhone: string) => void;
-  onEditEmail?: (newEmail: string) => void;
-  showEditPhoneModal?: boolean;
-  showEditEmailModal?: boolean;
-  openEditPhoneModal?: () => void;
-  closeEditPhoneModal?: () => void;
-  openEditEmailModal?: () => void;
-  closeEditEmailModal?: () => void;
-  editPhoneMutation?: {
-    isPending: boolean;
-    error: unknown;
-  };
-  editEmailMutation?: {
-    isPending: boolean;
-    error: unknown;
-  };
   requestMobileOtpMutation: {
     isPending: boolean;
     error: unknown;
@@ -54,18 +37,6 @@ interface VerificationStepProps {
     isPending: boolean;
     error: unknown;
   };
-  apiErrors?: {
-    registration?: string;
-    mobileRegistration?: string;
-    emailRegistration?: string;
-    mobileOtp?: string;
-    emailOtp?: string;
-    mobileVerification?: string;
-    emailVerification?: string;
-    editPhone?: string;
-    editEmail?: string;
-  };
-  clearApiError?: (field: keyof NonNullable<VerificationStepProps['apiErrors']>) => void;
 }
 
 export function VerificationStep({
@@ -77,59 +48,34 @@ export function VerificationStep({
   setEmailOtp,
   mobileVerified,
   emailVerified,
-  mobileOtpCooldown = 0,
-  emailOtpCooldown = 0,
+  isVerifying,
+  isMobileVerifying,
   onRequestMobileOtp,
   onVerifyMobile,
   onRequestEmailOtp,
   onVerifyEmail,
-  onEditPhone,
-  onEditEmail,
-  showEditPhoneModal = false,
-  showEditEmailModal = false,
-  openEditPhoneModal,
-  closeEditPhoneModal,
-  openEditEmailModal,
-  closeEditEmailModal,
-  editPhoneMutation,
-  editEmailMutation,
   requestMobileOtpMutation,
   verifyMobileOtpMutation,
   requestEmailOtpMutation,
   verifyEmailOtpMutation,
-  apiErrors,
-  clearApiError,
 }: VerificationStepProps) {
   const [mobileVerificationFailed, setMobileVerificationFailed] = useState(false);
   const [emailVerificationFailed, setEmailVerificationFailed] = useState(false);
-
-  // Debug apiErrors
-  useEffect(() => {
-    if (apiErrors) {
-      // Console logs removed for production
-    }
-  }, [apiErrors]);
+  const [isMobileDialogOpen, setIsMobileDialogOpen] = useState(false);
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 
   // Reset failure states when OTP changes
   useEffect(() => {
     if (mobileOtp.length > 0) {
       setMobileVerificationFailed(false);
-      // Only clear mobile verification errors when user starts typing, not on every change
-      if (mobileOtp.length === 1) {
-        clearApiError?.('mobileVerification');
-      }
     }
-  }, [mobileOtp, clearApiError]);
+  }, [mobileOtp]);
 
   useEffect(() => {
     if (emailOtp.length > 0) {
       setEmailVerificationFailed(false);
-      // Only clear email verification errors when user starts typing, not on every change
-      if (emailOtp.length === 1) {
-        clearApiError?.('emailVerification');
-      }
     }
-  }, [emailOtp, clearApiError]);
+  }, [emailOtp]);
 
   // Track verification failures
   useEffect(() => {
@@ -159,16 +105,16 @@ export function VerificationStep({
     onVerifyEmail();
   };
 
-  // Format mobile for display (no masking)
-  // const maskedMobile = userMobile.replace(/(\+91\d{3})\d{4}(\d{3})/, '$1****$2');
-  // Format email for display (no masking)
-  // const maskedEmail = userEmail.replace(/(.{2}).*(@.*)/, '$1***$2');
+  // Format mobile for display (mask middle digits)
+  const maskedMobile = userMobile.replace(/(\+91\d{3})\d{4}(\d{3})/, '$1****$2');
+  // Format email for display (mask username)
+  const maskedEmail = userEmail.replace(/(.{2}).*(@.*)/, '$1***$2');
 
   return (
     <div className='w-full mx-auto px-3 sm:px-4'>
       {/* Logo */}
       <div className='text-center mb-4 sm:mb-6'>
-        <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
+        <img src={LogoSvg} alt='EduFund' className='h-6 sm:h-8 mx-auto' />
       </div>
 
       <Card className='w-full max-w-[530px] mx-auto bg-white shadow-sm border border-[#E7EBFB] rounded-2xl'>
@@ -197,20 +143,17 @@ export function VerificationStep({
                       </p>
                       <p className='text-xs text-gray-500'>
                         {mobileVerified ? (
-                          <span className=' font-medium'>Mobile number successfully verified</span>
+                          'Mobile number successfully verified'
                         ) : (
                           <>
                             Please enter OTP sent to{' '}
-                            <span className='text-blue-600 font-medium inline-flex items-center gap-1'>
-                              {userMobile}
-                              <button
-                                onClick={() => openEditPhoneModal?.()}
-                                className='inline-flex items-center justify-center w-3 h-3 text-blue-600 hover:text-blue-700 transition-colors cursor-pointer'
-                                title='Edit phone number'
-                              >
-                                <Pencil className='w-3 h-3 fill-current' />
-                              </button>
-                            </span>
+                            <span className='text-blue-600 font-medium'>{maskedMobile}</span>
+                            <button
+                              onClick={() => setIsMobileDialogOpen(true)}
+                              className='ml-1 inline-flex items-center justify-center w-4 h-4 text-blue-600 hover:text-blue-700'
+                            >
+                              <Edit3 className='w-3 h-3' />
+                            </button>
                           </>
                         )}
                       </p>
@@ -222,7 +165,7 @@ export function VerificationStep({
                     </div>
                   ) : mobileVerificationFailed ? (
                     <X className='w-5 h-5 text-red-600 shrink-0' />
-                  ) : verifyMobileOtpMutation.isPending ? (
+                  ) : isMobileVerifying ? (
                     <Loader2 className='w-5 h-5 text-pink-500 shrink-0 animate-spin' />
                   ) : null}
                 </div>
@@ -239,16 +182,8 @@ export function VerificationStep({
                       <InputOTP
                         maxLength={6}
                         value={mobileOtp}
-                        onChange={val => {
-                          setMobileOtp(val.replace(/\D/g, '').slice(0, 6));
-                          // Clear failure state when user starts typing
-                          if (mobileVerificationFailed && val.length > 0) {
-                            setMobileVerificationFailed(false);
-                          }
-                        }}
-                        disabled={
-                          verifyMobileOtpMutation.isPending || requestMobileOtpMutation.isPending
-                        }
+                        onChange={val => setMobileOtp(val.replace(/\D/g, '').slice(0, 6))}
+                        disabled={isMobileVerifying || requestMobileOtpMutation.isPending}
                       >
                         <InputOTPGroup className='gap-1 sm:gap-6 max-[360px]:gap-0.5'>
                           <InputOTPSlot
@@ -278,18 +213,14 @@ export function VerificationStep({
                         </InputOTPGroup>
                       </InputOTP>
                     </div>
-                    <div className='flex justify-end items-center'>
+                    <div className='flex justify-end'>
                       <Button
                         variant='link'
                         onClick={onRequestMobileOtp}
-                        disabled={requestMobileOtpMutation.isPending || mobileOtpCooldown > 0}
+                        disabled={requestMobileOtpMutation.isPending}
                         className='text-xs text-blue-600 p-0 h-auto'
                       >
-                        {requestMobileOtpMutation.isPending
-                          ? 'Sending...'
-                          : mobileOtpCooldown > 0
-                            ? `Resend OTP (${mobileOtpCooldown}s)`
-                            : 'Resend OTP'}
+                        {requestMobileOtpMutation.isPending ? 'Sending...' : 'Resend OTP'}
                       </Button>
                     </div>
                     <div className='flex justify-center'>
@@ -297,13 +228,13 @@ export function VerificationStep({
                         onClick={handleVerifyMobile}
                         disabled={
                           mobileOtp.length !== 6 ||
-                          verifyMobileOtpMutation.isPending ||
+                          isMobileVerifying ||
                           requestMobileOtpMutation.isPending
                         }
-                        className='w-full h-11 sm:h-12 bg-blue-700 hover:bg-blue-700 text-white text-sm font-medium border border-gray-200 disabled:bg-blue-200 disabled:text-gray-400 disabled:border-gray-200'
+                        className='w-full h-11 sm:h-12 bg-blue-700 text-white text-sm font-medium border border-gray-200 disabled:bg-blue-200 disabled:text-gray-400 disabled:border-gray-200'
                         variant='outline'
                       >
-                        {verifyMobileOtpMutation.isPending ? (
+                        {isMobileVerifying ? (
                           <>
                             <Loader2 className='w-4 h-4 mr-2 animate-spin' />
                             Verifying...
@@ -313,15 +244,6 @@ export function VerificationStep({
                         )}
                       </Button>
                     </div>
-                    {/* Mobile Verification API Errors */}
-                    {apiErrors?.mobileOtp && (
-                      <p className='text-xs text-red-600 text-center'>{apiErrors.mobileOtp}</p>
-                    )}
-                    {apiErrors?.mobileVerification && (
-                      <p className='text-xs text-red-600 text-center'>
-                        {apiErrors.mobileVerification}
-                      </p>
-                    )}
                   </div>
                 )}
               </div>
@@ -339,19 +261,18 @@ export function VerificationStep({
                       <p className='text-sm font-medium text-gray-900 mb-1'>
                         Complete email ID verification
                       </p>
-                      <p className='text-xs text-gray-500'>
-                        Please enter OTP sent to{' '}
-                        <span className='text-blue-600 font-medium inline-flex items-center gap-1'>
-                          {userEmail}
+                      {mobileVerified && (
+                        <p className='text-xs text-gray-500'>
+                          Please enter OTP sent to{' '}
+                          <span className='text-blue-600 font-medium'>{maskedEmail}</span>
                           <button
-                            onClick={() => openEditEmailModal?.()}
-                            className='inline-flex items-center justify-center w-3 h-3 text-blue-600 hover:text-blue-700 transition-colors cursor-pointer'
-                            title='Edit email'
+                            onClick={() => setIsEmailDialogOpen(true)}
+                            className='ml-1 inline-flex items-center justify-center w-4 h-4 text-blue-600 hover:text-blue-700'
                           >
-                            <Pencil className='w-3 h-3 fill-current' />
+                            <Edit3 className='w-3 h-3' />
                           </button>
-                        </span>
-                      </p>
+                        </p>
+                      )}
                     </div>
                   </div>
                   {emailVerified ? (
@@ -360,12 +281,12 @@ export function VerificationStep({
                     </div>
                   ) : emailVerificationFailed ? (
                     <X className='w-5 h-5 text-red-600 shrink-0' />
-                  ) : verifyEmailOtpMutation.isPending ? (
+                  ) : isVerifying ? (
                     <Loader2 className='w-5 h-5 text-blue-500 shrink-0 animate-spin' />
                   ) : null}
                 </div>
 
-                {/* Email OTP Input - Inside the card when mobile is verified */}
+                {/* Email OTP Input - Only show when mobile is verified */}
                 {mobileVerified && !emailVerified && (
                   <div className='space-y-4'>
                     {requestEmailOtpMutation.isPending && (
@@ -377,16 +298,8 @@ export function VerificationStep({
                       <InputOTP
                         maxLength={6}
                         value={emailOtp}
-                        onChange={val => {
-                          setEmailOtp(val.replace(/\D/g, '').slice(0, 6));
-                          // Clear failure state when user starts typing
-                          if (emailVerificationFailed && val.length > 0) {
-                            setEmailVerificationFailed(false);
-                          }
-                        }}
-                        disabled={
-                          verifyEmailOtpMutation.isPending || requestEmailOtpMutation.isPending
-                        }
+                        onChange={val => setEmailOtp(val.replace(/\D/g, '').slice(0, 6))}
+                        disabled={isVerifying || requestEmailOtpMutation.isPending}
                       >
                         <InputOTPGroup className='gap-1 sm:gap-6 max-[360px]:gap-0.5'>
                           <InputOTPSlot
@@ -416,50 +329,35 @@ export function VerificationStep({
                         </InputOTPGroup>
                       </InputOTP>
                     </div>
-                    <div className='flex justify-end items-center'>
+                    <div className='flex justify-end'>
                       <Button
                         variant='link'
                         onClick={onRequestEmailOtp}
-                        disabled={requestEmailOtpMutation.isPending || emailOtpCooldown > 0}
+                        disabled={requestEmailOtpMutation.isPending}
                         className='text-xs text-blue-600 p-0 h-auto'
                       >
-                        {requestEmailOtpMutation.isPending
-                          ? 'Sending...'
-                          : emailOtpCooldown > 0
-                            ? `Resend OTP (${emailOtpCooldown}s)`
-                            : 'Resend OTP'}
+                        {requestEmailOtpMutation.isPending ? 'Sending...' : 'Resend OTP'}
                       </Button>
                     </div>
                     <div className='flex justify-center'>
                       <Button
                         onClick={handleVerifyEmail}
                         disabled={
-                          emailOtp.length !== 6 ||
-                          verifyEmailOtpMutation.isPending ||
-                          requestEmailOtpMutation.isPending
+                          emailOtp.length !== 6 || isVerifying || requestEmailOtpMutation.isPending
                         }
                         className='w-full h-11 sm:h-12 bg-blue-700 hover:bg-blue-700 text-white text-sm font-medium border border-gray-200 disabled:bg-blue-200 disabled:text-gray-400 disabled:border-gray-200'
                         variant='outline'
                       >
-                        {verifyEmailOtpMutation.isPending ? (
+                        {isVerifying ? (
                           <>
                             <Loader2 className='w-4 h-4 mr-2 animate-spin' />
                             Verifying...
                           </>
                         ) : (
-                          'Verify'
+                          'Verify email ID'
                         )}
                       </Button>
                     </div>
-                    {/* Email Verification API Errors */}
-                    {apiErrors?.emailOtp && (
-                      <p className='text-xs text-red-600 text-center'>{apiErrors.emailOtp}</p>
-                    )}
-                    {apiErrors?.emailVerification && (
-                      <p className='text-xs text-red-600 text-center'>
-                        {apiErrors.emailVerification}
-                      </p>
-                    )}
                   </div>
                 )}
               </div>
@@ -478,32 +376,25 @@ export function VerificationStep({
         </CardContent>
       </Card>
 
-      {/* Edit Phone Modal */}
-      <EditPhoneModal
-        isOpen={showEditPhoneModal}
-        onClose={() => closeEditPhoneModal?.()}
-        onSubmit={newPhone => {
-          if (onEditPhone) {
-            onEditPhone(newPhone);
-            // Don't close modal immediately - let the mutation handle success/error
-          }
+      {/* Update Dialogs */}
+      <UpdateDialog
+        isOpen={isMobileDialogOpen}
+        onClose={() => setIsMobileDialogOpen(false)}
+        type='mobile'
+        onUpdate={(newValue: string) => {
+          // Handle mobile number update logic here
+          console.log('Updating mobile to:', newValue);
         }}
-        currentPhone={userMobile}
-        isLoading={editPhoneMutation?.isPending}
       />
 
-      {/* Edit Email Modal */}
-      <EditEmailModal
-        isOpen={showEditEmailModal}
-        onClose={() => closeEditEmailModal?.()}
-        onSubmit={newEmail => {
-          if (onEditEmail) {
-            onEditEmail(newEmail);
-            // Don't close modal immediately - let the mutation handle success/error
-          }
+      <UpdateDialog
+        isOpen={isEmailDialogOpen}
+        onClose={() => setIsEmailDialogOpen(false)}
+        type='email'
+        onUpdate={(newValue: string) => {
+          // Handle email update logic here
+          console.log('Updating email to:', newValue);
         }}
-        currentEmail={userEmail}
-        isLoading={editEmailMutation?.isPending}
       />
     </div>
   );
