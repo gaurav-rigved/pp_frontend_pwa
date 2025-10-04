@@ -10,6 +10,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { type SignUpFormData } from '../types/signup';
 import { Link } from 'react-router-dom';
 import { VerificationStep } from './verification-step';
+import { EditOptionsStep } from './EditOptionsStep';
+import { ExistingUserModal } from './ExistingUserModal';
 import { useSignup } from '../hooks/useSignup';
 import {
   trimAndNormalizeMobile,
@@ -22,6 +24,8 @@ export function RegistrationForm() {
     formData,
     setFormData,
     errors,
+    apiErrors,
+    clearApiError,
     validateField,
     validateAll,
     mobileOtp,
@@ -30,18 +34,36 @@ export function RegistrationForm() {
     setEmailOtp,
     mobileVerified,
     emailVerified,
-    isVerifying,
-    isMobileVerifying,
     showVerification,
+    showEditOptions,
+    conflictData,
+    editableEmail,
+    setEditableEmail,
+    mobileOtpCooldown,
+    emailOtpCooldown,
+    showEditPhoneModal,
+    showEditEmailModal,
+    showExistingUserModal,
+    openEditPhoneModal,
+    closeEditPhoneModal,
+    openEditEmailModal,
+    closeEditEmailModal,
+    closeExistingUserModal,
+    handleConfirmLogin,
     handleSignup,
     handleRequestMobileOtp,
     handleVerifyMobile,
     handleRequestEmailOtp,
     handleVerifyEmail,
+    handleEditEmail,
+    handleEditPhone,
+    handleContinueWithExisting,
     requestMobileOtpMutation,
     verifyMobileOtpMutation,
     requestEmailOtpMutation,
     verifyEmailOtpMutation,
+    editEmailMutation,
+    editPhoneMutation,
   } = useSignup();
 
   const [summaryVisible, setSummaryVisible] = useState(false);
@@ -51,6 +73,13 @@ export function RegistrationForm() {
       ...prev,
       [field]: value,
     }));
+
+    // Clear API errors when user changes the input that was causing the error
+    if (field === 'emailId') {
+      clearApiError('emailRegistration');
+    } else if (field === 'mobileNumber') {
+      clearApiError('mobileRegistration');
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -64,6 +93,26 @@ export function RegistrationForm() {
     // Don't set showVerification here - let the success callback handle it
   };
 
+  // Show edit options step for conflict resolution
+  if (showEditOptions && conflictData) {
+    return (
+      <EditOptionsStep
+        conflictData={conflictData}
+        currentEmail={formData.emailId}
+        currentMobile={`+91${formData.mobileNumber}`}
+        editableEmail={editableEmail}
+        setEditableEmail={setEditableEmail}
+        onEditEmail={handleEditEmail}
+        onContinueWithExisting={handleContinueWithExisting}
+        onBackToRegistration={() => {
+          // Reset conflict state and go back to registration
+          window.location.reload(); // Simple way to reset state
+        }}
+        editEmailMutation={editEmailMutation}
+      />
+    );
+  }
+
   // Show verification step after successful registration
   if (showVerification) {
     return (
@@ -76,16 +125,28 @@ export function RegistrationForm() {
         setEmailOtp={setEmailOtp}
         mobileVerified={mobileVerified}
         emailVerified={emailVerified}
-        isVerifying={isVerifying}
-        isMobileVerifying={isMobileVerifying}
+        mobileOtpCooldown={mobileOtpCooldown}
+        emailOtpCooldown={emailOtpCooldown}
         onRequestMobileOtp={handleRequestMobileOtp}
         onVerifyMobile={handleVerifyMobile}
         onRequestEmailOtp={handleRequestEmailOtp}
         onVerifyEmail={handleVerifyEmail}
+        onEditPhone={handleEditPhone}
+        onEditEmail={handleEditEmail}
+        showEditPhoneModal={showEditPhoneModal}
+        showEditEmailModal={showEditEmailModal}
+        openEditPhoneModal={openEditPhoneModal}
+        closeEditPhoneModal={closeEditPhoneModal}
+        openEditEmailModal={openEditEmailModal}
+        closeEditEmailModal={closeEditEmailModal}
+        editPhoneMutation={editPhoneMutation}
+        editEmailMutation={editEmailMutation}
         requestMobileOtpMutation={requestMobileOtpMutation}
         verifyMobileOtpMutation={verifyMobileOtpMutation}
         requestEmailOtpMutation={requestEmailOtpMutation}
         verifyEmailOtpMutation={verifyEmailOtpMutation}
+        apiErrors={apiErrors}
+        clearApiError={clearApiError}
       />
     );
   }
@@ -216,6 +277,9 @@ export function RegistrationForm() {
                   {errors.mobileNumber}
                 </p>
               )}
+              {apiErrors.mobileRegistration && (
+                <p className='text-xs text-red-600'>{apiErrors.mobileRegistration}</p>
+              )}
             </div>
 
             {/* Email ID */}
@@ -248,6 +312,12 @@ export function RegistrationForm() {
                 <p id='emailId-error' className='text-xs text-red-600'>
                   {errors.emailId}
                 </p>
+              )}
+              {apiErrors.emailRegistration && (
+                <p className='text-xs text-red-600'>{apiErrors.emailRegistration}</p>
+              )}
+              {apiErrors.registration && (
+                <p className='text-xs text-red-600'>{apiErrors.registration}</p>
               )}
             </div>
 
@@ -322,6 +392,13 @@ export function RegistrationForm() {
           </form>
         </CardContent>
       </Card>
+
+      {/* Existing User Modal */}
+      <ExistingUserModal
+        isOpen={showExistingUserModal}
+        onClose={closeExistingUserModal}
+        onConfirmLogin={handleConfirmLogin}
+      />
     </div>
   );
 }
