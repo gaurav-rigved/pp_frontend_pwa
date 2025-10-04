@@ -199,10 +199,10 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/mutual-fund')}
-                      isActive={false}
+                      isActive={isSubMenuActive('/mutual-fund')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
-                        isActive('/mutual-fund') &&
+                        isSubMenuActive('/mutual-fund') &&
                           '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
@@ -313,7 +313,7 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/edu-loan')}
-                      isActive={false}
+                      isActive={isActive('/edu-loan')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         isActive('/edu-loan') &&
