@@ -483,12 +483,14 @@ export function AdminAppSidebar({ children }: AdminAppSidebarProps) {
       </div>
 
       <UISidebar collapsible='icon' className='border-r border-gray-200 w-60'>
-        <div className='bg-gray-50 pt-20 pb-2.5'>
-          <AdminSidebarMenuContent />
+        <div className='flex flex-col h-full bg-gray-50 pt-20'>
+          <div className='flex-1 overflow-y-auto scrollbar-hide pb-2'>
+            <AdminSidebarMenuContent />
+          </div>
+          <SidebarFooter className='border-t border-gray-200 bg-gray-50'>
+            <div className='p-4 text-sm text-[#9ea0a6] font-medium'>Admin Portal v1.0</div>
+          </SidebarFooter>
         </div>
-        <SidebarFooter>
-          <div className='p-4 text-sm text-[#9ea0a6] font-medium'>Admin Portal v1.0</div>
-        </SidebarFooter>
         <SidebarRail />
       </UISidebar>
       <SidebarInset className='pt-[75px]'>

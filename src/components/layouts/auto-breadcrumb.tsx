@@ -183,15 +183,13 @@ export default function AutoBreadcrumb() {
 
     // Special handling for admin routes
     if (pathname.startsWith('/admin')) {
-      // Always start with Admin
-      paths.push({ href: '/admin', label: 'Admin' });
-
       // If it's the main admin route, show as Home only
       if (pathname === '/admin') {
+        paths.push({ href: '/admin', label: 'Home' });
         return paths;
       }
 
-      // Handle admin subroutes
+      // Handle admin subroutes - skip "admin" from breadcrumb
       const adminSegments = segments.slice(1); // Skip 'admin'
       let adminAcc = '/admin';
 
