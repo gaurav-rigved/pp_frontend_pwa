@@ -12,7 +12,7 @@ export default function EduLoanInactivePage() {
 
   const handleActivate = () => {
     // Navigate to activation flow
-    navigate('/edu-loan/activate');
+    navigate('#');
   };
 
   return (

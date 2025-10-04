@@ -12,7 +12,7 @@ export default function MutualFundInactivePage() {
 
   const handleActivate = () => {
     // Navigate to activation flow
-    navigate('/mutual-fund/activate');
+    navigate('#');
   };
 
   return (

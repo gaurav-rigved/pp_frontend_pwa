@@ -21,6 +21,7 @@ import ProfilePage from '@/modules/partner/features/profile/pages/profile';
 
 // Mutual Fund pages
 import MutualFundLanding from '@/modules/partner/features/mutualFunds/pages/dashbaord';
+import MutualFundLearnPage from '@/modules/partner/features/mutualFunds/pages/learn';
 import ClientsPage from '@/modules/partner/features/mutualFunds/pages/clients';
 import ClientDetailPage from '@/modules/partner/features/mutualFunds/pages/client-detail';
 import PayoutPage from '@/modules/partner/features/mutualFunds/pages/payout';
@@ -31,6 +32,7 @@ import OnboardingLayout from '@/modules/partner/features/mutualFunds/components/
 
 // Edu Loan pages
 import EduLoanDashboard from '@/modules/partner/features/loans/pages/dashboard';
+import EduLoanLearnPage from '@/modules/partner/features/loans/pages/learn';
 import EduLoanLeadsPage from '@/modules/partner/features/loans/pages/leads';
 import AddLeadPage from '@/modules/partner/features/loans/pages/add-lead';
 import PayoutsPage from '@/modules/partner/features/loans/pages/payouts';
@@ -95,7 +97,7 @@ export default function AppRoutes() {
 
       {/* Activation flows - accessible without authentication but with sidebar */}
       <Route
-        path='/mutual-fund/activate'
+        path='#'
         element={
           <div className='flex h-screen w-full flex-col'>
             <div className='flex flex-1 overflow-hidden'>
@@ -128,7 +130,7 @@ export default function AppRoutes() {
       />
 
       <Route
-        path='/edu-loan/activate'
+        path='#'
         element={
           <div className='flex h-screen w-full flex-col'>
             <div className='flex flex-1 overflow-hidden'>
@@ -193,7 +195,7 @@ export default function AppRoutes() {
         <Route path='/mutual-fund/inactive' element={<MutualFundInactivePage />} />
 
         {/* Landing page - accessible without guard */}
-        <Route path='/mutual-fund/learn' element={<MutualFundLanding />} />
+        <Route path='/mutual-fund/learn' element={<MutualFundLearnPage />} />
 
         {/* Client Management */}
         <Route
@@ -265,7 +267,7 @@ export default function AppRoutes() {
         <Route path='/edu-loan/inactive' element={<EduLoanInactivePage />} />
 
         {/* Landing page - accessible without guard */}
-        <Route path='/edu-loan/learn' element={<EduLoanDashboard />} />
+        <Route path='/edu-loan/learn' element={<EduLoanLearnPage />} />
 
         {/* Lead Management */}
         <Route
