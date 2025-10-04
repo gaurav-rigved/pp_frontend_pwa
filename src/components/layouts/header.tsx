@@ -1,7 +1,7 @@
 import { useSidebar } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { ChevronDown, LogOut, User, Link, Copy } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import { HamburgerMenu } from '@/components/ui/hamburger-menu';
 import logo from '@/assets/logo.png';
 import { getBasicProfileDetails } from '@/utils/profileStorage';
@@ -73,10 +73,6 @@ function UserMenu() {
     }
   };
 
-  const handleProfileClick = () => {
-    window.location.href = '/profile';
-  };
-
   // Helper function to generate initials from name
   const generateInitials = (partner: Partner | null | undefined) => {
     if (partner?.fullName) {
@@ -123,27 +119,10 @@ function UserMenu() {
 
       <DropdownMenu.Portal>
         <DropdownMenu.Content
+          align='end'
           sideOffset={8}
           className='z-50 min-w-48 rounded-md border border-white/10 bg-white p-1 text-slate-800 shadow-lg data-[state=open]:animate-in data-[side=bottom]:slide-in-from-top-1'
         >
-          <DropdownMenu.Item
-            className='flex cursor-pointer select-none items-center justify-between rounded-sm px-2 py-1.5 text-sm outline-hidden hover:bg-slate-100'
-            onClick={handleProfileClick}
-          >
-            <div className='flex items-center gap-2'>
-              <User className='size-4 text-slate-500' />
-              <span className='text-slate-600'>Profile</span>
-            </div>
-            <ChevronDown className='size-4 text-blue-600 rotate-[-90deg]' />
-          </DropdownMenu.Item>
-          <DropdownMenu.Item className='flex cursor-pointer select-none items-center justify-between rounded-sm px-2 py-1.5 text-sm outline-hidden hover:bg-slate-100'>
-            <div className='flex items-center gap-2'>
-              <Link className='size-4 text-slate-500' />
-              <span className='text-slate-600'>Client onboarding link</span>
-            </div>
-            <Copy className='size-4 text-blue-600' />
-          </DropdownMenu.Item>
-          <DropdownMenu.Separator className='my-1 h-px w-full bg-slate-200' />
           <DropdownMenu.Item
             className='flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-red-600 outline-hidden hover:bg-red-50'
             onClick={handleLogout}

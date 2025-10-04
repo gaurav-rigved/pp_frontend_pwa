@@ -793,28 +793,31 @@ export default function LoanApplicantListing() {
             )}
 
             {/* Table */}
-            <div className='overflow-x-auto'>
-              <table className='w-full border border-gray-200 rounded-[8px]'>
+            <div className='overflow-x-auto max-w-full'>
+              <table
+                className='min-w-full border border-gray-200 rounded-[8px]'
+                style={{ width: 'max-content' }}
+              >
                 <thead className='bg-[#f3f6f9]'>
                   <tr>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-12 px-5 py-3 text-left border-b border-gray-200 sticky left-0 bg-[#f3f6f9] z-10'>
                       <Checkbox
                         checked={isAllSelected}
                         onCheckedChange={handleSelectAll}
                         className='w-4 h-4'
                       />
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200 sticky left-12 bg-[#f3f6f9] z-10'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Applicant name</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Created date</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Mobile no</span>
                         <button onClick={() => handleSort('mobileNo')} className='ml-1'>
@@ -830,7 +833,7 @@ export default function LoanApplicantListing() {
                         </button>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-48 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Email</span>
                         <button onClick={() => handleSort('email')} className='ml-1'>
@@ -846,74 +849,74 @@ export default function LoanApplicantListing() {
                         </button>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Loan required</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-48 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Applicant source</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Target intake</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Country of study</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Course</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Loan RM</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Loan Advisor</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>
                           Application status
                         </span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Lender status</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-24 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Relogin count</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Admit status</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Program of study</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
                       <div className='flex items-center gap-1'>
                         <span className='text-sm font-medium text-[#353740]'>Follow up at</span>
                       </div>
                     </th>
-                    <th className='px-5 py-3 text-left text-sm font-medium text-[#353740] border-b border-gray-200'>
+                    <th className='w-24 px-5 py-3 text-left text-sm font-medium text-[#353740] border-b border-gray-200'>
                       Actions
                     </th>
                   </tr>
@@ -926,7 +929,7 @@ export default function LoanApplicantListing() {
                       onClick={() => handleApplicantClick(applicant.id)}
                     >
                       <td
-                        className='px-5 py-4 whitespace-nowrap'
+                        className='w-12 px-5 py-4 whitespace-nowrap sticky left-0 bg-white z-10'
                         onClick={e => e.stopPropagation()}
                       >
                         <Checkbox
@@ -937,59 +940,59 @@ export default function LoanApplicantListing() {
                           className='w-4 h-4'
                         />
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-40 px-5 py-4 whitespace-nowrap sticky left-12 bg-white z-10'>
                         <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.firstName} {applicant.lastName}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>
                           {new Date(applicant.createdDate).toLocaleDateString()}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.mobileNo}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-48 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>{applicant.email}</div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.loanRequired}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-48 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84] leading-[1.5]'>
                           <div className='mb-0'>{applicant.applicantSource}</div>
                           <div className='text-xs text-[#7c7e84]'>Rl_Loans_USA_Uni_02/10/24</div>
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.targetIntake}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
                         <div className='flex items-center'>
                           <div className='bg-gray-100 px-2 py-1 rounded text-xs font-medium text-[#7c7e84]'>
                             {applicant.countryOfStudy}
                           </div>
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>{applicant.course}</div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-normal text-[#353740]'>{applicant.loanRM}</div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-normal text-[#353740]'>
                           {applicant.loanAdvisor}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
                         <div className='bg-[#eaeefd] flex items-center gap-1 px-2 py-1 rounded'>
                           <div className='w-4 h-4 bg-[#353740] rounded-full flex items-center justify-center'>
                             <div className='w-2 h-2 bg-white rounded-full'></div>
@@ -999,25 +1002,25 @@ export default function LoanApplicantListing() {
                           </span>
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
                         <StatusBadge status={applicant.lenderStatus} />
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-24 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.reLoginCount}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.admitStatus}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.programOfStudy}
                         </div>
                       </td>
-                      <td className='px-5 py-4 whitespace-nowrap'>
+                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
                         <div className='text-sm font-medium text-[#7c7e84] leading-[1.5]'>
                           {applicant.followUpAt === '-' ? (
                             <div>-</div>
@@ -1030,7 +1033,7 @@ export default function LoanApplicantListing() {
                         </div>
                       </td>
                       <td
-                        className='px-5 py-4 whitespace-nowrap'
+                        className='w-24 px-5 py-4 whitespace-nowrap'
                         onClick={e => e.stopPropagation()}
                       >
                         <div className='flex items-center gap-1'>
