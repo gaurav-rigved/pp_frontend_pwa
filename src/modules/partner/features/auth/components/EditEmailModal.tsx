@@ -2,13 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { trimAndNormalizeEmail } from '@/utils/inputUtils';
 
 interface EditEmailModalProps {
@@ -60,30 +54,21 @@ export function EditEmailModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className='max-w-[400px]'>
-        <DialogHeader>
-          <DialogTitle className='text-base'>Update Email Address</DialogTitle>
-          <DialogDescription className='text-xs'>
-            Enter correct email address to receive OTP
-          </DialogDescription>
+      <DialogContent className='max-w-[400px] p-6 bg-white rounded-xl backdrop-blur-sm'>
+        <DialogHeader className='pb-0'>
+          <DialogTitle className='text-xl font-semibold pt-7'>Update email address</DialogTitle>
+          <p className='text-sm text-gray-600 mt-0'>Enter correct email address to receive OTP</p>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className='space-y-4'>
-          {/* <div className='space-y-2'>
-            <Label className='text-xs'>Current Email Address</Label>
-            <div className='flex items-center h-9 rounded-md px-3 border bg-gray-50'>
-              <span className='text-sm text-gray-600'>{currentEmail}</span>
-            </div>
-          </div> */}
-
+        <form onSubmit={handleSubmit} className='space-y-4 mt-4'>
           <div className='space-y-2'>
-            <Label htmlFor='newEmail' className='text-xs'>
-              Email Address <span className='text-destructive'>*</span>
+            <Label htmlFor='newEmail' className='text-sm'>
+              Email address <span className='text-red-500'>*</span>
             </Label>
             <Input
               id='newEmail'
               type='email'
-              placeholder='Enter new email address'
+              placeholder='Enter email address'
               value={newEmail}
               onChange={e => {
                 const normalizedEmail = trimAndNormalizeEmail(e.target.value);
@@ -91,32 +76,23 @@ export function EditEmailModal({
                 if (error) validateEmail(normalizedEmail);
               }}
               onBlur={() => validateEmail(newEmail)}
-              className='h-9'
+              className='h-10 focus-visible:ring-0 focus-visible:ring-offset-0'
               disabled={isLoading}
               autoFocus
             />
             {error && <p className='text-xs text-destructive'>{error}</p>}
           </div>
-
-          <div className='flex gap-2 pt-2'>
-            <Button
-              type='button'
-              variant='outline'
-              onClick={handleClose}
-              className='flex-1 h-9 text-xs'
-              disabled={isLoading}
-            >
-              Cancel
-            </Button>
-            <Button
-              type='submit'
-              className='flex-1 h-9 text-xs'
-              disabled={isLoading || !!error || !newEmail}
-            >
-              {isLoading ? 'Updating...' : 'Update Email'}
-            </Button>
-          </div>
         </form>
+
+        <div className='mt-6 pb-7'>
+          <Button
+            onClick={handleSubmit}
+            disabled={isLoading || !!error || !newEmail}
+            className='w-full'
+          >
+            {isLoading ? 'Updating...' : 'Continue'}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

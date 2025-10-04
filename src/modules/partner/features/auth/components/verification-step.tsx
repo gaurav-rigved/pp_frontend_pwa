@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle2, Loader2, Phone, Mail, X, Pencil } from 'lucide-react';
+import { Check, Loader2, Smartphone, Mail, X, Pencil } from 'lucide-react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { EditPhoneModal } from './EditPhoneModal';
 import { EditEmailModal } from './EditEmailModal';
+import LogoSvg from '@/assets/logo/logo.svg';
 
 interface VerificationStepProps {
   userEmail: string;
@@ -167,12 +168,12 @@ export function VerificationStep({
     <div className='w-full mx-auto px-3 sm:px-4'>
       {/* Logo */}
       <div className='text-center mb-4 sm:mb-6'>
-        <h1 className='text-xl sm:text-2xl font-bold text-[color:var(--ef-primary)]'>edufund</h1>
+        <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
       </div>
 
-      <Card className='w-full max-w-[480px] sm:max-w-[520px] mx-auto bg-white shadow-sm border border-gray-200 rounded-2xl'>
-        <CardHeader className='p-4 sm:p-5 pb-2 text-left'>
-          <CardTitle className='text-xl sm:text-base font-bold text-gray-900'>
+      <Card className='w-full max-w-[530px] mx-auto bg-white shadow-sm border border-[#E7EBFB] rounded-2xl'>
+        <CardHeader className='px-8 py-7.5 pb-0 text-left'>
+          <CardTitle className='text-xl font-bold text-gray-900'>
             Just few steps left to onboard
           </CardTitle>
           <CardDescription className='text-xs text-gray-600'>
@@ -180,15 +181,15 @@ export function VerificationStep({
           </CardDescription>
         </CardHeader>
 
-        <CardContent className='p-4 sm:p-5 pt-2'>
+        <CardContent className='px-8 py-7.5 pt-3'>
           <div className='space-y-3'>
             {/* Mobile Verification */}
             <div className='space-y-3'>
-              <div className='p-3 sm:p-4 rounded-lg border border-gray-200 bg-white'>
-                <div className='flex items-center justify-between mb-4'>
+              <div className='p-4 rounded-lg border border-gray-200 bg-white'>
+                <div className='flex items-center justify-between mb-3'>
                   <div className='flex items-center gap-3 flex-1 min-w-0'>
-                    <div className='flex items-center justify-center w-8 h-8 rounded-full bg-pink-100 shrink-0'>
-                      <Phone className='w-4 h-4 text-pink-600' />
+                    <div className='flex items-center justify-center w-8 h-8 rounded-full bg-[#E91C8F] shrink-0'>
+                      <Smartphone className='w-4 h-4 text-white text-bold' />
                     </div>
                     <div className='flex-1 min-w-0'>
                       <p className='text-sm font-medium text-gray-900 mb-1'>
@@ -216,18 +217,14 @@ export function VerificationStep({
                     </div>
                   </div>
                   {mobileVerified ? (
-                    <CheckCircle2 className='w-5 h-5 text-green-600 shrink-0' />
+                    <div className='w-5 h-5 bg-green-600 rounded-full flex items-center justify-center shrink-0'>
+                      <Check className='w-3 h-3 text-white' />
+                    </div>
                   ) : mobileVerificationFailed ? (
                     <X className='w-5 h-5 text-red-600 shrink-0' />
                   ) : verifyMobileOtpMutation.isPending ? (
                     <Loader2 className='w-5 h-5 text-pink-500 shrink-0 animate-spin' />
-                  ) : (
-                    <div className='w-5 h-5 shrink-0 flex items-center justify-center'>
-                      <div className='w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center text-gray-400 text-xs font-bold'>
-                        1
-                      </div>
-                    </div>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* Mobile OTP Input - Inside the card */}
@@ -253,54 +250,30 @@ export function VerificationStep({
                           verifyMobileOtpMutation.isPending || requestMobileOtpMutation.isPending
                         }
                       >
-                        <InputOTPGroup className='gap-1 sm:gap-2 max-[360px]:gap-0.5'>
+                        <InputOTPGroup className='gap-1 sm:gap-6 max-[360px]:gap-0.5'>
                           <InputOTPSlot
                             index={0}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              mobileVerificationFailed || apiErrors?.mobileOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={1}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              mobileVerificationFailed || apiErrors?.mobileOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={2}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              mobileVerificationFailed || apiErrors?.mobileOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={3}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              mobileVerificationFailed || apiErrors?.mobileOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={4}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              mobileVerificationFailed || apiErrors?.mobileOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={5}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              mobileVerificationFailed || apiErrors?.mobileOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                         </InputOTPGroup>
                       </InputOTP>
@@ -327,7 +300,7 @@ export function VerificationStep({
                           verifyMobileOtpMutation.isPending ||
                           requestMobileOtpMutation.isPending
                         }
-                        className='w-full h-11 sm:h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm font-medium border border-blue-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200'
+                        className='w-full h-11 sm:h-12 bg-blue-700 hover:bg-blue-700 text-white text-sm font-medium border border-gray-200 disabled:bg-blue-200 disabled:text-gray-400 disabled:border-gray-200'
                         variant='outline'
                       >
                         {verifyMobileOtpMutation.isPending ? (
@@ -356,11 +329,11 @@ export function VerificationStep({
 
             {/* Email Verification */}
             <div className={`space-y-3 ${!mobileVerified ? 'opacity-40 pointer-events-none' : ''}`}>
-              <div className='p-3 sm:p-4 rounded-lg border border-gray-200 bg-white'>
-                <div className='flex items-center justify-between mb-4'>
+              <div className='p-4 rounded-lg border border-gray-200 bg-white'>
+                <div className='flex items-center justify-between mb-3'>
                   <div className='flex items-center gap-3 flex-1 min-w-0'>
-                    <div className='flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 shrink-0'>
-                      <Mail className='w-4 h-4 text-pink-500' />
+                    <div className='flex items-center justify-center w-8 h-8 rounded-full bg-[#E91C8F] shrink-0'>
+                      <Mail className='w-4 h-4 text-white text-bold' />
                     </div>
                     <div className='flex-1 min-w-0'>
                       <p className='text-sm font-medium text-gray-900 mb-1'>
@@ -382,24 +355,14 @@ export function VerificationStep({
                     </div>
                   </div>
                   {emailVerified ? (
-                    <CheckCircle2 className='w-5 h-5 text-green-600 shrink-0' />
+                    <div className='w-5 h-5 bg-green-600 rounded-full flex items-center justify-center shrink-0'>
+                      <Check className='w-3 h-3 text-white' />
+                    </div>
                   ) : emailVerificationFailed ? (
                     <X className='w-5 h-5 text-red-600 shrink-0' />
                   ) : verifyEmailOtpMutation.isPending ? (
                     <Loader2 className='w-5 h-5 text-blue-500 shrink-0 animate-spin' />
-                  ) : mobileVerified ? (
-                    <div className='w-5 h-5 shrink-0 flex items-center justify-center'>
-                      <div className='w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center text-gray-400 text-xs font-bold'>
-                        2
-                      </div>
-                    </div>
-                  ) : (
-                    <div className='w-5 h-5 shrink-0 flex items-center justify-center'>
-                      <div className='w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center text-gray-300 text-xs font-bold'>
-                        2
-                      </div>
-                    </div>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* Email OTP Input - Inside the card when mobile is verified */}
@@ -425,54 +388,30 @@ export function VerificationStep({
                           verifyEmailOtpMutation.isPending || requestEmailOtpMutation.isPending
                         }
                       >
-                        <InputOTPGroup className='gap-1 sm:gap-2 max-[360px]:gap-0.5'>
+                        <InputOTPGroup className='gap-1 sm:gap-6 max-[360px]:gap-0.5'>
                           <InputOTPSlot
                             index={0}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              emailVerificationFailed || apiErrors?.emailOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={1}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              emailVerificationFailed || apiErrors?.emailOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={2}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              emailVerificationFailed || apiErrors?.emailOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={3}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              emailVerificationFailed || apiErrors?.emailOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={4}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              emailVerificationFailed || apiErrors?.emailOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                           <InputOTPSlot
                             index={5}
-                            className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 rounded-lg focus:border-blue-500 ${
-                              emailVerificationFailed || apiErrors?.emailOtp
-                                ? '!border-red-300 !border-2'
-                                : 'border-blue-200'
-                            }`}
+                            className='h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base border-2 border-blue-200 rounded-lg focus:border-blue-500'
                           />
                         </InputOTPGroup>
                       </InputOTP>
@@ -499,7 +438,7 @@ export function VerificationStep({
                           verifyEmailOtpMutation.isPending ||
                           requestEmailOtpMutation.isPending
                         }
-                        className='w-full h-11 sm:h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm font-medium border border-blue-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200'
+                        className='w-full h-11 sm:h-12 bg-blue-700 hover:bg-blue-700 text-white text-sm font-medium border border-gray-200 disabled:bg-blue-200 disabled:text-gray-400 disabled:border-gray-200'
                         variant='outline'
                       >
                         {verifyEmailOtpMutation.isPending ? (

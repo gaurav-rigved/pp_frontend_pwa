@@ -18,6 +18,7 @@ import {
   trimAndNormalizeEmail,
   trimAndNormalizeName,
 } from '@/utils/inputUtils';
+import LogoSvg from '@/assets/logo/logo.svg';
 
 export function RegistrationForm() {
   const {
@@ -155,7 +156,7 @@ export function RegistrationForm() {
     <div className='w-full mx-auto px-3 sm:px-4'>
       {/* Logo */}
       <div className='text-center mb-4'>
-        <h1 className='text-2xl font-bold text-[color:var(--ef-primary)]'>edufund</h1>
+        <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
       </div>
 
       <Card className='max-w-[520px] mx-auto bg-white'>

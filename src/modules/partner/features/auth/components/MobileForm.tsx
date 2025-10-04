@@ -36,6 +36,7 @@ export default function MobileForm({
   requestOtp,
 }: MobileFormProps) {
   const showMobileError = !!errors.mobile || !!apiErrors.requestOtp;
+  const isMobileValid = data.mobile.length === 10;
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,13 +53,14 @@ export default function MobileForm({
         </Label>
         <div
           className={cn(
-            'flex items-center h-9 rounded-md px-2 border bg-white',
-            showMobileError ? 'border-red-500' : 'border-input'
+            'flex items-center h-10 rounded-md px-3 border bg-white',
+            showMobileError ? 'border-red-500' : 'border-gray-200'
           )}
         >
-          <span className='select-none text-xs text-muted-foreground pr-2' aria-hidden>
+          <span className='select-none text-sm font-medium text-gray-600 pr-3' aria-hidden>
             +91
           </span>
+          <div className='w-px h-6 bg-gray-300 mr-3'></div>
           <Input
             id='mobile'
             type='tel'
@@ -79,27 +81,33 @@ export default function MobileForm({
             onBlur={() => validate('mobile')}
             aria-invalid={showMobileError}
             aria-describedby={errors.mobile ? 'mobile-error' : 'mobile-help'}
-            className='flex-1 h-full border-0 bg-transparent rounded-none focus-visible:outline-none focus-visible:ring-0'
+            className='flex-1 h-full border-0 bg-transparent rounded-none focus-visible:outline-none focus-visible:ring-0 focus-visible:border-0 text-sm placeholder:text-gray-400'
             required
             autoComplete='tel-national'
             disabled={requestOtpMutation.isPending}
           />
         </div>
+        <p
+          id='mobile-help'
+          className={`text-[11px] pb-2 ${requestOtpMutation.error ? 'text-destructive' : 'text-muted-foreground'}`}
+        >
+          {(requestOtpMutation.error as { message?: string })?.message || ''}
+        </p>
         {errors.mobile && (
           <p id='mobile-error' className='text-xs text-destructive'>
             {errors.mobile}
           </p>
         )}
-        {apiErrors.requestOtp && <p className='text-xs text-destructive'>{apiErrors.requestOtp}</p>}
-        <p id='mobile-help' className='text-[11px] text-muted-foreground'>
-          Enter 10-digit mobile number.
-        </p>
       </div>
 
       <Button
         type='submit'
-        className='w-full mt-2 h-9 text-[13px]'
-        disabled={requestOtpMutation.isPending}
+        className={`w-full mt-2 h-12 text-[13px] ${
+          !isMobileValid && !requestOtpMutation.isPending
+            ? 'bg-[#C7D7F3] hover:bg-[#C7D7F3] text-white'
+            : ''
+        }`}
+        disabled={!isMobileValid || requestOtpMutation.isPending}
       >
         {requestOtpMutation.isPending ? (
           <>
@@ -107,22 +115,15 @@ export default function MobileForm({
             Sending OTP...
           </>
         ) : (
-          'Send OTP'
+          'Continue'
         )}
       </Button>
 
-      <div className='text-xs text-muted-foreground pt-2 space-y-2'>
-        <div className='text-center'>
-          Join us as EduFund Partner.{' '}
-          <Link to='/signup' className='underline text-primary'>
-            Sign up
-          </Link>
-        </div>
-        <div className='text-center'>
-          <Link to='/admin-login' className='underline text-primary'>
-            Login as Admin
-          </Link>
-        </div>
+      <div className='text-xs text-black pt-2'>
+        Join us as EduFund Partner.{' '}
+        <Link to='/signup' className='underline text-primary'>
+          Sign up
+        </Link>
       </div>
     </form>
   );
