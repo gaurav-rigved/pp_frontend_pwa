@@ -41,18 +41,18 @@ export default function HomePage() {
 
   const dashboardState = getDashboardState();
 
-  const getPageTitle = () => {
-    switch (dashboardState) {
-      case 'mf':
-        return 'Partner dashboard - (MF Activated)';
-      case 'loans':
-        return 'Partner dashboard - (Loans Activated)';
-      case 'both':
-        return 'Partner dashboard - (MF/Loans Activated)';
-      default:
-        return 'Partner dashboard - (No Product Activated)';
-    }
-  };
+  // const getPageTitle = () => {
+  //   switch (dashboardState) {
+  //     case 'mf':
+  //       return 'Partner dashboard - (MF Activated)';
+  //     case 'loans':
+  //       return 'Partner dashboard - (Loans Activated)';
+  //     case 'both':
+  //       return 'Partner dashboard - (MF/Loans Activated)';
+  //     default:
+  //       return 'Partner dashboard - (No Product Activated)';
+  //   }
+  // };
 
   if (isLoading) {
     return (
@@ -92,7 +92,7 @@ export default function HomePage() {
   return (
     <div className='mx-auto w-full max-w-screen-2xl p-4 sm:p-6'>
       <div className='mb-2'>
-        <span className='text-sm text-slate-600'>{getPageTitle()}</span>
+        {/* <span className='text-sm text-slate-600'>{getPageTitle()}</span> */}
       </div>
       <WelcomeBanner />
 
