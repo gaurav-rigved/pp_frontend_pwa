@@ -112,18 +112,23 @@ function SidebarMenuContent() {
     }
   }, [adminOpen]);
 
-  // Auto-expand parent menus based on current route only if not already set
+  // Auto-expand parent menus based on current route only on initial route changes
   React.useEffect(() => {
-    if (location.pathname.startsWith('/mutual-fund') && !mfOpen) {
+    const savedMf = localStorage.getItem('sidebar-mf-open');
+    const savedEl = localStorage.getItem('sidebar-el-open');
+    const savedAdmin = localStorage.getItem('sidebar-admin-open');
+
+    // Only auto-expand if user hasn't manually set a preference
+    if (location.pathname.startsWith('/mutual-fund') && savedMf === null) {
       setMfOpen(true);
     }
-    if (location.pathname.startsWith('/edu-loan') && !elOpen) {
+    if (location.pathname.startsWith('/edu-loan') && savedEl === null) {
       setElOpen(true);
     }
-    if (location.pathname.startsWith('/admin') && !adminOpen) {
+    if (location.pathname.startsWith('/admin') && savedAdmin === null) {
       setAdminOpen(true);
     }
-  }, [location.pathname, mfOpen, elOpen, adminOpen]);
+  }, [location.pathname]);
 
   // Auto-close mobile sidebar when route changes (but not on initial load)
   React.useEffect(() => {
