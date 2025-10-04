@@ -16,7 +16,7 @@ export default function Login() {
         backgroundBlendMode: 'screen',
       }}
     >
-      <div className='flex h-full justify-center px-4 pt-16'>
+      <div className='flex h-full justify-center px-4 pt-30'>
         <LoginForm />
       </div>
     </main>
