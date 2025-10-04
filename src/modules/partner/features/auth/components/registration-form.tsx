@@ -18,6 +18,7 @@ import {
   trimAndNormalizeEmail,
   trimAndNormalizeName,
 } from '@/utils/inputUtils';
+import LogoSvg from '@/assets/logo/logo.svg';
 
 export function RegistrationForm() {
   const {
@@ -39,15 +40,9 @@ export function RegistrationForm() {
     conflictData,
     editableEmail,
     setEditableEmail,
-    mobileOtpCooldown,
-    emailOtpCooldown,
-    showEditPhoneModal,
-    showEditEmailModal,
+
     showExistingUserModal,
-    openEditPhoneModal,
-    closeEditPhoneModal,
-    openEditEmailModal,
-    closeEditEmailModal,
+
     closeExistingUserModal,
     handleConfirmLogin,
     handleSignup,
@@ -56,14 +51,13 @@ export function RegistrationForm() {
     handleRequestEmailOtp,
     handleVerifyEmail,
     handleEditEmail,
-    handleEditPhone,
+
     handleContinueWithExisting,
     requestMobileOtpMutation,
     verifyMobileOtpMutation,
     requestEmailOtpMutation,
     verifyEmailOtpMutation,
     editEmailMutation,
-    editPhoneMutation,
   } = useSignup();
 
   const [summaryVisible, setSummaryVisible] = useState(false);
@@ -125,28 +119,16 @@ export function RegistrationForm() {
         setEmailOtp={setEmailOtp}
         mobileVerified={mobileVerified}
         emailVerified={emailVerified}
-        mobileOtpCooldown={mobileOtpCooldown}
-        emailOtpCooldown={emailOtpCooldown}
+        isVerifying={verifyEmailOtpMutation.isPending}
+        isMobileVerifying={verifyMobileOtpMutation.isPending}
         onRequestMobileOtp={handleRequestMobileOtp}
         onVerifyMobile={handleVerifyMobile}
         onRequestEmailOtp={handleRequestEmailOtp}
         onVerifyEmail={handleVerifyEmail}
-        onEditPhone={handleEditPhone}
-        onEditEmail={handleEditEmail}
-        showEditPhoneModal={showEditPhoneModal}
-        showEditEmailModal={showEditEmailModal}
-        openEditPhoneModal={openEditPhoneModal}
-        closeEditPhoneModal={closeEditPhoneModal}
-        openEditEmailModal={openEditEmailModal}
-        closeEditEmailModal={closeEditEmailModal}
-        editPhoneMutation={editPhoneMutation}
-        editEmailMutation={editEmailMutation}
         requestMobileOtpMutation={requestMobileOtpMutation}
         verifyMobileOtpMutation={verifyMobileOtpMutation}
         requestEmailOtpMutation={requestEmailOtpMutation}
         verifyEmailOtpMutation={verifyEmailOtpMutation}
-        apiErrors={apiErrors}
-        clearApiError={clearApiError}
       />
     );
   }
@@ -166,11 +148,11 @@ export function RegistrationForm() {
         <div className='w-full max-w-[520px] mx-auto px-3 sm:px-4 py-8'>
           {/* Logo */}
           <div className='text-center mb-6'>
-            <h1 className='text-3xl font-bold text-[#202124]'>edufund</h1>
+            <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>
 
           <Card className='bg-white/95 backdrop-blur-sm shadow-xl border-0'>
-            <CardHeader className='pb-4'>
+            <CardHeader className='pb-0'>
               <CardTitle className='text-2xl font-semibold'>Let's get started</CardTitle>
               <CardDescription className='text-gray-600'>
                 Grow with confidence, partner with EduFund.
@@ -436,7 +418,7 @@ export function RegistrationForm() {
         <div className='w-full max-w-[520px] mx-auto px-3 py-8'>
           {/* Logo */}
           <div className='text-center mb-4'>
-            <h1 className='text-2xl font-bold text-[#202124]'>edufund</h1>
+            <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>
 
           <Card className='bg-white/95 backdrop-blur-sm shadow-xl border-0'>

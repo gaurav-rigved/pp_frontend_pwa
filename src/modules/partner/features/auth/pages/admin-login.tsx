@@ -6,6 +6,7 @@ import { Loader2, ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/useToast';
+import LogoSvg from '@/assets/logo/logo.svg';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -69,10 +70,10 @@ export default function AdminLogin() {
         backgroundBlendMode: 'screen',
       }}
     >
-      <div className='flex h-full items-center justify-center px-4'>
+      <div className='flex h-full justify-center px-4 pt-16'>
         <div className='w-full mx-auto px-3 sm:px-4'>
           <div className='text-center mb-4'>
-            <h1 className='text-2xl font-semibold text-[color:var(--ef-primary)]'>edufund</h1>
+            <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>
 
           <Card className='max-w-[530px] mx-auto bg-white'>

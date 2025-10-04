@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useLogin } from '../hooks/useLogin';
 import MobileForm from './MobileForm';
 import OtpForm from './OtpForm';
+import LogoSvg from '@/assets/logo/logo.svg';
 
 export default function LoginForm() {
   const {
@@ -26,7 +27,7 @@ export default function LoginForm() {
     <>
       {/* Desktop Background */}
       <div
-        className='hidden sm:flex fixed inset-0 w-screen h-screen items-center justify-center overflow-auto'
+        className='hidden sm:flex fixed inset-0 w-screen h-screen justify-center overflow-auto'
         style={{
           backgroundImage: "url('/src/assets/Investment page BG.png')",
           backgroundSize: 'cover',
@@ -34,14 +35,14 @@ export default function LoginForm() {
           backgroundRepeat: 'no-repeat',
         }}
       >
-        <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 py-8'>
+        <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 pt-16'>
           <div className='text-center mb-6'>
-            <h1 className='text-3xl font-bold text-[#202124]'>edufund</h1>
+            <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>
 
           {/* Card width tuned to reference (≈530px) */}
           <Card className='bg-white/95 backdrop-blur-sm shadow-xl border-0'>
-            <CardHeader className='p-5 pb-3'>
+            <CardHeader className='p-5 pb-3 pt-0'>
               <CardTitle className='text-xl font-semibold'>Sign in</CardTitle>
               <CardDescription className='text-gray-600'>
                 Grow with confidence, partner with EduFund.
@@ -82,7 +83,7 @@ export default function LoginForm() {
 
       {/* Mobile Background */}
       <div
-        className='sm:hidden fixed inset-0 w-screen h-screen flex items-center justify-center overflow-auto'
+        className='sm:hidden fixed inset-0 w-screen h-screen flex justify-center overflow-auto'
         style={{
           backgroundImage: "url('/src/assets/bg of signup for mobile.png')",
           backgroundSize: '100% 40%',
@@ -91,9 +92,9 @@ export default function LoginForm() {
           backgroundColor: '#EEF4FF',
         }}
       >
-        <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 py-8'>
+        <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 pt-16'>
           <div className='text-center mb-4'>
-            <h1 className='text-2xl font-bold text-[#202124]'>edufund</h1>
+            <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>
 
           <Card className='bg-white/95 backdrop-blur-sm shadow-xl border-0'>

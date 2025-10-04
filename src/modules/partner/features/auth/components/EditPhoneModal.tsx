@@ -2,13 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { trimAndNormalizeMobile } from '@/utils/inputUtils';
 
@@ -60,40 +54,31 @@ export function EditPhoneModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className='max-w-[400px]'>
-        <DialogHeader>
-          <DialogTitle className='text-base'>Update Mobile Number</DialogTitle>
-          <DialogDescription className='text-xs'>
-            Enter correct mobile number to receive OTP
-          </DialogDescription>
+      <DialogContent className='max-w-[400px] p-6 bg-white rounded-xl backdrop-blur-sm'>
+        <DialogHeader className='pb-0'>
+          <DialogTitle className='text-xl font-semibold pt-7'>Update mobile number</DialogTitle>
+          <p className='text-sm text-gray-600 mt-0'>Enter correct mobile number to receive OTP</p>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className='space-y-4'>
-          {/* <div className='space-y-2'>
-            <Label className='text-xs'>Current Mobile Number</Label>
-            <div className='flex items-center h-9 rounded-md px-2 border bg-gray-50'>
-              <span className='select-none text-xs text-muted-foreground pr-2'>+91</span>
-              <span className='text-sm text-gray-600'>{currentPhone.replace('+91', '')}</span>
-            </div>
-          </div> */}
-
+        <form onSubmit={handleSubmit} className='space-y-4 mt-4'>
           <div className='space-y-2'>
-            <Label htmlFor='newPhone' className='text-xs'>
-              Mobile Number <span className='text-destructive'>*</span>
+            <Label htmlFor='newPhone' className='text-sm'>
+              Mobile number <span className='text-red-500'>*</span>
             </Label>
             <div
               className={cn(
-                'flex items-center h-9 rounded-md px-2 border bg-white',
-                error ? 'border-red-500' : 'border-input'
+                'flex items-center h-10 rounded-md px-3 border border-gray-200 bg-white focus-within:border-gray-200',
+                error ? 'border-red-500' : ''
               )}
             >
-              <span className='select-none text-xs text-muted-foreground pr-2'>+91</span>
+              <span className='select-none text-sm text-gray-600 pr-3'>+91</span>
+              <div className='w-px h-6 bg-gray-300 mr-3'></div>
               <Input
                 id='newPhone'
                 type='tel'
                 inputMode='numeric'
                 maxLength={10}
-                placeholder='Enter new mobile number'
+                placeholder='8765438766'
                 value={newPhone}
                 onChange={e => {
                   const normalizedPhone = trimAndNormalizeMobile(e.target.value);
@@ -101,33 +86,24 @@ export function EditPhoneModal({
                   if (error) validatePhone(normalizedPhone);
                 }}
                 onBlur={() => validatePhone(newPhone)}
-                className='flex-1 h-full border-0 bg-transparent rounded-none focus-visible:outline-none focus-visible:ring-0'
+                className='flex-1 h-full border-0 bg-transparent rounded-none focus-visible:outline-none focus-visible:ring-0 focus-visible:border-0 text-sm'
                 disabled={isLoading}
                 autoFocus
               />
             </div>
             {error && <p className='text-xs text-destructive'>{error}</p>}
           </div>
-
-          <div className='flex gap-2 pt-2'>
-            <Button
-              type='button'
-              variant='outline'
-              onClick={handleClose}
-              className='flex-1 h-9 text-xs'
-              disabled={isLoading}
-            >
-              Cancel
-            </Button>
-            <Button
-              type='submit'
-              className='flex-1 h-9 text-xs'
-              disabled={isLoading || !!error || !newPhone}
-            >
-              {isLoading ? 'Updating...' : 'Update Mobile'}
-            </Button>
-          </div>
         </form>
+
+        <div className='mt-6 pb-7'>
+          <Button
+            onClick={handleSubmit}
+            disabled={isLoading || !!error || !newPhone}
+            className='w-full'
+          >
+            {isLoading ? 'Updating...' : 'Continue'}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
