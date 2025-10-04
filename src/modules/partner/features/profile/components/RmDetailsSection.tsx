@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { SectionShell } from './SectionShell';
 import { Partner } from '../types/profile';
+import { safeDisplayValue } from '../utils/formatters';
 import WhatsappIcon from '@/assets/images/profile/whatsapp_icon.png';
 
 interface RmDetailsSectionProps {
@@ -49,7 +50,7 @@ export function RmDetailsSection({ partner, isLoading }: RmDetailsSectionProps) 
           <div className='block sm:grid sm:grid-cols-[144px,1fr] sm:gap-2'>
             <span className='block text-[12px] font-medium text-slate-500'>Name:</span>
             <span className='mt-1 block text-[13px] font-bold text-slate-700 leading-5 break-words sm:mt-0'>
-              {rmDetails.name || 'Not provided'}
+              {safeDisplayValue(rmDetails.name)}
             </span>
           </div>
         </div>
@@ -57,7 +58,7 @@ export function RmDetailsSection({ partner, isLoading }: RmDetailsSectionProps) 
           <div className='block sm:grid sm:grid-cols-[144px,1fr] sm:gap-2'>
             <span className='block text-[12px] font-medium text-slate-500'>Mobile number:</span>
             <span className='mt-1 block text-[13px] font-bold text-slate-700 leading-5 break-words sm:mt-0'>
-              {rmDetails.mobile || 'Not provided'}
+              {safeDisplayValue(rmDetails.mobile)}
             </span>
           </div>
         </div>
@@ -67,7 +68,7 @@ export function RmDetailsSection({ partner, isLoading }: RmDetailsSectionProps) 
           <div className='block sm:grid sm:grid-cols-[144px,1fr] sm:gap-2'>
             <span className='block text-[12px] font-medium text-slate-500'>Email ID:</span>
             <span className='mt-1 block text-[13px] font-bold text-slate-700 leading-5 break-words sm:mt-0'>
-              {rmDetails.email || 'Not provided'}
+              {safeDisplayValue(rmDetails.email)}
             </span>
           </div>
         </div>

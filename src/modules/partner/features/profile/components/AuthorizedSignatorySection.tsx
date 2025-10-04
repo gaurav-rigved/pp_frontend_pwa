@@ -1,6 +1,7 @@
 import { SectionShell } from './SectionShell';
 import { DetailRow } from './DetailRow';
 import { Partner } from '../types/profile';
+import { safeDisplayValue } from '../utils/formatters';
 
 interface AuthorizedSignatorySectionProps {
   partner?: Partner;
@@ -47,14 +48,14 @@ export function AuthorizedSignatorySection({
   return (
     <SectionShell title='Authorised signatory details' defaultOpen={false}>
       <div className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
-        <div className='text-sm'>
-          <DetailRow label='Name:' value={authorizedSignatory?.name || 'Not provided'} />
+        <div className='space-y-3 text-sm'>
+          <DetailRow label='Name:' value={safeDisplayValue(authorizedSignatory?.name)} />
         </div>
-        <div className='text-sm'>
-          <DetailRow label='Mobile number:' value={authorizedSignatory?.mobile || 'Not provided'} />
+        <div className='space-y-3 text-sm'>
+          <DetailRow label='Mobile number:' value={safeDisplayValue(authorizedSignatory?.mobile)} />
         </div>
-        <div className='text-sm sm:col-span-2'>
-          <DetailRow label='Email ID:' value={authorizedSignatory?.email || 'Not provided'} />
+        <div className='space-y-3 text-sm'>
+          <DetailRow label='Email ID:' value={safeDisplayValue(authorizedSignatory?.email)} />
         </div>
       </div>
     </SectionShell>

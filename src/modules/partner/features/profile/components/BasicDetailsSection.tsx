@@ -2,7 +2,7 @@ import { SectionShell } from './SectionShell';
 import { DetailRow } from './DetailRow';
 import { AddGstDialog } from './AddGstDialog';
 import { Partner } from '../types/profile';
-import { formatDate, formatAddress } from '../utils/formatters';
+import { formatDate, formatAddress, safeDisplayValue } from '../utils/formatters';
 
 interface BasicDetailsSectionProps {
   partner?: Partner;
@@ -40,7 +40,7 @@ export function BasicDetailsSection({ partner, isLoading }: BasicDetailsSectionP
   const { basicDetails } = partner.profile;
   const { personalDetails } = partner;
   const formattedAddress = formatAddress(basicDetails.address);
-  const formattedDob = basicDetails.dob ? formatDate(basicDetails.dob) : 'Not provided';
+  const formattedDob = basicDetails.dob ? formatDate(basicDetails.dob) : '-';
 
   return (
     <SectionShell title='Basic details' defaultOpen={false}>
@@ -48,22 +48,22 @@ export function BasicDetailsSection({ partner, isLoading }: BasicDetailsSectionP
         <div className='space-y-3 text-sm'>
           <DetailRow
             label='Mobile number:'
-            value={personalDetails?.mobile || basicDetails.mobile || 'Not provided'}
+            value={safeDisplayValue(personalDetails?.mobile || basicDetails.mobile)}
           />
-          <DetailRow label='Gender:' value={basicDetails.gender || 'Not provided'} />
+          <DetailRow label='Gender:' value={safeDisplayValue(basicDetails.gender)} />
         </div>
         <div className='space-y-3 text-sm'>
           <DetailRow
             label='Email ID:'
-            value={personalDetails?.email || basicDetails.email || 'Not provided'}
+            value={safeDisplayValue(personalDetails?.email || basicDetails.email)}
           />
           <DetailRow label='DOB:' value={formattedDob} />
         </div>
         <div className='space-y-3 text-sm'>
-          <DetailRow label='Address:' value={formattedAddress || 'Not provided'} />
+          <DetailRow label='Address:' value={formattedAddress || '-'} />
         </div>
         <div className='space-y-3 text-sm'>
-          <DetailRow label='Pincode:' value={basicDetails.address?.pinCode || 'Not provided'} />
+          <DetailRow label='Pincode:' value={safeDisplayValue(basicDetails.address?.pinCode)} />
         </div>
         <div className='space-y-3 text-sm'>
           <DetailRow label='GSTIN:' value={basicDetails.gstin || 'Not provided'} />

@@ -1,7 +1,7 @@
 import { SectionShell } from './SectionShell';
 import { DetailRow } from './DetailRow';
 import { Partner } from '../types/profile';
-import { formatAddress } from '../utils/formatters';
+import { formatAddress, safeDisplayValue } from '../utils/formatters';
 
 interface KartaDetailsSectionProps {
   partner?: Partner;
@@ -39,10 +39,10 @@ export function KartaDetailsSection({ partner, isLoading }: KartaDetailsSectionP
   const { kartaDetails } = partner.profile.basicDetails;
 
   // Always show the section, but use kartaDetails data only
-  const kartaName = String(kartaDetails?.name || 'Not provided');
-  const kartaMobile = String(kartaDetails?.mobile || 'Not provided');
-  const kartaEmail = String(kartaDetails?.email || 'Not provided');
-  const kartaAddress = kartaDetails?.address ? formatAddress(kartaDetails.address) : 'Not provided';
+  const kartaName = safeDisplayValue(kartaDetails?.name);
+  const kartaMobile = safeDisplayValue(kartaDetails?.mobile);
+  const kartaEmail = safeDisplayValue(kartaDetails?.email);
+  const kartaAddress = kartaDetails?.address ? formatAddress(kartaDetails.address) : '-';
 
   return (
     <SectionShell title='Karta details' defaultOpen={false}>

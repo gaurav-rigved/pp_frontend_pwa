@@ -61,3 +61,23 @@ export const formatAccountNumber = (accountNumber: string): string => {
   // Already masked in the API response
   return accountNumber;
 };
+
+export const safeDisplayValue = (value: string | number | null | undefined | unknown): string => {
+  // Handle null, undefined, NaN, empty strings, and other falsy values
+  if (value === null || value === undefined || value === '' || 
+      (typeof value === 'number' && isNaN(value)) ||
+      (typeof value === 'string' && value.trim() === '')) {
+    return '-';
+  }
+  
+  // Convert to string and trim
+  const stringValue = String(value).trim();
+  
+  // Check if the string value is any of the unwanted values
+  if (stringValue === 'null' || stringValue === 'undefined' || 
+      stringValue === 'NaN' || stringValue === '') {
+    return '-';
+  }
+  
+  return stringValue;
+};

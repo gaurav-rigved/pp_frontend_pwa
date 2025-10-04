@@ -2,7 +2,7 @@
 import { SectionShell } from './SectionShell';
 import { DetailRow } from './DetailRow';
 import { Partner } from '../types/profile';
-import { formatDate } from '../utils/formatters';
+import { formatDate, safeDisplayValue } from '../utils/formatters';
 
 interface NomineeDetailsSectionProps {
   partner?: Partner;
@@ -85,10 +85,10 @@ export function NomineeDetailsSection({ partner, isLoading }: NomineeDetailsSect
             <div className='grid grid-cols-1 gap-4 sm:gap-6'>
               {/* First row: Nominee name and Date of birth */}
               <div className='grid grid-cols-2 gap-4 sm:gap-6'>
-                <DetailRow label='Nominee name:' value={nominee.name || 'Not provided'} />
+                <DetailRow label='Nominee name:' value={safeDisplayValue(nominee.name)} />
                 <DetailRow
                   label='Date of birth:'
-                  value={nominee.dateOfBirth ? formatDate(nominee.dateOfBirth) : 'Not provided'}
+                  value={nominee.dateOfBirth ? formatDate(nominee.dateOfBirth) : '-'}
                 />
               </div>
 

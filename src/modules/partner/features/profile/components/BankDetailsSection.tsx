@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { SectionShell } from './SectionShell';
 import { DetailRow } from './DetailRow';
 import { Partner } from '../types/profile';
+import { safeDisplayValue } from '../utils/formatters';
 // import { formatDate } from '../utils/formatters';
 
 interface BankDetailsSectionProps {
@@ -71,7 +72,7 @@ export function BankDetailsSection({ partner, isLoading }: BankDetailsSectionPro
       <div className='grid grid-cols-1 gap-4 sm:gap-6'>
         {/* First row: Bank name and Status */}
         <div className='grid grid-cols-2 gap-4 sm:gap-6'>
-          <DetailRow label='Bank name:' value={bankDetails.bankName || 'Not provided'} />
+          <DetailRow label='Bank name:' value={safeDisplayValue(bankDetails.bankName)} />
           <div className='space-y-1 text-sm'>
             <dt className='text-slate-600'>Status:</dt>
             <dd className='text-slate-900'>
@@ -82,7 +83,7 @@ export function BankDetailsSection({ partner, isLoading }: BankDetailsSectionPro
                     : 'border border-orange-200 bg-orange-50 text-orange-700'
                 }
               >
-                {bankDetails.status || 'PENDING'}
+                {safeDisplayValue(bankDetails.status)}
               </Badge>
             </dd>
           </div>
@@ -90,8 +91,8 @@ export function BankDetailsSection({ partner, isLoading }: BankDetailsSectionPro
 
         {/* Second row: Account number and IFSC code */}
         <div className='grid grid-cols-2 gap-4 sm:gap-6'>
-          <DetailRow label='Account number:' value={bankDetails.accountNumber || 'Not provided'} />
-          <DetailRow label='IFSC code:' value={bankDetails.ifscCode || 'Not provided'} />
+          <DetailRow label='Account number:' value={safeDisplayValue(bankDetails.accountNumber)} />
+          <DetailRow label='IFSC code:' value={safeDisplayValue(bankDetails.ifscCode)} />
         </div>
       </div>
     </SectionShell>
