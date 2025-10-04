@@ -31,7 +31,11 @@ dist-ssr
 *.sln
 *.sw?
 
-.copilot-instructions.md    
+.copilot-instructions.md
 .env
 .vercel
 vercel.json
+
+# Markdown files (except README.md)
+*.md
+!README.md
