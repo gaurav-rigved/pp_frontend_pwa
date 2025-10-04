@@ -17,7 +17,7 @@ import {
 import { FileText, LogOut, ChevronDown } from 'lucide-react';
 import { HomeIcon, MutualFundsIcon, PartnersIcon } from '@/components/ui/icons';
 import * as React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import AutoBreadcrumb from '@/components/layouts/auto-breadcrumb';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -270,6 +270,7 @@ function AdminHeader() {
 // Component that uses the useSidebar hook - EXACT COPY of partner sidebar
 function AdminSidebarMenuContent() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { isMobile, setOpenMobile } = useSidebar();
 
   // Track previous pathname to detect actual navigation
@@ -366,7 +367,7 @@ function AdminSidebarMenuContent() {
 
   // Navigation handler
   const handleNavigation = (path: string) => {
-    window.location.href = path;
+    navigate(path);
   };
 
   return (
