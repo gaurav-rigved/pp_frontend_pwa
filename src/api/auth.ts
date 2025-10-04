@@ -11,4 +11,10 @@ export const authApiEndpoints = {
   refresh: '/auth/partner/refresh-token',
   logout: '/auth/partner/logout',
   verifyToken: '/auth/partner/verify-token',
+  // Admin endpoints
+  adminLogin: '/auth/login',
+  adminRefresh: '/auth/refresh',
+  adminLogout: '/auth/logout',
+  adminChangePassword: '/auth/change-password',
+  adminProfile: '/admin/profile',
 };

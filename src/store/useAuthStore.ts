@@ -5,9 +5,12 @@ import { clearBasicProfileDetails } from '@/utils/profileStorage';
 
 type JwtPayload = {
   sub?: string;
+  userId?: string;
   name?: string;
+  firstName?: string;
   email?: string;
   role?: string;
+  userType?: string;
   isAdmin?: boolean;
   permissions?: string[];
   [key: string]: unknown;
@@ -42,19 +45,63 @@ export const useAuthStore = create<AuthState>()(
         let isAdmin = false;
         if (token) {
           try {
+            // Try JWT decode first (for real JWT tokens)
             const payload = jwtDecode<JwtPayload>(token);
             user = {
-              id: String(payload.sub ?? ''),
-              name: typeof payload.name === 'string' ? payload.name : undefined,
+              id: String(payload.sub ?? payload.userId ?? ''),
+              name:
+                typeof payload.name === 'string'
+                  ? payload.name
+                  : typeof payload.firstName === 'string'
+                    ? payload.firstName
+                    : undefined,
               email: typeof payload.email === 'string' ? payload.email : undefined,
-              role: typeof payload.role === 'string' ? payload.role : undefined,
+              role:
+                typeof payload.role === 'string'
+                  ? payload.role
+                  : typeof payload.userType === 'string'
+                    ? payload.userType
+                    : undefined,
               isAdmin: Boolean(payload.isAdmin),
               permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
             };
-            isAdmin = Boolean(payload.isAdmin) || payload.role === 'ADMIN' || (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+            // Check multiple fields for admin status
+            isAdmin =
+              Boolean(payload.isAdmin) ||
+              payload.role === 'ADMIN' ||
+              payload.userType === 'admin' ||
+              (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
           } catch {
-            user = null;
-            isAdmin = false;
+            // If JWT decode fails, try base64 decode (for mock admin tokens)
+            try {
+              const payload = JSON.parse(atob(token)) as JwtPayload;
+              user = {
+                id: String(payload.sub ?? payload.userId ?? ''),
+                name:
+                  typeof payload.name === 'string'
+                    ? payload.name
+                    : typeof payload.firstName === 'string'
+                      ? payload.firstName
+                      : undefined,
+                email: typeof payload.email === 'string' ? payload.email : undefined,
+                role:
+                  typeof payload.role === 'string'
+                    ? payload.role
+                    : typeof payload.userType === 'string'
+                      ? payload.userType
+                      : undefined,
+                isAdmin: Boolean(payload.isAdmin),
+                permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
+              };
+              isAdmin =
+                Boolean(payload.isAdmin) ||
+                payload.role === 'ADMIN' ||
+                payload.userType === 'admin' ||
+                (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+            } catch {
+              user = null;
+              isAdmin = false;
+            }
           }
         }
         set({ token, user, isAdmin });
@@ -76,7 +123,7 @@ export const useAuthStore = create<AuthState>()(
             return null;
           }
         },
-        setItem: (name: string, value: any) => {
+        setItem: (name: string, value: unknown) => {
           try {
             localStorage.setItem(name, JSON.stringify(value));
           } catch {
@@ -91,26 +138,70 @@ export const useAuthStore = create<AuthState>()(
           }
         },
       },
-      partialize: (state: AuthState) => ({ token: state.token } as any),
+      partialize: (state: AuthState) => ({ token: state.token }) as Pick<AuthState, 'token'>,
       onRehydrateStorage: () => state => {
         const token = state?.token ?? null;
         let user: User = null;
         let isAdmin = false;
         if (token) {
           try {
+            // Try JWT decode first (for real JWT tokens)
             const payload = jwtDecode<JwtPayload>(token);
             user = {
-              id: String(payload.sub ?? ''),
-              name: typeof payload.name === 'string' ? payload.name : undefined,
+              id: String(payload.sub ?? payload.userId ?? ''),
+              name:
+                typeof payload.name === 'string'
+                  ? payload.name
+                  : typeof payload.firstName === 'string'
+                    ? payload.firstName
+                    : undefined,
               email: typeof payload.email === 'string' ? payload.email : undefined,
-              role: typeof payload.role === 'string' ? payload.role : undefined,
+              role:
+                typeof payload.role === 'string'
+                  ? payload.role
+                  : typeof payload.userType === 'string'
+                    ? payload.userType
+                    : undefined,
               isAdmin: Boolean(payload.isAdmin),
               permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
             };
-            isAdmin = Boolean(payload.isAdmin) || payload.role === 'ADMIN' || (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+            // Check multiple fields for admin status
+            isAdmin =
+              Boolean(payload.isAdmin) ||
+              payload.role === 'ADMIN' ||
+              payload.userType === 'admin' ||
+              (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
           } catch {
-            user = null;
-            isAdmin = false;
+            // If JWT decode fails, try base64 decode (for mock admin tokens)
+            try {
+              const payload = JSON.parse(atob(token)) as JwtPayload;
+              user = {
+                id: String(payload.sub ?? payload.userId ?? ''),
+                name:
+                  typeof payload.name === 'string'
+                    ? payload.name
+                    : typeof payload.firstName === 'string'
+                      ? payload.firstName
+                      : undefined,
+                email: typeof payload.email === 'string' ? payload.email : undefined,
+                role:
+                  typeof payload.role === 'string'
+                    ? payload.role
+                    : typeof payload.userType === 'string'
+                      ? payload.userType
+                      : undefined,
+                isAdmin: Boolean(payload.isAdmin),
+                permissions: Array.isArray(payload.permissions) ? payload.permissions : undefined,
+              };
+              isAdmin =
+                Boolean(payload.isAdmin) ||
+                payload.role === 'ADMIN' ||
+                payload.userType === 'admin' ||
+                (Array.isArray(payload.permissions) && payload.permissions.includes('ADMIN'));
+            } catch {
+              user = null;
+              isAdmin = false;
+            }
           }
         }
         useAuthStore.setState({ user, isAdmin });
