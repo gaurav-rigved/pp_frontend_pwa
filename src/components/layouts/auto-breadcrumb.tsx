@@ -241,7 +241,7 @@ export default function AutoBreadcrumb() {
 
   return (
     <nav className='bg-white border-b border-gray-200 py-3'>
-      <div className='mx-auto max-w-screen-2xl px-4 sm:px-6'>
+      <div className='mx-auto max-w-screen-2xl pl-6 pr-4 sm:pr-6'>
         <Breadcrumb>
           <BreadcrumbList>
             {crumbs.map((c, idx) => {

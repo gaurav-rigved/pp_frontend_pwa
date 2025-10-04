@@ -12,7 +12,6 @@ import {
   SidebarMenuSubItem,
   SidebarMenuSubButton,
   SidebarProvider,
-  SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar';
 import { FileText, LogOut, ChevronDown } from 'lucide-react';
@@ -482,7 +481,7 @@ export function AdminAppSidebar({ children }: AdminAppSidebarProps) {
         <AdminHeader />
       </div>
 
-      <UISidebar collapsible='icon' className='border-r border-gray-200 w-60'>
+      <UISidebar collapsible='icon' className='border-r border-gray-200 '>
         <div className='flex flex-col h-full bg-gray-50 pt-20'>
           <div className='flex-1 overflow-y-auto scrollbar-hide pb-2'>
             <AdminSidebarMenuContent />
@@ -491,12 +490,12 @@ export function AdminAppSidebar({ children }: AdminAppSidebarProps) {
             <div className='p-4 text-sm text-[#9ea0a6] font-medium'>Admin Portal v1.0</div>
           </SidebarFooter>
         </div>
-        <SidebarRail />
+        {/* <SidebarRail /> */}
       </UISidebar>
       <SidebarInset className='pt-[75px]'>
-        <div className='flex flex-1 flex-col gap-4 p-6 bg-gray-50 min-h-screen'>
+        <div className='flex flex-1 flex-col bg-gray-50 min-h-screen'>
           <AutoBreadcrumb />
-          {children}
+          <div className='flex flex-1 flex-col gap-4 p-6'>{children}</div>
         </div>
       </SidebarInset>
     </SidebarProvider>
