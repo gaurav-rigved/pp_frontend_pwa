@@ -66,7 +66,7 @@ function UserMenu() {
       // Clear admin session
       localStorage.removeItem('admin_token');
       localStorage.removeItem('user_role');
-      window.location.href = '/admin-login';
+      window.location.href = '/admin/login';
     } else {
       logout();
       window.location.href = '/login';

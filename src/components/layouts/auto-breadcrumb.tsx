@@ -34,6 +34,22 @@ const LABELS: Record<string, string> = {
   '/login': 'Login',
   '/signup': 'Sign Up',
 
+  // Admin routes
+  '/admin': 'Home',
+  '/admin/loans': 'Loans',
+  '/admin/loans/dashboard': 'Dashboard',
+  '/admin/loans/applicants': 'Loan Applicants',
+  '/admin/loans/lenders': 'Lenders',
+  '/admin/loans/payouts': 'Payouts',
+  '/admin/mutual-funds': 'Mutual Funds',
+  '/admin/mutual-funds/dashboard': 'Dashboard',
+  '/admin/mutual-funds/clients': 'Clients',
+  '/admin/mutual-funds/proposals': 'Proposals',
+  '/admin/mutual-funds/transactions': 'Transactions',
+  '/admin/mutual-funds/earnings': 'Earnings',
+  '/admin/mutual-funds/payouts': 'Payouts',
+  '/admin/partners': 'Partners',
+
   // Common terms
   '/dashboard': 'Dashboard',
   '/settings': 'Settings',
@@ -58,8 +74,13 @@ function getDynamicLabel(path: string): string | null {
     return 'Lead Details';
   }
 
-  // Handle any other dynamic routes with IDs
-  if (path.match(/\/[^/]+\/[^/]+\/[^/]+$/)) {
+  // Handle admin loan applicant detail route: /admin/loans/applicants/:id
+  if (path.match(/^\/admin\/loans\/applicants\/[^/]+$/)) {
+    return 'Applicant Details';
+  }
+
+  // Handle any other dynamic routes with IDs - but exclude admin routes
+  if (path.match(/\/[^/]+\/[^/]+\/[^/]+$/) && !path.startsWith('/admin')) {
     const segments = path.split('/');
     const parent = segments[segments.length - 2];
     return `${toTitleCase(parent)} Details`;
@@ -155,6 +176,42 @@ export default function AutoBreadcrumb() {
         const dynamicLabel = getDynamicLabel(eduLoanAcc);
         const label = dynamicLabel || LABELS[eduLoanAcc] || toTitleCase(seg);
         paths.push({ href: eduLoanAcc, label });
+      });
+
+      return paths;
+    }
+
+    // Special handling for admin routes
+    if (pathname.startsWith('/admin')) {
+      // Always start with Admin
+      paths.push({ href: '/admin', label: 'Admin' });
+
+      // If it's the main admin route, show as Home only
+      if (pathname === '/admin') {
+        return paths;
+      }
+
+      // Handle admin subroutes
+      const adminSegments = segments.slice(1); // Skip 'admin'
+      let adminAcc = '/admin';
+
+      adminSegments.forEach(seg => {
+        adminAcc += `/${seg}`;
+
+        // First check for exact match in LABELS
+        if (LABELS[adminAcc]) {
+          paths.push({ href: adminAcc, label: LABELS[adminAcc] });
+        } else {
+          // Check for dynamic routes
+          const dynamicLabel = getDynamicLabel(adminAcc);
+          if (dynamicLabel) {
+            paths.push({ href: adminAcc, label: dynamicLabel });
+          } else {
+            // Fallback to title case conversion
+            const label = toTitleCase(seg);
+            paths.push({ href: adminAcc, label });
+          }
+        }
       });
 
       return paths;

@@ -6,6 +6,11 @@ import {
   SidebarGroupContent,
   SidebarInset,
   SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
   SidebarProvider,
   SidebarRail,
   useSidebar,
@@ -23,89 +28,6 @@ import { useState, useEffect } from 'react';
 type AdminAppSidebarProps = {
   children?: React.ReactNode;
 };
-
-type AdminNavItem = {
-  title: string;
-  url: string;
-  icon: React.ComponentType<{ className?: string }>;
-  items?: Array<{
-    title: string;
-    url: string;
-  }>;
-};
-
-const adminNavItems: AdminNavItem[] = [
-  {
-    title: 'Home',
-    url: '/admin',
-    icon: HomeIcon,
-  },
-  {
-    title: 'Loans',
-    url: '#',
-    icon: FileText,
-    items: [
-      {
-        title: 'Dashboard',
-        url: '/admin/loans/dashboard',
-      },
-      {
-        title: 'Loan Applicants',
-        url: '/admin/loans/applicants',
-      },
-      {
-        title: 'Lenders',
-        url: '/admin/loans/lenders',
-      },
-      {
-        title: 'Payouts',
-        url: '/admin/loans/payouts',
-      },
-    ],
-  },
-  {
-    title: 'Mutual Funds',
-    url: '#',
-    icon: MutualFundsIcon,
-    items: [
-      {
-        title: 'Dashboard',
-        url: '/admin/mutual-funds/dashboard',
-      },
-      {
-        title: 'Clients',
-        url: '/admin/mutual-funds/clients',
-      },
-      {
-        title: 'Proposals',
-        url: '/admin/mutual-funds/proposals',
-      },
-      {
-        title: 'Transactions',
-        url: '/admin/mutual-funds/transactions',
-      },
-      {
-        title: 'Earnings',
-        url: '/admin/mutual-funds/earnings',
-      },
-      {
-        title: 'Payouts',
-        url: '/admin/mutual-funds/payouts',
-      },
-    ],
-  },
-  {
-    title: 'Partners',
-    url: '#',
-    icon: PartnersIcon,
-    items: [
-      {
-        title: 'Partners',
-        url: '/admin/partners',
-      },
-    ],
-  },
-];
 
 // Admin Header Component
 function AdminHeader() {
@@ -127,7 +49,7 @@ function AdminHeader() {
   const handleLogout = () => {
     localStorage.removeItem('admin_token');
     localStorage.removeItem('user_role');
-    window.location.href = '/admin-login';
+    window.location.href = '/admin/login';
   };
 
   return (
@@ -187,7 +109,7 @@ function AdminHeader() {
   );
 }
 
-// Component that uses the useSidebar hook
+// Component that uses the useSidebar hook - EXACT COPY of partner sidebar
 function AdminSidebarMenuContent() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -196,185 +118,355 @@ function AdminSidebarMenuContent() {
   // Track previous pathname to detect actual navigation
   const prevPathnameRef = React.useRef(location.pathname);
 
-  // Initialize dropdown states - Loans should be open by default to match design
+  // Initialize dropdown states from localStorage or default to false
   const [loansOpen, setLoansOpen] = React.useState(() => {
-    const saved = localStorage.getItem('admin-sidebar-loans-open');
-    return saved ? JSON.parse(saved) : true; // Default to open
-  });
-
-  const [mutualFundsOpen, setMutualFundsOpen] = React.useState(() => {
-    const saved = localStorage.getItem('admin-sidebar-mutual-funds-open');
-    return saved ? JSON.parse(saved) : false;
-  });
-
-  const [partnersOpen, setPartnersOpen] = React.useState(() => {
-    const saved = localStorage.getItem('admin-sidebar-partners-open');
-    return saved ? JSON.parse(saved) : false;
-  });
-
-  // Save dropdown states to localStorage
-  React.useEffect(() => {
-    localStorage.setItem('admin-sidebar-loans-open', JSON.stringify(loansOpen));
-    localStorage.setItem('admin-sidebar-mutual-funds-open', JSON.stringify(mutualFundsOpen));
-    localStorage.setItem('admin-sidebar-partners-open', JSON.stringify(partnersOpen));
-  }, [loansOpen, mutualFundsOpen, partnersOpen]);
-
-  // Close mobile sidebar when navigating
-  React.useEffect(() => {
-    if (prevPathnameRef.current !== location.pathname) {
-      if (isMobile) {
-        setOpenMobile(false);
-      }
-      prevPathnameRef.current = location.pathname;
+    try {
+      const saved = localStorage.getItem('admin-sidebar-loans-open');
+      return saved ? JSON.parse(saved) : false;
+    } catch {
+      return false;
     }
+  });
+  const [mutualFundsOpen, setMutualFundsOpen] = React.useState(() => {
+    try {
+      const saved = localStorage.getItem('admin-sidebar-mutual-funds-open');
+      return saved ? JSON.parse(saved) : false;
+    } catch {
+      return false;
+    }
+  });
+  const [partnersOpen, setPartnersOpen] = React.useState(() => {
+    try {
+      const saved = localStorage.getItem('admin-sidebar-partners-open');
+      return saved ? JSON.parse(saved) : false;
+    } catch {
+      return false;
+    }
+  });
+
+  // Helper function to check if a route is active
+  const isActive = (path: string) => location.pathname === path;
+  const isParentActive = (paths: string[]) =>
+    paths.some(path => location.pathname.startsWith(path));
+
+  // Helper function to check if a submenu item is active (including nested routes)
+  const isSubMenuActive = (path: string) => {
+    if (location.pathname === path) return true;
+    // Check if current path starts with the submenu path (for nested routes)
+    return location.pathname.startsWith(path + '/');
+  };
+
+  // Save dropdown states to localStorage when they change
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('admin-sidebar-loans-open', JSON.stringify(loansOpen));
+    } catch (error) {
+      console.warn('Failed to save admin-sidebar-loans-open:', error);
+    }
+  }, [loansOpen]);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('admin-sidebar-mutual-funds-open', JSON.stringify(mutualFundsOpen));
+    } catch (error) {
+      console.warn('Failed to save admin-sidebar-mutual-funds-open:', error);
+    }
+  }, [mutualFundsOpen]);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('admin-sidebar-partners-open', JSON.stringify(partnersOpen));
+    } catch (error) {
+      console.warn('Failed to save admin-sidebar-partners-open:', error);
+    }
+  }, [partnersOpen]);
+
+  // Auto-expand parent menus based on current route only on initial route changes
+  React.useEffect(() => {
+    const savedLoans = localStorage.getItem('admin-sidebar-loans-open');
+    const savedMutualFunds = localStorage.getItem('admin-sidebar-mutual-funds-open');
+    const savedPartners = localStorage.getItem('admin-sidebar-partners-open');
+
+    // Only auto-expand if user hasn't manually set a preference
+    if (location.pathname.startsWith('/admin/loans') && savedLoans === null) {
+      setLoansOpen(true);
+    }
+    if (location.pathname.startsWith('/admin/mutual-funds') && savedMutualFunds === null) {
+      setMutualFundsOpen(true);
+    }
+    if (location.pathname.startsWith('/admin/partners') && savedPartners === null) {
+      setPartnersOpen(true);
+    }
+  }, [location.pathname]);
+
+  // Auto-close mobile sidebar when route changes (but not on initial load)
+  React.useEffect(() => {
+    if (isMobile && prevPathnameRef.current !== location.pathname) {
+      setOpenMobile(false);
+    }
+    prevPathnameRef.current = location.pathname;
   }, [location.pathname, isMobile, setOpenMobile]);
 
-  const getDropdownState = (title: string) => {
-    switch (title) {
-      case 'Loans':
-        return { open: loansOpen, setOpen: setLoansOpen };
-      case 'Mutual Funds':
-        return { open: mutualFundsOpen, setOpen: setMutualFundsOpen };
-      case 'Partners':
-        return { open: partnersOpen, setOpen: setPartnersOpen };
-      default:
-        return { open: false, setOpen: () => {} };
-    }
+  // Navigation handler
+  const handleNavigation = (path: string) => {
+    navigate(path);
   };
 
   return (
-    <SidebarContent className='flex flex-col justify-start items-start overflow-hidden'>
+    <SidebarContent className='overflow-y-auto p-0 pb-4 scrollbar-hide'>
+      {/* Home */}
       <SidebarGroup>
         <SidebarGroupContent>
-          <SidebarMenu className='space-y-0'>
-            {adminNavItems.map(item => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.url;
-              const dropdownState = getDropdownState(item.title);
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuSubButton
+                onClick={() => handleNavigation('/admin')}
+                className={cn(
+                  'transition-colors duration-200 h-12 cursor-pointer',
+                  isActive('/admin') &&
+                    '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                )}
+              >
+                <HomeIcon />
+                <span>Home</span>
+              </SidebarMenuSubButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
 
-              if (item.items) {
-                // Dropdown menu item
-                return (
-                  <div
-                    key={item.title}
-                    className='self-stretch flex flex-col justify-start items-start'
-                  >
-                    <div
-                      className={cn(
-                        'self-stretch inline-flex justify-between items-center cursor-pointer hover:bg-gray-100',
-                        isActive && 'bg-violet-100'
-                      )}
-                      onClick={() => dropdownState.setOpen(!dropdownState.open)}
-                    >
-                      <div className='w-52 flex justify-between items-center'>
-                        <div className='flex-1 inline-flex flex-col justify-start items-start gap-2.5'>
-                          <div className='self-stretch py-4 inline-flex justify-between items-center'>
-                            <div className='pl-5 flex justify-start items-center gap-2.5'>
-                              <div className='w-4 h-4 inline-flex flex-col justify-center items-center gap-2.5'>
-                                <Icon className='w-3.5 h-2.5 outline outline-[1.50px] outline-offset-[-0.75px] outline-zinc-500' />
-                              </div>
-                              <div className='flex justify-center items-center gap-2.5'>
-                                <div
-                                  className={cn(
-                                    "justify-start text-sm font-semibold font-['Plus_Jakarta_Sans']",
-                                    isActive ? 'text-risd-blue-500' : 'text-zinc-500'
-                                  )}
-                                >
-                                  {item.title}
-                                </div>
-                              </div>
-                            </div>
-                            <div className='pr-2.5 flex justify-start items-center gap-2.5'>
-                              <ChevronDown
-                                className={cn(
-                                  'w-3 h-1.5 text-blue-500 transition-transform duration-200',
-                                  dropdownState.open && 'rotate-180'
-                                )}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    {dropdownState.open && (
-                      <div className='self-stretch flex flex-col justify-start items-start'>
-                        {item.items.map(subItem => {
-                          const isSubActive = location.pathname === subItem.url;
-                          return (
-                            <div
-                              key={subItem.title}
-                              className={cn(
-                                'self-stretch border-l-[5px] inline-flex justify-between items-center cursor-pointer hover:bg-gray-100',
-                                isSubActive ? 'bg-violet-100 border-risd-blue-500' : ''
-                              )}
-                              onClick={() => navigate(subItem.url)}
-                            >
-                              <div className='w-52 flex justify-between items-center'>
-                                <div className='flex-1 inline-flex flex-col justify-start items-start gap-2.5'>
-                                  <div className='self-stretch py-4 inline-flex justify-between items-center'>
-                                    <div className='pl-10 flex justify-start items-center gap-2.5'>
-                                      <div className='flex justify-center items-center gap-2.5'>
-                                        <div
-                                          className={cn(
-                                            "justify-start text-sm font-semibold font-['Plus_Jakarta_Sans']",
-                                            isSubActive
-                                              ? 'text-risd-blue-500'
-                                              : 'text-zinc-400 font-medium'
-                                          )}
-                                        >
-                                          {subItem.title}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-
-              // Regular menu item
-              return (
-                <div
-                  key={item.title}
+      {/* Loans */}
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setLoansOpen((o: boolean) => !o)}
+                className={cn(
+                  'transition-colors duration-200 h-12 cursor-pointer',
+                  isParentActive(['/admin/loans']) &&
+                    ' font-semibold text-[#2f52eb]  hover:bg-[#e6eeff] hover:text-[#2f52eb]'
+                )}
+              >
+                <FileText />
+                <span>Loans</span>
+                <ChevronDown
                   className={cn(
-                    'self-stretch inline-flex justify-between items-center cursor-pointer hover:bg-gray-100',
-                    isActive && 'bg-violet-100'
+                    'transition-transform duration-200 ml-auto',
+                    loansOpen ? 'rotate-180' : 'rotate-0'
                   )}
-                  onClick={() => navigate(item.url)}
-                >
-                  <div className='w-52 py-4 flex justify-between items-center'>
-                    <div className='pl-5 flex justify-start items-center gap-2.5'>
-                      <div className='w-4 h-4 inline-flex flex-col justify-start items-start gap-2.5'>
-                        <div className='w-3.5 h-3.5 relative overflow-hidden'>
-                          <Icon className='w-2.5 h-2.5 outline outline-[1.50px] outline-offset-[-0.75px] outline-zinc-500' />
-                        </div>
-                      </div>
-                      <div className='flex justify-center items-center gap-2.5'>
-                        <div
-                          className={cn(
-                            "justify-start text-sm font-medium font-['Plus_Jakarta_Sans']",
-                            isActive ? 'text-risd-blue-500 font-semibold' : 'text-zinc-400'
-                          )}
-                        >
-                          {item.title}
-                        </div>
-                      </div>
-                    </div>
-                    <div className='pr-2.5 flex justify-start items-center gap-2.5'>
-                      <div className='w-5 px-1 py-1.5 inline-flex flex-col justify-start items-start gap-2.5'>
-                        <div className='w-3 h-1.5 bg-blue-500' />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                />
+              </SidebarMenuButton>
+              {loansOpen && (
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/loans/dashboard')}
+                      isActive={isSubMenuActive('/admin/loans/dashboard')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/loans/dashboard') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Dashboard
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/loans/applicants')}
+                      isActive={isSubMenuActive('/admin/loans/applicants')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/loans/applicants') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Loan Applicants
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/loans/lenders')}
+                      isActive={isSubMenuActive('/admin/loans/lenders')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/loans/lenders') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Lenders
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/loans/payouts')}
+                      isActive={isSubMenuActive('/admin/loans/payouts')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/loans/payouts') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Payouts
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              )}
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      {/* Mutual Funds */}
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setMutualFundsOpen((o: boolean) => !o)}
+                className={cn(
+                  'transition-colors duration-200 h-12 cursor-pointer',
+                  isParentActive(['/admin/mutual-funds']) &&
+                    ' font-semibold text-[#2f52eb]  hover:bg-[#e6eeff] hover:text-[#2f52eb]'
+                )}
+              >
+                <MutualFundsIcon />
+                <span>Mutual Funds</span>
+                <ChevronDown
+                  className={cn(
+                    'transition-transform duration-200 ml-auto',
+                    mutualFundsOpen ? 'rotate-180' : 'rotate-0'
+                  )}
+                />
+              </SidebarMenuButton>
+              {mutualFundsOpen && (
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/mutual-funds/dashboard')}
+                      isActive={isSubMenuActive('/admin/mutual-funds/dashboard')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/mutual-funds/dashboard') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Dashboard
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/mutual-funds/clients')}
+                      isActive={isSubMenuActive('/admin/mutual-funds/clients')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/mutual-funds/clients') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Clients
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/mutual-funds/proposals')}
+                      isActive={isSubMenuActive('/admin/mutual-funds/proposals')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/mutual-funds/proposals') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Proposals
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/mutual-funds/transactions')}
+                      isActive={isSubMenuActive('/admin/mutual-funds/transactions')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/mutual-funds/transactions') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Transactions
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/mutual-funds/earnings')}
+                      isActive={isSubMenuActive('/admin/mutual-funds/earnings')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/mutual-funds/earnings') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Earnings
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/mutual-funds/payouts')}
+                      isActive={isSubMenuActive('/admin/mutual-funds/payouts')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/mutual-funds/payouts') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Payouts
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              )}
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      {/* Partners */}
+      <SidebarGroup className='mb-4'>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() => setPartnersOpen((o: boolean) => !o)}
+                className={cn(
+                  'transition-colors duration-200 h-12 cursor-pointer',
+                  isParentActive(['/admin/partners']) &&
+                    'font-semibold text-[#2f52eb] hover:bg-[#e6eeff] hover:text-[#2f52eb]'
+                )}
+              >
+                <PartnersIcon />
+                <span>Partners</span>
+                <ChevronDown
+                  className={cn(
+                    'transition-transform duration-200 ml-auto',
+                    partnersOpen ? 'rotate-180' : 'rotate-0'
+                  )}
+                />
+              </SidebarMenuButton>
+              {partnersOpen && (
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton
+                      onClick={() => handleNavigation('/admin/partners')}
+                      isActive={isSubMenuActive('/admin/partners')}
+                      className={cn(
+                        'transition-colors duration-200 h-12 cursor-pointer',
+                        isSubMenuActive('/admin/partners') &&
+                          '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                      )}
+                    >
+                      Partners
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              )}
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
