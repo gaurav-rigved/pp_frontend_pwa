@@ -41,18 +41,18 @@ export default function HomePage() {
 
   const dashboardState = getDashboardState();
 
-  const getPageTitle = () => {
-    switch (dashboardState) {
-      case 'mf':
-        return 'Partner dashboard - (MF Activated)';
-      case 'loans':
-        return 'Partner dashboard - (Loans Activated)';
-      case 'both':
-        return 'Partner dashboard - (MF/Loans Activated)';
-      default:
-        return 'Partner dashboard - (No Product Activated)';
-    }
-  };
+  // const getPageTitle = () => {
+  //   switch (dashboardState) {
+  //     case 'mf':
+  //       return 'Partner dashboard - (MF Activated)';
+  //     case 'loans':
+  //       return 'Partner dashboard - (Loans Activated)';
+  //     case 'both':
+  //       return 'Partner dashboard - (MF/Loans Activated)';
+  //     default:
+  //       return 'Partner dashboard - (No Product Activated)';
+  //   }
+  // };
 
   if (isLoading) {
     return (
@@ -92,7 +92,7 @@ export default function HomePage() {
   return (
     <div className='mx-auto w-full max-w-screen-2xl p-4 sm:p-6'>
       <div className='mb-2'>
-        <span className='text-sm text-slate-600'>{getPageTitle()}</span>
+        {/* <span className='text-sm text-slate-600'>{getPageTitle()}</span> */}
       </div>
       <WelcomeBanner />
 
@@ -104,7 +104,7 @@ export default function HomePage() {
             desc={`Ready to boost your income${profileData?.partner?.fullName ? `, ${profileData.partner.fullName.split(' ')[0]}` : ''}? Activate mutual funds on EduFund and start earning high commissions.`}
             icon={<img src={WalletIcon} alt='Wallet' className='size-8' />}
             onLearnHref='/mutual-fund/learn'
-            onActivateHref='/mutual-fund/activate'
+            onActivateHref='#'
             canActivate={profileData?.partner?.stats?.canActivateServices?.mutualFunds ?? true}
           />
           <FeatureCard
@@ -112,7 +112,7 @@ export default function HomePage() {
             desc={`Start distributing education loans through EduFund${profileData?.partner?.fullName ? `, ${profileData.partner.fullName.split(' ')[0]}` : ''}. Help your clients fulfill their dreams and activate a new revenue stream.`}
             icon={<img src={EducationIcon} alt='Education' className='size-8' />}
             onLearnHref='/edu-loan/learn'
-            onActivateHref='/edu-loan/activate'
+            onActivateHref='#'
             canActivate={profileData?.partner?.stats?.canActivateServices?.loans ?? true}
           />
         </div>
@@ -375,11 +375,7 @@ function EducationLoanActivationCard({ profileData }: { profileData?: ProfileDat
               disabled={!canActivate}
               asChild={canActivate}
             >
-              {canActivate ? (
-                <a href='/edu-loan/activate'>Activate now</a>
-              ) : (
-                <span>Complete verification</span>
-              )}
+              {canActivate ? <a href='#'>Activate now</a> : <span>Complete verification</span>}
             </Button>
           </div>
         </div>
@@ -417,11 +413,7 @@ function MutualFundsActivationCard({ profileData }: { profileData?: ProfileData 
               disabled={!canActivate}
               asChild={canActivate}
             >
-              {canActivate ? (
-                <a href='/mutual-fund/activate'>Activate now</a>
-              ) : (
-                <span>Complete verification</span>
-              )}
+              {canActivate ? <a href='#'>Activate now</a> : <span>Complete verification</span>}
             </Button>
           </div>
         </div>

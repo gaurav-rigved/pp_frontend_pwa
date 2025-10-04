@@ -3,6 +3,8 @@ import { useLogin } from '../hooks/useLogin';
 import MobileForm from './MobileForm';
 import OtpForm from './OtpForm';
 import LogoSvg from '@/assets/logo/logo.svg';
+import InvestmentBg from '@/assets/Investment page BG.png';
+import MobileSignupBg from '@/assets/bg of signup for mobile.png';
 
 export default function LoginForm() {
   const {
@@ -29,13 +31,13 @@ export default function LoginForm() {
       <div
         className='hidden sm:flex fixed inset-0 w-screen h-screen justify-center overflow-auto'
         style={{
-          backgroundImage: "url('/src/assets/Investment page BG.png')",
+          backgroundImage: `url(${InvestmentBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
         }}
       >
-        <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 pt-16'>
+        <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 pt-24'>
           <div className='text-center mb-6'>
             <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>
@@ -85,14 +87,14 @@ export default function LoginForm() {
       <div
         className='sm:hidden fixed inset-0 w-screen h-screen flex justify-center overflow-auto'
         style={{
-          backgroundImage: "url('/src/assets/bg of signup for mobile.png')",
+          backgroundImage: `url(${MobileSignupBg})`,
           backgroundSize: '100% 40%',
           backgroundPosition: 'top center',
           backgroundRepeat: 'no-repeat',
           backgroundColor: '#EEF4FF',
         }}
       >
-        <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 pt-16'>
+        <div className='w-full max-w-[530px] mx-auto px-3 sm:px-4 pt-24'>
           <div className='text-center mb-4'>
             <img src={LogoSvg} alt='EduFund' className='h-6 mx-auto' />
           </div>

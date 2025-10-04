@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home as HomeIcon, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -82,8 +82,89 @@ export default function AutoBreadcrumb() {
     const paths: { href: string; label: string }[] = [];
     let acc = '';
 
-    // Always include root as first item
-    paths.push({ href: '/', label: LABELS['/'] || 'Home' });
+    // Special handling for mutual funds routes
+    if (pathname.startsWith('/mutual-fund')) {
+      // For inactive route, show: Mutual Funds > Dashboard
+      if (pathname === '/mutual-fund/inactive') {
+        paths.push({ href: '/mutual-fund', label: 'Mutual Funds' });
+        paths.push({ href: '/mutual-fund/inactive', label: 'Dashboard' });
+        return paths;
+      }
+
+      // For learn route, show: Mutual Funds > Dashboard (same as main dashboard)
+      if (pathname === '/mutual-fund/learn') {
+        paths.push({ href: '/mutual-fund', label: 'Mutual Funds' });
+        paths.push({ href: '/mutual-fund/learn', label: 'Dashboard' });
+        return paths;
+      }
+
+      // For all other mutual fund routes, show: Mutual Funds > [current page]
+      paths.push({ href: '/mutual-fund', label: 'Mutual Funds' });
+
+      // If it's the main mutual fund route, show as Dashboard
+      if (pathname === '/mutual-fund') {
+        paths.push({ href: '/mutual-fund', label: 'Dashboard' });
+        return paths;
+      }
+
+      // For other mutual fund subroutes, add them normally
+      const mutualFundSegments = segments.slice(1); // Skip 'mutual-fund'
+      let mutualFundAcc = '/mutual-fund';
+
+      mutualFundSegments.forEach(seg => {
+        mutualFundAcc += `/${seg}`;
+        const dynamicLabel = getDynamicLabel(mutualFundAcc);
+        const label = dynamicLabel || LABELS[mutualFundAcc] || toTitleCase(seg);
+        paths.push({ href: mutualFundAcc, label });
+      });
+
+      return paths;
+    }
+
+    // Special handling for education loan routes
+    if (pathname.startsWith('/edu-loan')) {
+      // For inactive route, show: Education Loan > Dashboard
+      if (pathname === '/edu-loan/inactive') {
+        paths.push({ href: '/edu-loan', label: 'Education Loan' });
+        paths.push({ href: '/edu-loan/inactive', label: 'Dashboard' });
+        return paths;
+      }
+
+      // For learn route, show: Education Loan > Dashboard (same as main dashboard)
+      if (pathname === '/edu-loan/learn') {
+        paths.push({ href: '/edu-loan', label: 'Education Loan' });
+        paths.push({ href: '/edu-loan/learn', label: 'Dashboard' });
+        return paths;
+      }
+
+      // For all other education loan routes, show: Education Loan > [current page]
+      paths.push({ href: '/edu-loan', label: 'Education Loan' });
+
+      // If it's the main education loan route, show as Dashboard
+      if (pathname === '/edu-loan') {
+        paths.push({ href: '/edu-loan', label: 'Dashboard' });
+        return paths;
+      }
+
+      // For other education loan subroutes, add them normally
+      const eduLoanSegments = segments.slice(1); // Skip 'edu-loan'
+      let eduLoanAcc = '/edu-loan';
+
+      eduLoanSegments.forEach(seg => {
+        eduLoanAcc += `/${seg}`;
+        const dynamicLabel = getDynamicLabel(eduLoanAcc);
+        const label = dynamicLabel || LABELS[eduLoanAcc] || toTitleCase(seg);
+        paths.push({ href: eduLoanAcc, label });
+      });
+
+      return paths;
+    }
+
+    // Default behavior for all other routes - never include Home
+    // If we're at root, don't show any breadcrumbs
+    if (pathname === '/') {
+      return paths;
+    }
 
     segments.forEach(seg => {
       acc += `/${seg}`;
@@ -98,6 +179,11 @@ export default function AutoBreadcrumb() {
   // Last item is current page
   const lastIndex = crumbs.length - 1;
 
+  // Don't render breadcrumb if there are no crumbs (e.g., on home page)
+  if (crumbs.length === 0) {
+    return null;
+  }
+
   return (
     <nav className='bg-white border-b border-gray-200 py-3'>
       <div className='mx-auto max-w-screen-2xl px-4 sm:px-6'>
@@ -105,17 +191,11 @@ export default function AutoBreadcrumb() {
           <BreadcrumbList>
             {crumbs.map((c, idx) => {
               const isLast = idx === lastIndex;
+
               return (
                 <>
                   <BreadcrumbItem key={c.href}>
-                    {idx === 0 ? (
-                      <BreadcrumbLink asChild>
-                        <Link to={c.href} className='flex items-center gap-1'>
-                          <HomeIcon className='h-4 w-4' />
-                          {c.label}
-                        </Link>
-                      </BreadcrumbLink>
-                    ) : isLast ? (
+                    {isLast ? (
                       <BreadcrumbPage>{c.label}</BreadcrumbPage>
                     ) : (
                       <BreadcrumbLink asChild>

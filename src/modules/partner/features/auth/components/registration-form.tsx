@@ -19,6 +19,8 @@ import {
   trimAndNormalizeName,
 } from '@/utils/inputUtils';
 import LogoSvg from '@/assets/logo/logo.svg';
+import InvestmentBg from '@/assets/Investment page BG.png';
+import MobileSignupBg from '@/assets/bg of signup for mobile.png';
 
 export function RegistrationForm() {
   const {
@@ -139,7 +141,7 @@ export function RegistrationForm() {
       <div
         className='hidden sm:flex fixed inset-0 w-screen h-screen items-center justify-center overflow-auto'
         style={{
-          backgroundImage: "url('/src/assets/Investment page BG.png')",
+          backgroundImage: `url(${InvestmentBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
@@ -408,7 +410,7 @@ export function RegistrationForm() {
       <div
         className='sm:hidden fixed inset-0 w-screen h-screen flex items-center justify-center overflow-auto'
         style={{
-          backgroundImage: "url('/src/assets/bg of signup for mobile.png')",
+          backgroundImage: `url(${MobileSignupBg})`,
           backgroundSize: '100% 40%',
           backgroundPosition: 'top center',
           backgroundRepeat: 'no-repeat',

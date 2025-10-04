@@ -1,7 +1,7 @@
-import axios, { AxiosError } from 'axios';
+import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import ENV from '../config/constant';
-import { useAuthStore } from '../store/useAuthStore';
 import { errorHandler } from './errorHandler';
+import { tokenManager } from './tokenManager';
 import { ApiError } from '../types/errors';
 
 console.log('🚀 Creating API instance with baseURL:', ENV.BASE_URL);
@@ -15,16 +15,17 @@ const api = axios.create({
 
 console.log('✅ API instance created. BaseURL:', api.defaults.baseURL);
 
-api.interceptors.request.use(config => {
-  // Access token from Zustand store if available (without React hooks)
+api.interceptors.request.use(async config => {
+  // Get a valid token (will refresh if needed)
   try {
-    const token = useAuthStore.getState().token;
+    const token = await tokenManager.getValidAccessToken();
     if (token) {
       config.headers = config.headers ?? {};
       config.headers.Authorization = `Bearer ${token}`;
     }
-  } catch {
-    // ignore errors
+  } catch (error) {
+    console.warn('Failed to get valid access token:', error);
+    // Continue with request without token
   }
   return config;
 });
@@ -47,7 +48,34 @@ api.interceptors.response.use(
     }
     return response.data;
   },
-  (error: AxiosError<unknown>) => {
+  async (error: AxiosError<unknown>) => {
+    // Extend the request type with a _retry flag to avoid using `any`
+    type RetryableRequest = AxiosRequestConfig & { _retry?: boolean };
+    const originalRequest = error.config as RetryableRequest;
+
+    // Check if this is a 401 error and we haven't already tried to refresh
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+      // Mark this request as retried to prevent infinite loops
+      originalRequest._retry = true;
+
+      try {
+        // Attempt to refresh the token
+        const newToken = await tokenManager.handle401Response();
+
+        if (newToken) {
+          // Update the authorization header and retry the request
+          originalRequest.headers = originalRequest.headers || {};
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+
+          // Retry the original request with new token
+          return api(originalRequest);
+        }
+      } catch (refreshError) {
+        console.error('Token refresh failed during 401 handling:', refreshError);
+        // Fall through to normal error handling
+      }
+    }
+
     // Check if this is an auth-related error where we want to handle errors manually
     const isManualErrorHandling =
       error.config?.url?.includes('/auth/partner/register') ||
@@ -58,13 +86,14 @@ api.interceptors.response.use(
       error.config?.url?.includes('/auth/partner/request-mobile-otp') ||
       error.config?.url?.includes('/auth/partner/verify-mobile') ||
       error.config?.url?.includes('/auth/partner/request-email-otp') ||
-      error.config?.url?.includes('/auth/partner/verify-email');
+      error.config?.url?.includes('/auth/partner/verify-email') ||
+      error.config?.url?.includes('/auth/refresh'); // Don't auto-handle refresh errors
 
     // Use the centralized error handler
     const apiError: ApiError = errorHandler.handleApiError(error, {
       showToast: !isManualErrorHandling, // Don't show automatic toast for auth errors we handle manually
       logError: true,
-      redirectOnAuthError: true,
+      redirectOnAuthError: false, // We handle auth errors with token refresh now
     });
 
     return Promise.reject(apiError);
