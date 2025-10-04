@@ -543,56 +543,65 @@ export default function LoanApplicantListing() {
   };
 
   return (
-    <div className='min-h-screen bg-[#f9faff]'>
+    <div className='h-screen bg-[#f9faff] flex flex-col'>
       {/* Header */}
-      <div className='flex justify-between items-center mb-6'>
-        <h1 className='text-base font-semibold text-gray-800 leading-6'>Loan applicants listing</h1>
-        <div className='flex items-center gap-3'>
-          <Button variant='outline' className='flex items-center gap-2' onClick={handleCSVDownload}>
-            <Download className='h-4 w-4' />
-            Download CSV
+      <div className='flex justify-between items-center p-4 sm:p-6 pb-4 flex-shrink-0'>
+        <h1 className='text-sm sm:text-base font-semibold text-gray-800 leading-6 truncate pr-2'>
+          Loan applicants listing
+        </h1>
+        <div className='flex items-center gap-2 sm:gap-3 flex-shrink-0'>
+          <Button
+            variant='outline'
+            className='flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-xs sm:text-sm'
+            onClick={handleCSVDownload}
+          >
+            <Download className='h-3 w-3 sm:h-4 sm:w-4' />
+            <span className='hidden sm:inline'>Download CSV</span>
+            <span className='sm:hidden'>CSV</span>
           </Button>
           <Button
             variant='outline'
-            className='flex items-center gap-2 h-10 px-6 py-2.5 bg-white border-2 border-[#2f52eb] text-[#2f52eb] font-semibold text-sm hover:bg-[#f0f4ff]'
+            className='flex items-center gap-1 sm:gap-2 h-8 sm:h-10 px-2 sm:px-4 py-2 text-xs sm:text-sm bg-white border-2 border-[#2f52eb] text-[#2f52eb] font-semibold hover:bg-[#f0f4ff]'
           >
-            <Upload className='h-4 w-4' />
-            Bulk upload
+            <Upload className='h-3 w-3 sm:h-4 sm:w-4' />
+            <span className='hidden sm:inline'>Bulk upload</span>
+            <span className='sm:hidden'>Upload</span>
           </Button>
-          <Button className='flex items-center gap-2 h-10 px-6 py-2.5 bg-[#2f52eb] hover:bg-[#1e3a8a] text-white font-semibold text-sm'>
-            <Plus className='h-4 w-4' />
-            Add applicant
+          <Button className='flex items-center gap-1 sm:gap-2 h-8 sm:h-10 px-2 sm:px-4 py-2 bg-[#2f52eb] hover:bg-[#1e3a8a] text-white font-semibold text-xs sm:text-sm'>
+            <Plus className='h-3 w-3 sm:h-4 sm:w-4' />
+            <span className='hidden sm:inline'>Add applicant</span>
+            <span className='sm:hidden'>Add</span>
           </Button>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div>
-        <Card className='bg-white shadow-sm border border-gray-100'>
-          <CardContent className='p-0'>
+      {/* Main Content Container */}
+      <div className='flex-1 flex flex-col overflow-hidden'>
+        <Card className='bg-white shadow-sm border border-gray-100 flex-1 flex flex-col overflow-hidden'>
+          <CardContent className='p-0 flex-1 flex flex-col overflow-hidden'>
             {/* Filters */}
-            <div className='p-6 border-b border-gray-200'>
-              <div className='flex items-end justify-between gap-4'>
+            <div className='p-4 sm:p-6 border-b border-gray-200'>
+              <div className='flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4'>
                 {/* Left side - Search and Filters */}
                 <div className='flex items-end gap-4 flex-1'>
                   {/* Search Bar */}
-                  <div className='w-[280px]'>
+                  <div className='w-full sm:w-[280px] min-w-[200px]'>
                     <div className='relative'>
                       <Search className='absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400' />
                       <Input
                         placeholder='Search'
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
-                        className='pl-10 h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'
+                        className='pl-10 h-9 sm:h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb] text-sm'
                       />
                     </div>
                   </div>
 
                   {/* Lead Stage Filter */}
-                  <div className='w-[169px]'>
+                  <div className='w-full sm:w-[169px] min-w-[140px]'>
                     <Select value={leadStageFilter} onValueChange={setLeadStageFilter}>
-                      <SelectTrigger className='h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
-                        <SelectValue placeholder='Select lead stage' />
+                      <SelectTrigger className='h-9 sm:h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
+                        <SelectValue placeholder='All Lead Stages' />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value='all'>All Lead Stages</SelectItem>
@@ -606,10 +615,10 @@ export default function LoanApplicantListing() {
                   </div>
 
                   {/* Intake Filter */}
-                  <div className='w-[138px]'>
+                  <div className='w-full sm:w-[138px] min-w-[120px]'>
                     <Select value={intakeFilter} onValueChange={setIntakeFilter}>
-                      <SelectTrigger className='h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
-                        <SelectValue placeholder='Select intake' />
+                      <SelectTrigger className='h-9 sm:h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
+                        <SelectValue placeholder='All Intakes' />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value='all'>All Intakes</SelectItem>
@@ -622,10 +631,10 @@ export default function LoanApplicantListing() {
                   </div>
 
                   {/* Advisor Filter */}
-                  <div className='w-[169px]'>
+                  <div className='w-full sm:w-[169px] min-w-[140px]'>
                     <Select value={advisorFilter} onValueChange={setAdvisorFilter}>
-                      <SelectTrigger className='h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
-                        <SelectValue placeholder='Loan advisor' />
+                      <SelectTrigger className='h-9 sm:h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
+                        <SelectValue placeholder='All Advisors' />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value='all'>All Advisors</SelectItem>
@@ -643,34 +652,35 @@ export default function LoanApplicantListing() {
                 </div>
 
                 {/* Right side - More Filters and Download */}
-                <div className='flex items-center gap-3'>
+                <div className='flex items-center gap-2 sm:gap-3 flex-shrink-0'>
                   <Button
                     variant='outline'
                     onClick={() => setShowMoreFilters(!showMoreFilters)}
-                    className='flex items-center gap-1.5 h-8 px-3 py-1.5 bg-white border border-gray-200 text-[#2f52eb] font-semibold text-xs hover:bg-gray-50'
+                    className='flex items-center gap-1 sm:gap-1.5 h-7 sm:h-8 px-2 sm:px-3 py-1 sm:py-1.5 bg-white border border-gray-200 text-[#2f52eb] font-semibold text-xs hover:bg-gray-50'
                   >
-                    <Filter className='h-4 w-4' />
-                    More filters
+                    <Filter className='h-3 w-3 sm:h-4 sm:w-4' />
+                    <span className='hidden sm:inline'>More filters</span>
+                    <span className='sm:hidden'>Filters</span>
                   </Button>
                   <Button
                     variant='outline'
                     onClick={handleCSVDownload}
-                    className='flex items-center justify-center w-9 h-9 p-1 bg-[#edeef0] hover:bg-gray-200 border-0'
+                    className='flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 p-1 bg-[#edeef0] hover:bg-gray-200 border-0'
                   >
-                    <Download className='h-5 w-5' />
+                    <Download className='h-3 w-3 sm:h-5 sm:w-5' />
                   </Button>
                 </div>
               </div>
 
               {/* More Filters Section */}
               {showMoreFilters && (
-                <div className='mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg'>
+                <div className='mt-3 sm:mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 p-3 sm:p-4 bg-gray-50 rounded-lg'>
                   <div>
-                    <label className='block text-sm font-medium text-gray-700 mb-1'>
+                    <label className='block text-xs sm:text-sm font-medium text-gray-700 mb-1'>
                       Lead Stage
                     </label>
                     <Select value={leadStageFilter} onValueChange={setLeadStageFilter}>
-                      <SelectTrigger className='h-10'>
+                      <SelectTrigger className='h-9 sm:h-10 text-sm'>
                         <SelectValue placeholder='All Lead Stages' />
                       </SelectTrigger>
                       <SelectContent>
@@ -685,9 +695,11 @@ export default function LoanApplicantListing() {
                   </div>
 
                   <div>
-                    <label className='block text-sm font-medium text-gray-700 mb-1'>Intake</label>
+                    <label className='block text-xs sm:text-sm font-medium text-gray-700 mb-1'>
+                      Intake
+                    </label>
                     <Select value={intakeFilter} onValueChange={setIntakeFilter}>
-                      <SelectTrigger className='h-10'>
+                      <SelectTrigger className='h-9 sm:h-10 text-sm'>
                         <SelectValue placeholder='All Intakes' />
                       </SelectTrigger>
                       <SelectContent>
@@ -701,9 +713,11 @@ export default function LoanApplicantListing() {
                   </div>
 
                   <div>
-                    <label className='block text-sm font-medium text-gray-700 mb-1'>Advisor</label>
+                    <label className='block text-xs sm:text-sm font-medium text-gray-700 mb-1'>
+                      Advisor
+                    </label>
                     <Select value={advisorFilter} onValueChange={setAdvisorFilter}>
-                      <SelectTrigger className='h-10'>
+                      <SelectTrigger className='h-9 sm:h-10 text-sm'>
                         <SelectValue placeholder='All Advisors' />
                       </SelectTrigger>
                       <SelectContent>
@@ -724,13 +738,13 @@ export default function LoanApplicantListing() {
 
               {/* More Filters Section */}
               {showMoreFilters && (
-                <div className='mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg'>
+                <div className='mt-3 sm:mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 p-3 sm:p-4 bg-gray-50 rounded-lg'>
                   <div>
-                    <label className='block text-sm font-medium text-gray-700 mb-1'>
+                    <label className='block text-xs sm:text-sm font-medium text-gray-700 mb-1'>
                       Application Status
                     </label>
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                      <SelectTrigger className='h-10'>
+                      <SelectTrigger className='h-9 sm:h-10 text-sm'>
                         <SelectValue placeholder='All Status' />
                       </SelectTrigger>
                       <SelectContent>
@@ -745,11 +759,11 @@ export default function LoanApplicantListing() {
                   </div>
 
                   <div>
-                    <label className='block text-sm font-medium text-gray-700 mb-1'>
+                    <label className='block text-xs sm:text-sm font-medium text-gray-700 mb-1'>
                       Country of Study
                     </label>
                     <Select>
-                      <SelectTrigger className='h-10'>
+                      <SelectTrigger className='h-9 sm:h-10 text-sm'>
                         <SelectValue placeholder='All Countries' />
                       </SelectTrigger>
                       <SelectContent>
@@ -764,9 +778,11 @@ export default function LoanApplicantListing() {
                   </div>
 
                   <div>
-                    <label className='block text-sm font-medium text-gray-700 mb-1'>Course</label>
+                    <label className='block text-xs sm:text-sm font-medium text-gray-700 mb-1'>
+                      Course
+                    </label>
                     <Select>
-                      <SelectTrigger className='h-10'>
+                      <SelectTrigger className='h-9 sm:h-10 text-sm'>
                         <SelectValue placeholder='All Courses' />
                       </SelectTrigger>
                       <SelectContent>
@@ -792,288 +808,316 @@ export default function LoanApplicantListing() {
               />
             )}
 
-            {/* Table */}
-            <div className='overflow-x-auto max-w-full'>
-              <table
-                className='min-w-full border border-gray-200 rounded-[8px]'
-                style={{ width: 'max-content' }}
-              >
-                <thead className='bg-[#f3f6f9]'>
-                  <tr>
-                    <th className='w-12 px-5 py-3 text-left border-b border-gray-200 sticky left-0 bg-[#f3f6f9] z-10'>
-                      <Checkbox
-                        checked={isAllSelected}
-                        onCheckedChange={handleSelectAll}
-                        className='w-4 h-4'
-                      />
-                    </th>
-                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200 sticky left-12 bg-[#f3f6f9] z-10'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Applicant name</span>
-                      </div>
-                    </th>
-                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Created date</span>
-                      </div>
-                    </th>
-                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Mobile no</span>
-                        <button onClick={() => handleSort('mobileNo')} className='ml-1'>
-                          {sortConfig.key === 'mobileNo' ? (
-                            sortConfig.direction === 'asc' ? (
-                              <ChevronUp className='h-3.5 w-3.5' />
-                            ) : (
-                              <ChevronDown className='h-3.5 w-3.5' />
-                            )
-                          ) : (
-                            <ChevronUp className='h-3.5 w-3.5 text-gray-300' />
-                          )}
-                        </button>
-                      </div>
-                    </th>
-                    <th className='w-48 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Email</span>
-                        <button onClick={() => handleSort('email')} className='ml-1'>
-                          {sortConfig.key === 'email' ? (
-                            sortConfig.direction === 'asc' ? (
-                              <ChevronUp className='h-3.5 w-3.5' />
-                            ) : (
-                              <ChevronDown className='h-3.5 w-3.5' />
-                            )
-                          ) : (
-                            <ChevronUp className='h-3.5 w-3.5 text-gray-300' />
-                          )}
-                        </button>
-                      </div>
-                    </th>
-                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Loan required</span>
-                      </div>
-                    </th>
-                    <th className='w-48 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Applicant source</span>
-                      </div>
-                    </th>
-                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Target intake</span>
-                      </div>
-                    </th>
-                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Country of study</span>
-                      </div>
-                    </th>
-                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Course</span>
-                      </div>
-                    </th>
-                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Loan RM</span>
-                      </div>
-                    </th>
-                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Loan Advisor</span>
-                      </div>
-                    </th>
-                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>
-                          Application status
-                        </span>
-                      </div>
-                    </th>
-                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Lender status</span>
-                      </div>
-                    </th>
-                    <th className='w-24 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Relogin count</span>
-                      </div>
-                    </th>
-                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Admit status</span>
-                      </div>
-                    </th>
-                    <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Program of study</span>
-                      </div>
-                    </th>
-                    <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
-                      <div className='flex items-center gap-1'>
-                        <span className='text-sm font-medium text-[#353740]'>Follow up at</span>
-                      </div>
-                    </th>
-                    <th className='w-24 px-5 py-3 text-left text-sm font-medium text-[#353740] border-b border-gray-200'>
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className='bg-white'>
-                  {currentApplicants.map((applicant, index) => (
-                    <tr
-                      key={applicant.id}
-                      className={`cursor-pointer border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-gray-100`}
-                      onClick={() => handleApplicantClick(applicant.id)}
-                    >
-                      <td
-                        className='w-12 px-5 py-4 whitespace-nowrap sticky left-0 bg-white z-10'
-                        onClick={e => e.stopPropagation()}
-                      >
-                        <Checkbox
-                          checked={selectedApplicants.includes(applicant.id)}
-                          onCheckedChange={checked =>
-                            handleSelectApplicant(applicant.id, checked as boolean)
-                          }
-                          className='w-4 h-4'
-                        />
-                      </td>
-                      <td className='w-40 px-5 py-4 whitespace-nowrap sticky left-12 bg-white z-10'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>
-                          {applicant.firstName} {applicant.lastName}
-                        </div>
-                      </td>
-                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>
-                          {new Date(applicant.createdDate).toLocaleDateString()}
-                        </div>
-                      </td>
-                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>
-                          {applicant.mobileNo}
-                        </div>
-                      </td>
-                      <td className='w-48 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>{applicant.email}</div>
-                      </td>
-                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>
-                          {applicant.loanRequired}
-                        </div>
-                      </td>
-                      <td className='w-48 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84] leading-[1.5]'>
-                          <div className='mb-0'>{applicant.applicantSource}</div>
-                          <div className='text-xs text-[#7c7e84]'>Rl_Loans_USA_Uni_02/10/24</div>
-                        </div>
-                      </td>
-                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>
-                          {applicant.targetIntake}
-                        </div>
-                      </td>
-                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
-                        <div className='flex items-center'>
-                          <div className='bg-gray-100 px-2 py-1 rounded text-xs font-medium text-[#7c7e84]'>
-                            {applicant.countryOfStudy}
+            {/* Table Container - Fixed height with vertical scroll */}
+            <div className='flex-1 overflow-hidden'>
+              <div className='h-full overflow-auto'>
+                <div className='min-h-full'>
+                  <table
+                    className='min-w-full border border-gray-200 rounded-[8px]'
+                    style={{ width: 'max-content', minWidth: '100%' }}
+                  >
+                    <thead className='bg-[#f3f6f9]'>
+                      <tr>
+                        <th className='w-12 px-5 py-3 text-left border-b border-gray-200 sticky left-0 bg-[#f3f6f9] z-10'>
+                          <Checkbox
+                            checked={isAllSelected}
+                            onCheckedChange={handleSelectAll}
+                            className='w-4 h-4'
+                          />
+                        </th>
+                        <th className='w-40 px-5 py-3 text-left border-b border-gray-200 sticky left-12 bg-[#f3f6f9] z-10'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Applicant name
+                            </span>
                           </div>
-                        </div>
-                      </td>
-                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>{applicant.course}</div>
-                      </td>
-                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-normal text-[#353740]'>{applicant.loanRM}</div>
-                      </td>
-                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-normal text-[#353740]'>
-                          {applicant.loanAdvisor}
-                        </div>
-                      </td>
-                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
-                        <div className='bg-[#eaeefd] flex items-center gap-1 px-2 py-1 rounded'>
-                          <div className='w-4 h-4 bg-[#353740] rounded-full flex items-center justify-center'>
-                            <div className='w-2 h-2 bg-white rounded-full'></div>
+                        </th>
+                        <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>Created date</span>
                           </div>
-                          <span className='text-xs font-medium text-[#353740]'>
-                            {applicant.applicationStatus}
-                          </span>
-                        </div>
-                      </td>
-                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
-                        <StatusBadge status={applicant.lenderStatus} />
-                      </td>
-                      <td className='w-24 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>
-                          {applicant.reLoginCount}
-                        </div>
-                      </td>
-                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>
-                          {applicant.admitStatus}
-                        </div>
-                      </td>
-                      <td className='w-40 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84]'>
-                          {applicant.programOfStudy}
-                        </div>
-                      </td>
-                      <td className='w-32 px-5 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-[#7c7e84] leading-[1.5]'>
-                          {applicant.followUpAt === '-' ? (
-                            <div>-</div>
-                          ) : (
-                            <>
-                              <div>{new Date(applicant.followUpAt).toLocaleDateString()}</div>
-                              <div className='text-xs'>04:26 PM</div>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                      <td
-                        className='w-24 px-5 py-4 whitespace-nowrap'
-                        onClick={e => e.stopPropagation()}
-                      >
-                        <div className='flex items-center gap-1'>
-                          <Button
-                            variant='ghost'
-                            size='sm'
-                            onClick={() => handleActionClick('approve', applicant)}
-                            className='h-8 w-8 p-0 text-green-600 hover:text-green-700 hover:bg-green-50'
-                            title='Approve'
+                        </th>
+                        <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>Mobile no</span>
+                            <button onClick={() => handleSort('mobileNo')} className='ml-1'>
+                              {sortConfig.key === 'mobileNo' ? (
+                                sortConfig.direction === 'asc' ? (
+                                  <ChevronUp className='h-3.5 w-3.5' />
+                                ) : (
+                                  <ChevronDown className='h-3.5 w-3.5' />
+                                )
+                              ) : (
+                                <ChevronUp className='h-3.5 w-3.5 text-gray-300' />
+                              )}
+                            </button>
+                          </div>
+                        </th>
+                        <th className='w-48 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>Email</span>
+                            <button onClick={() => handleSort('email')} className='ml-1'>
+                              {sortConfig.key === 'email' ? (
+                                sortConfig.direction === 'asc' ? (
+                                  <ChevronUp className='h-3.5 w-3.5' />
+                                ) : (
+                                  <ChevronDown className='h-3.5 w-3.5' />
+                                )
+                              ) : (
+                                <ChevronUp className='h-3.5 w-3.5 text-gray-300' />
+                              )}
+                            </button>
+                          </div>
+                        </th>
+                        <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Loan required
+                            </span>
+                          </div>
+                        </th>
+                        <th className='w-48 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Applicant source
+                            </span>
+                          </div>
+                        </th>
+                        <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Target intake
+                            </span>
+                          </div>
+                        </th>
+                        <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Country of study
+                            </span>
+                          </div>
+                        </th>
+                        <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>Course</span>
+                          </div>
+                        </th>
+                        <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>Loan RM</span>
+                          </div>
+                        </th>
+                        <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>Loan Advisor</span>
+                          </div>
+                        </th>
+                        <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Application status
+                            </span>
+                          </div>
+                        </th>
+                        <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Lender status
+                            </span>
+                          </div>
+                        </th>
+                        <th className='w-24 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Relogin count
+                            </span>
+                          </div>
+                        </th>
+                        <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>Admit status</span>
+                          </div>
+                        </th>
+                        <th className='w-40 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>
+                              Program of study
+                            </span>
+                          </div>
+                        </th>
+                        <th className='w-32 px-5 py-3 text-left border-b border-gray-200'>
+                          <div className='flex items-center gap-1'>
+                            <span className='text-sm font-medium text-[#353740]'>Follow up at</span>
+                          </div>
+                        </th>
+                        <th className='w-24 px-5 py-3 text-left text-sm font-medium text-[#353740] border-b border-gray-200'>
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className='bg-white'>
+                      {currentApplicants.map((applicant, index) => (
+                        <tr
+                          key={applicant.id}
+                          className={`cursor-pointer border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-gray-100`}
+                          onClick={() => handleApplicantClick(applicant.id)}
+                        >
+                          <td
+                            className='w-12 px-5 py-4 whitespace-nowrap sticky left-0 bg-white z-10'
+                            onClick={e => e.stopPropagation()}
                           >
-                            <CheckCircle className='h-4 w-4' />
-                          </Button>
-                          <Button
-                            variant='ghost'
-                            size='sm'
-                            onClick={() => handleActionClick('reject', applicant)}
-                            className='h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50'
-                            title='Reject'
+                            <Checkbox
+                              checked={selectedApplicants.includes(applicant.id)}
+                              onCheckedChange={checked =>
+                                handleSelectApplicant(applicant.id, checked as boolean)
+                              }
+                              className='w-4 h-4'
+                            />
+                          </td>
+                          <td className='w-40 px-5 py-4 whitespace-nowrap sticky left-12 bg-white z-10'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.firstName} {applicant.lastName}
+                            </div>
+                          </td>
+                          <td className='w-32 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {new Date(applicant.createdDate).toLocaleDateString()}
+                            </div>
+                          </td>
+                          <td className='w-32 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.mobileNo}
+                            </div>
+                          </td>
+                          <td className='w-48 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.email}
+                            </div>
+                          </td>
+                          <td className='w-32 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.loanRequired}
+                            </div>
+                          </td>
+                          <td className='w-48 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84] leading-[1.5]'>
+                              <div className='mb-0'>{applicant.applicantSource}</div>
+                              <div className='text-xs text-[#7c7e84]'>
+                                Rl_Loans_USA_Uni_02/10/24
+                              </div>
+                            </div>
+                          </td>
+                          <td className='w-32 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.targetIntake}
+                            </div>
+                          </td>
+                          <td className='w-32 px-5 py-4 whitespace-nowrap'>
+                            <div className='flex items-center'>
+                              <div className='bg-gray-100 px-2 py-1 rounded text-xs font-medium text-[#7c7e84]'>
+                                {applicant.countryOfStudy}
+                              </div>
+                            </div>
+                          </td>
+                          <td className='w-32 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.course}
+                            </div>
+                          </td>
+                          <td className='w-40 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-normal text-[#353740]'>
+                              {applicant.loanRM}
+                            </div>
+                          </td>
+                          <td className='w-40 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-normal text-[#353740]'>
+                              {applicant.loanAdvisor}
+                            </div>
+                          </td>
+                          <td className='w-40 px-5 py-4 whitespace-nowrap'>
+                            <div className='bg-[#eaeefd] flex items-center gap-1 px-2 py-1 rounded'>
+                              <div className='w-4 h-4 bg-[#353740] rounded-full flex items-center justify-center'>
+                                <div className='w-2 h-2 bg-white rounded-full'></div>
+                              </div>
+                              <span className='text-xs font-medium text-[#353740]'>
+                                {applicant.applicationStatus}
+                              </span>
+                            </div>
+                          </td>
+                          <td className='w-32 px-5 py-4 whitespace-nowrap'>
+                            <StatusBadge status={applicant.lenderStatus} />
+                          </td>
+                          <td className='w-24 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.reLoginCount}
+                            </div>
+                          </td>
+                          <td className='w-40 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.admitStatus}
+                            </div>
+                          </td>
+                          <td className='w-40 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84]'>
+                              {applicant.programOfStudy}
+                            </div>
+                          </td>
+                          <td className='w-32 px-5 py-4 whitespace-nowrap'>
+                            <div className='text-sm font-medium text-[#7c7e84] leading-[1.5]'>
+                              {applicant.followUpAt === '-' ? (
+                                <div>-</div>
+                              ) : (
+                                <>
+                                  <div>{new Date(applicant.followUpAt).toLocaleDateString()}</div>
+                                  <div className='text-xs'>04:26 PM</div>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                          <td
+                            className='w-24 px-5 py-4 whitespace-nowrap'
+                            onClick={e => e.stopPropagation()}
                           >
-                            <XCircle className='h-4 w-4' />
-                          </Button>
-                          <Button
-                            variant='ghost'
-                            size='sm'
-                            onClick={() => handleActionClick('review', applicant)}
-                            className='h-8 w-8 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50'
-                            title='Assign for Review'
-                          >
-                            <AlertCircle className='h-4 w-4' />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                            <div className='flex items-center gap-1'>
+                              <Button
+                                variant='ghost'
+                                size='sm'
+                                onClick={() => handleActionClick('approve', applicant)}
+                                className='h-8 w-8 p-0 text-green-600 hover:text-green-700 hover:bg-green-50'
+                                title='Approve'
+                              >
+                                <CheckCircle className='h-4 w-4' />
+                              </Button>
+                              <Button
+                                variant='ghost'
+                                size='sm'
+                                onClick={() => handleActionClick('reject', applicant)}
+                                className='h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50'
+                                title='Reject'
+                              >
+                                <XCircle className='h-4 w-4' />
+                              </Button>
+                              <Button
+                                variant='ghost'
+                                size='sm'
+                                onClick={() => handleActionClick('review', applicant)}
+                                className='h-8 w-8 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50'
+                                title='Assign for Review'
+                              >
+                                <AlertCircle className='h-4 w-4' />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
 
-            {/* Pagination */}
-            <div className='px-6 py-4 border-t border-gray-200'>
+            {/* Pagination - Fixed at bottom */}
+            <div className='px-6 py-4 border-t border-gray-200 flex-shrink-0'>
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}

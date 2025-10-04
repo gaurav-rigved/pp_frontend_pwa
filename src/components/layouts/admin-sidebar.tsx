@@ -17,12 +17,23 @@ import {
 import { FileText, LogOut, ChevronDown } from 'lucide-react';
 import { HomeIcon, MutualFundsIcon, PartnersIcon } from '@/components/ui/icons';
 import * as React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import AutoBreadcrumb from '@/components/layouts/auto-breadcrumb';
 import { useAuthStore } from '@/store/useAuthStore';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useState, useEffect } from 'react';
+import { colors, typography, layout } from '@/modules/admin/constants/theme';
+import '@/modules/admin/styles/fonts.css';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 type AdminAppSidebarProps = {
   children?: React.ReactNode;
@@ -30,8 +41,9 @@ type AdminAppSidebarProps = {
 
 // Admin Header Component
 function AdminHeader() {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
   const [initials, setInitials] = useState('AG');
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   useEffect(() => {
     if (user?.name) {
@@ -45,47 +57,119 @@ function AdminHeader() {
     }
   }, [user]);
 
-  const handleLogout = () => {
+  const handleLogoutClick = () => {
+    setShowLogoutModal(true);
+  };
+
+  const handleLogoutConfirm = () => {
+    // Clear all tokens from localStorage
     localStorage.removeItem('admin_token');
+    localStorage.removeItem('refresh_token');
     localStorage.removeItem('user_role');
+    localStorage.removeItem('token');
+    localStorage.removeItem('auth_token');
+
+    // Clear any other auth-related storage
+    sessionStorage.removeItem('admin_token');
+    sessionStorage.removeItem('refresh_token');
+    sessionStorage.removeItem('user_role');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('auth_token');
+
+    // Call logout from store if available
+    if (logout) {
+      logout();
+    }
+
+    // Close modal
+    setShowLogoutModal(false);
+
+    // Force redirect to admin login with page reload to ensure clean state
     window.location.href = '/admin/login';
   };
 
+  const handleLogoutCancel = () => {
+    setShowLogoutModal(false);
+  };
+
+  const headerStyle = {
+    backgroundColor: colors.primary.header,
+    padding: layout.header.padding,
+    height: layout.header.height,
+    fontFamily: typography.fontFamily.sans.join(', '),
+  };
+
+  const logoContainerStyle = {
+    height: '23px',
+    width: '120px',
+  };
+
+  const avatarStyle = {
+    backgroundColor: '#9faff6',
+    borderRadius: '100px',
+    width: '2rem',
+    height: '2rem',
+  };
+
+  const userNameStyle = {
+    color: '#EAEEFD',
+    fontFamily: 'Manrope',
+    fontSize: '0.875rem',
+    fontStyle: 'normal',
+    fontWeight: 600,
+    lineHeight: '0.875rem' /* 100% */,
+  };
+
+  const userRoleStyle = {
+    color: '#9FAFF6',
+    fontFamily: 'Manrope',
+    fontSize: '0.75rem',
+    fontStyle: 'normal',
+    fontWeight: 400,
+    lineHeight: '0.75rem' /* 100% */,
+  };
+
   return (
-    <div className='bg-[#142263] box-border content-stretch flex items-center justify-between px-[28px] relative w-full h-[75px]'>
-      <div className='h-[23px] relative shrink-0 w-[120px]'>
+    <div
+      className='box-border content-stretch flex items-center justify-between relative w-full admin-theme'
+      style={headerStyle}
+    >
+      <div style={logoContainerStyle}>
         <img alt='EduFund Logo' className='block max-w-none size-full' src='/logo.svg' />
       </div>
 
       {/* User Profile Section with Dropdown */}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
-          <button className='grid-cols-[max-content] grid-rows-[max-content] inline-grid justify-items-start leading-[0] relative shrink-0 cursor-pointer'>
-            <div className='col-[1] row-[1]'>
-              <div className='flex flex-col gap-[10px] items-start relative'>
-                <div className='content-stretch flex gap-[10px] items-center relative shrink-0 w-full'>
-                  <div className='bg-[#9faff6] rounded-[100px] shrink-0 size-[32px]'></div>
-                  <div className='content-stretch flex flex-col gap-[4px] items-start relative shrink-0'>
-                    <p className='font-[Manrope,sans-serif] font-semibold leading-[14px] relative shrink-0 text-[#eaeefd] text-[14px]'>
-                      {user?.name || 'Yash Gupta'}
-                    </p>
-                    <p className='font-[Manrope,sans-serif] font-normal leading-[12px] relative shrink-0 text-[#9faff6] text-[12px]'>
-                      Admin
-                    </p>
-                  </div>
-                </div>
+          <button className='flex items-center gap-3 cursor-pointer'>
+            <div
+              style={avatarStyle}
+              className='flex items-center justify-center text-white font-semibold'
+            >
+              {initials}
+            </div>
+            <div className='flex flex-col gap-1'>
+              <div className='flex items-center gap-2'>
+                <p style={userNameStyle}>{user?.name || 'Yash Gupta'}</p>
+                <svg
+                  width='20'
+                  height='20'
+                  viewBox='0 0 20 20'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                >
+                  <path
+                    fillRule='evenodd'
+                    clipRule='evenodd'
+                    d='M5.293 7.293C5.48053 7.10553 5.73484 7 6 7H14C14.2652 7 14.5195 7.10553 14.707 7.293C14.8945 7.48053 15 7.73484 15 8C15 8.26516 14.8945 8.51947 14.707 8.707L10.707 12.707C10.5195 12.8945 10.2652 13 10 13C9.73484 13 9.48053 12.8945 9.293 12.707L5.293 8.707C5.10553 8.51947 5 8.26516 5 8C5 7.73484 5.10553 7.48053 5.293 7.293Z'
+                    fill='white'
+                  />
+                </svg>
               </div>
-              <div className='ml-[128px] mt-0 relative size-[20px]'>
-                <img
-                  alt='Dropdown Arrow'
-                  className='block max-w-none size-full'
-                  src='/dropdown-arrow.svg'
-                />
+              <div className='flex items-start'>
+                <p style={userRoleStyle}>Admin</p>
               </div>
             </div>
-            <p className='col-[1] font-[Manrope,sans-serif] font-semibold leading-[14px] ml-[7px] mt-[10px] relative row-[1] text-[#eaeefd] text-[16px]'>
-              {initials}
-            </p>
           </button>
         </DropdownMenu.Trigger>
 
@@ -93,10 +177,22 @@ function AdminHeader() {
           <DropdownMenu.Content
             sideOffset={8}
             className='z-50 min-w-48 rounded-md border border-white/10 bg-white p-1 text-slate-800 shadow-lg data-[state=open]:animate-in data-[side=bottom]:slide-in-from-top-1'
+            style={{
+              fontFamily: typography.fontFamily.sans.join(', '),
+              borderRadius: '6px',
+              backgroundColor: colors.background.white,
+              border: `1px solid ${colors.border.light}`,
+              boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+            }}
           >
             <DropdownMenu.Item
               className='flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-red-600 outline-hidden hover:bg-red-50'
-              onClick={handleLogout}
+              onClick={handleLogoutClick}
+              style={{
+                fontFamily: typography.fontFamily.sans.join(', '),
+                fontSize: typography.fontSizes.sm,
+                color: colors.status.error,
+              }}
             >
               <LogOut className='size-4' />
               <span>Logout</span>
@@ -104,6 +200,69 @@ function AdminHeader() {
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
+
+      {/* Logout Confirmation Modal */}
+      <Dialog open={showLogoutModal} onOpenChange={setShowLogoutModal}>
+        <DialogContent
+          className='admin-theme'
+          style={{
+            fontFamily: typography.fontFamily.sans.join(', '),
+            backgroundColor: colors.background.white,
+            border: `1px solid ${colors.border.default}`,
+            borderRadius: '8px',
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle
+              style={{
+                fontSize: typography.fontSizes.lg,
+                fontWeight: typography.fontWeights.semibold,
+                color: colors.text.primary,
+              }}
+            >
+              Confirm Logout
+            </DialogTitle>
+            <DialogDescription
+              style={{
+                fontSize: typography.fontSizes.sm,
+                color: colors.text.secondary,
+                marginTop: '8px',
+              }}
+            >
+              Are you sure you want to logout? You will need to sign in again to access the admin
+              panel.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className='gap-2'>
+            <Button
+              variant='outline'
+              onClick={handleLogoutCancel}
+              style={{
+                fontFamily: typography.fontFamily.sans.join(', '),
+                fontSize: typography.fontSizes.sm,
+                fontWeight: typography.fontWeights.medium,
+                backgroundColor: colors.background.white,
+                border: `1px solid ${colors.border.default}`,
+                color: colors.text.primary,
+              }}
+            >
+              No
+            </Button>
+            <Button
+              onClick={handleLogoutConfirm}
+              style={{
+                fontFamily: typography.fontFamily.sans.join(', '),
+                fontSize: typography.fontSizes.sm,
+                fontWeight: typography.fontWeights.medium,
+                backgroundColor: colors.status.error,
+                color: colors.text.white,
+              }}
+            >
+              Yes, Logout
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -111,7 +270,6 @@ function AdminHeader() {
 // Component that uses the useSidebar hook - EXACT COPY of partner sidebar
 function AdminSidebarMenuContent() {
   const location = useLocation();
-  const navigate = useNavigate();
   const { isMobile, setOpenMobile } = useSidebar();
 
   // Track previous pathname to detect actual navigation
@@ -208,7 +366,7 @@ function AdminSidebarMenuContent() {
 
   // Navigation handler
   const handleNavigation = (path: string) => {
-    navigate(path);
+    window.location.href = path;
   };
 
   return (
@@ -221,10 +379,15 @@ function AdminSidebarMenuContent() {
               <SidebarMenuSubButton
                 onClick={() => handleNavigation('/admin')}
                 className={cn(
-                  'transition-colors duration-200 h-12 cursor-pointer',
+                  'transition-colors duration-200 h-12 cursor-pointer admin-theme',
                   isActive('/admin') &&
-                    '!bg-[#EAEEFD] !text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
+                    `!bg-[${colors.background.secondary}] !text-[${colors.primary.button}] font-semibold border-l-[5px] border-[${colors.primary.button}]`
                 )}
+                style={{
+                  fontFamily: typography.fontFamily.sans.join(', '),
+                  fontSize: typography.fontSizes.sm,
+                  fontWeight: typography.fontWeights.medium,
+                }}
               >
                 <HomeIcon />
                 <span>Home</span>
@@ -242,10 +405,18 @@ function AdminSidebarMenuContent() {
               <SidebarMenuButton
                 onClick={() => setLoansOpen((o: boolean) => !o)}
                 className={cn(
-                  'transition-colors duration-200 h-12 cursor-pointer',
+                  'transition-colors duration-200 h-12 cursor-pointer admin-theme',
                   isParentActive(['/admin/loans']) &&
-                    ' font-semibold text-[#2f52eb]  hover:bg-[#e6eeff] hover:text-[#2f52eb]'
+                    'font-semibold hover:bg-[#e6eeff] hover:text-[#2f52eb]'
                 )}
+                style={{
+                  fontFamily: typography.fontFamily.sans.join(', '),
+                  fontSize: typography.fontSizes.sm,
+                  fontWeight: typography.fontWeights.medium,
+                  color: isParentActive(['/admin/loans'])
+                    ? colors.primary.button
+                    : colors.text.primary,
+                }}
               >
                 <FileText />
                 <span>Loans</span>
@@ -481,19 +652,51 @@ export function AdminAppSidebar({ children }: AdminAppSidebarProps) {
         <AdminHeader />
       </div>
 
-      <UISidebar collapsible='icon' className='border-r border-gray-200 '>
-        <div className='flex flex-col h-full bg-gray-50 pt-20'>
+      <UISidebar
+        collapsible='icon'
+        className='border-r border-gray-200'
+        style={{
+          borderRight: `1px solid ${colors.border.default}`,
+        }}
+      >
+        <div
+          className='flex flex-col h-full pt-20 admin-theme'
+          style={{
+            backgroundColor: colors.background.page,
+          }}
+        >
           <div className='flex-1 overflow-y-auto scrollbar-hide pb-2'>
             <AdminSidebarMenuContent />
           </div>
-          <SidebarFooter className='border-t border-gray-200 bg-gray-50'>
-            <div className='p-4 text-sm text-[#9ea0a6] font-medium'>Admin Portal v1.0</div>
+          <SidebarFooter
+            className='border-t border-gray-200'
+            style={{
+              borderTop: `1px solid ${colors.border.default}`,
+              backgroundColor: colors.background.page,
+            }}
+          >
+            <div
+              className='p-4 text-sm font-medium'
+              style={{
+                color: colors.text.secondary,
+                fontFamily: typography.fontFamily.sans.join(', '),
+                fontSize: typography.fontSizes.sm,
+                fontWeight: typography.fontWeights.medium,
+              }}
+            >
+              Admin Portal v1.0
+            </div>
           </SidebarFooter>
         </div>
         {/* <SidebarRail /> */}
       </UISidebar>
       <SidebarInset className='pt-[75px]'>
-        <div className='flex flex-1 flex-col bg-gray-50 min-h-screen'>
+        <div
+          className='flex flex-1 flex-col min-h-screen admin-theme'
+          style={{
+            backgroundColor: colors.background.page,
+          }}
+        >
           <AutoBreadcrumb />
           <div className='flex flex-1 flex-col gap-4 p-6'>{children}</div>
         </div>
