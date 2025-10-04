@@ -1,11 +1,52 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+interface LoanApplicant {
+  id: number;
+  firstName: string;
+  lastName: string;
+  createdDate: string;
+  mobileNo: string;
+  email: string;
+  loanRequired: string;
+  applicantSource: string;
+  targetIntake: string;
+  countryOfStudy: string;
+  course: string;
+  loanRM: string;
+  loanAdvisor: string;
+  applicationStatus: string;
+  lenderStatus: string;
+  reLoginCount: number;
+  city: string;
+  admitStatus: string;
+  applicationId: string;
+}
 import { Card, CardContent } from '../components/card';
 import { Button } from '../components/button';
 import { Input } from '../components/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/select';
 import { Checkbox } from '../components/checkbox';
-import { Search, Upload, Plus, ChevronLeft, ChevronRight, CheckCircle, XCircle, AlertCircle, ChevronUp, ChevronDown, Download, Filter } from 'lucide-react';
+import {
+  Search,
+  Upload,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  ChevronUp,
+  ChevronDown,
+  Download,
+  Filter,
+} from 'lucide-react';
 import ActionModal from '../components/action-modal';
 import BulkActions from '../components/bulk-actions';
 import { toast } from 'sonner';
@@ -33,7 +74,7 @@ const mockApplicants = [
     programOfStudy: 'Engineering & Technology',
     followUpAt: '-',
     createdDate: '2025-08-28',
-    applicationId: 'LA001'
+    applicationId: 'LA001',
   },
   {
     id: 2,
@@ -56,7 +97,7 @@ const mockApplicants = [
     programOfStudy: 'Arts',
     followUpAt: '2025-08-20',
     createdDate: '2025-08-11',
-    applicationId: 'LA002'
+    applicationId: 'LA002',
   },
   {
     id: 3,
@@ -79,7 +120,7 @@ const mockApplicants = [
     programOfStudy: 'Engineering & Technology',
     followUpAt: '2025-08-20',
     createdDate: '2025-08-10',
-    applicationId: 'LA003'
+    applicationId: 'LA003',
   },
   {
     id: 4,
@@ -102,7 +143,7 @@ const mockApplicants = [
     programOfStudy: 'Arts',
     followUpAt: '2025-08-18',
     createdDate: '2025-08-10',
-    applicationId: 'LA004'
+    applicationId: 'LA004',
   },
   {
     id: 5,
@@ -125,7 +166,7 @@ const mockApplicants = [
     programOfStudy: 'Arts',
     followUpAt: '2025-08-16',
     createdDate: '2025-08-10',
-    applicationId: 'LA005'
+    applicationId: 'LA005',
   },
   {
     id: 6,
@@ -148,7 +189,7 @@ const mockApplicants = [
     programOfStudy: 'Engineering & Technology',
     followUpAt: '2025-08-15',
     createdDate: '2025-08-09',
-    applicationId: 'LA006'
+    applicationId: 'LA006',
   },
   {
     id: 7,
@@ -171,7 +212,7 @@ const mockApplicants = [
     programOfStudy: 'Engineering & Technology',
     followUpAt: '2025-08-14',
     createdDate: '2025-08-05',
-    applicationId: 'LA007'
+    applicationId: 'LA007',
   },
   {
     id: 8,
@@ -194,8 +235,8 @@ const mockApplicants = [
     programOfStudy: 'Engineering & Technology',
     followUpAt: '2025-08-12',
     createdDate: '2025-08-04',
-    applicationId: 'LA008'
-  }
+    applicationId: 'LA008',
+  },
 ];
 
 // Status badge component matching Figma design
@@ -230,26 +271,27 @@ const StatusBadge = ({ status }: { status: string }) => {
   };
 
   return (
-    <div className={`${getStatusStyle(status)} border rounded-[16px] px-[10px] py-[2px] flex items-center justify-center`}>
-      <span className="font-medium text-[12px] leading-[1.5]">{status}</span>
+    <div
+      className={`${getStatusStyle(status)} border rounded-[16px] px-[10px] py-[2px] flex items-center justify-center`}
+    >
+      <span className='font-medium text-[12px] leading-[1.5]'>{status}</span>
     </div>
   );
 };
 
-
 // Pagination component with page size options
-const Pagination = ({ 
-  currentPage, 
-  totalPages, 
+const Pagination = ({
+  currentPage,
+  totalPages,
   onPageChange,
   pageSize,
   onPageSizeChange,
   totalItems,
   startIndex,
-  endIndex
-}: { 
-  currentPage: number; 
-  totalPages: number; 
+  endIndex,
+}: {
+  currentPage: number;
+  totalPages: number;
   onPageChange: (page: number) => void;
   pageSize: number;
   onPageSizeChange: (size: number) => void;
@@ -259,10 +301,10 @@ const Pagination = ({
 }) => {
   const pages = [];
   const maxVisiblePages = 5;
-  
+
   let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
-  let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-  
+  const endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
   if (endPage - startPage + 1 < maxVisiblePages) {
     startPage = Math.max(1, endPage - maxVisiblePages + 1);
   }
@@ -272,57 +314,60 @@ const Pagination = ({
   }
 
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-4">
-        <div className="text-sm text-gray-700">
+    <div className='flex items-center justify-between'>
+      <div className='flex items-center gap-4'>
+        <div className='text-sm text-gray-700'>
           Showing {startIndex + 1} to {Math.min(endIndex, totalItems)} of {totalItems} results
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-700">Rows per page:</span>
-          <Select value={pageSize.toString()} onValueChange={(value) => onPageSizeChange(Number(value))}>
-            <SelectTrigger className="w-20 h-8">
+        <div className='flex items-center gap-2'>
+          <span className='text-sm text-gray-700'>Rows per page:</span>
+          <Select
+            value={pageSize.toString()}
+            onValueChange={value => onPageSizeChange(Number(value))}
+          >
+            <SelectTrigger className='w-20 h-8'>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="20">20</SelectItem>
-              <SelectItem value="50">50</SelectItem>
+              <SelectItem value='10'>10</SelectItem>
+              <SelectItem value='20'>20</SelectItem>
+              <SelectItem value='50'>50</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
-      
-      <div className="flex items-center gap-2">
+
+      <div className='flex items-center gap-2'>
         <Button
-          variant="outline"
-          size="sm"
+          variant='outline'
+          size='sm'
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="h-8 w-8 p-0"
+          className='h-8 w-8 p-0'
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className='h-4 w-4' />
         </Button>
-        
-        {pages.map((page) => (
+
+        {pages.map(page => (
           <Button
             key={page}
-            variant={page === currentPage ? "default" : "outline"}
-            size="sm"
+            variant={page === currentPage ? 'default' : 'outline'}
+            size='sm'
             onClick={() => onPageChange(page)}
-            className="h-8 w-8 p-0"
+            className='h-8 w-8 p-0'
           >
             {page}
           </Button>
         ))}
-        
+
         <Button
-          variant="outline"
-          size="sm"
+          variant='outline'
+          size='sm'
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="h-8 w-8 p-0"
+          className='h-8 w-8 p-0'
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className='h-4 w-4' />
         </Button>
       </div>
     </div>
@@ -339,35 +384,46 @@ export default function LoanApplicantListing() {
   const [selectedApplicants, setSelectedApplicants] = useState<number[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'createdDate', direction: 'desc' });
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({
+    key: 'createdDate',
+    direction: 'desc',
+  });
   const [showMoreFilters, setShowMoreFilters] = useState(false);
-  
+
   // Action modal state
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
   const [actionModalData, setActionModalData] = useState<{
     action: 'approve' | 'reject' | 'review';
-    applicant: any;
+    applicant: LoanApplicant;
   } | null>(null);
 
   // Sorting function
   const handleSort = (key: string) => {
     setSortConfig(prev => ({
       key,
-      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
     }));
   };
 
   // Filter and sort applicants
   const filteredApplicants = mockApplicants.filter(applicant => {
     const fullName = `${applicant.firstName} ${applicant.lastName}`.toLowerCase();
-    const matchesSearch = fullName.includes(searchTerm.toLowerCase()) ||
-                         applicant.mobileNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         applicant.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || applicant.applicationStatus.toLowerCase() === statusFilter.toLowerCase();
-    const matchesLeadStage = leadStageFilter === 'all' || applicant.applicationStatus.toLowerCase() === leadStageFilter.toLowerCase();
-    const matchesIntake = intakeFilter === 'all' || applicant.targetIntake.toLowerCase() === intakeFilter.toLowerCase();
-    const matchesAdvisor = advisorFilter === 'all' || applicant.loanAdvisor.toLowerCase() === advisorFilter.toLowerCase();
-    
+    const matchesSearch =
+      fullName.includes(searchTerm.toLowerCase()) ||
+      applicant.mobileNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      applicant.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      statusFilter === 'all' ||
+      applicant.applicationStatus.toLowerCase() === statusFilter.toLowerCase();
+    const matchesLeadStage =
+      leadStageFilter === 'all' ||
+      applicant.applicationStatus.toLowerCase() === leadStageFilter.toLowerCase();
+    const matchesIntake =
+      intakeFilter === 'all' || applicant.targetIntake.toLowerCase() === intakeFilter.toLowerCase();
+    const matchesAdvisor =
+      advisorFilter === 'all' ||
+      applicant.loanAdvisor.toLowerCase() === advisorFilter.toLowerCase();
+
     return matchesSearch && matchesStatus && matchesLeadStage && matchesIntake && matchesAdvisor;
   });
 
@@ -375,7 +431,7 @@ export default function LoanApplicantListing() {
   const sortedApplicants = [...filteredApplicants].sort((a, b) => {
     const aValue = a[sortConfig.key as keyof typeof a];
     const bValue = b[sortConfig.key as keyof typeof b];
-    
+
     if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
     if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
     return 0;
@@ -405,18 +461,26 @@ export default function LoanApplicantListing() {
     }
   };
 
-  const isAllSelected = currentApplicants.length > 0 && 
-                       currentApplicants.every(applicant => selectedApplicants.includes(applicant.id));
+  const isAllSelected =
+    currentApplicants.length > 0 &&
+    currentApplicants.every(applicant => selectedApplicants.includes(applicant.id));
 
   // Action handlers
-  const handleActionClick = (action: 'approve' | 'reject' | 'review', applicant: any) => {
+  const handleActionClick = (action: 'approve' | 'reject' | 'review', applicant: LoanApplicant) => {
     setActionModalData({ action, applicant });
     setIsActionModalOpen(true);
   };
 
-  const handleActionConfirm = (data: any) => {
+  const handleActionConfirm = (data: {
+    action: string;
+    comments: string;
+    assignedTo?: string;
+    priority?: string;
+  }) => {
     if (actionModalData) {
-      toast.success(`${data.action} action completed for ${actionModalData.applicant.name}`);
+      toast.success(
+        `${data.action} action completed for ${actionModalData.applicant.firstName} ${actionModalData.applicant.lastName}`
+      );
       // Here you would typically make an API call to update the application status
     }
     setIsActionModalOpen(false);
@@ -444,21 +508,25 @@ export default function LoanApplicantListing() {
       'Applicant Source': applicant.applicantSource,
       'Target Intake': applicant.targetIntake,
       'Country of Study': applicant.countryOfStudy,
-      'Course': applicant.course,
+      Course: applicant.course,
       'Loan RM': applicant.loanRM,
       'Loan Advisor': applicant.loanAdvisor,
       'Application Status': applicant.applicationStatus,
       'Lender Status': applicant.lenderStatus,
       'Re-login Count': applicant.reLoginCount,
-      'City': applicant.city,
+      City: applicant.city,
       'Admit Status': applicant.admitStatus,
       'Program of Study': applicant.programOfStudy,
-      'Follow up at': applicant.followUpAt
+      'Follow up at': applicant.followUpAt,
     }));
 
     const csvContent = [
       Object.keys(csvData[0]).join(','),
-      ...csvData.map(row => Object.values(row).map(value => `"${value}"`).join(','))
+      ...csvData.map(row =>
+        Object.values(row)
+          .map(value => `"${value}"`)
+          .join(',')
+      ),
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -470,186 +538,184 @@ export default function LoanApplicantListing() {
     a.click();
     document.body.removeChild(a);
     window.URL.revokeObjectURL(url);
-    
+
     toast.success(`Downloaded ${sortedApplicants.length} records`);
   };
 
   return (
-    <div className="min-h-screen bg-[#f9faff]">
+    <div className='min-h-screen bg-[#f9faff]'>
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex justify-between items-center">
-          <h1 className="text-base font-semibold text-gray-800 leading-6">Loan applicants listing</h1>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" className="flex items-center gap-2" onClick={handleCSVDownload}>
-              <Download className="h-4 w-4" />
-              Download CSV
-            </Button>
-            <Button 
-              variant="outline" 
-              className="flex items-center gap-2 h-10 px-6 py-2.5 bg-white border-2 border-[#2f52eb] text-[#2f52eb] font-semibold text-sm hover:bg-[#f0f4ff]"
-            >
-              <Upload className="h-4 w-4" />
-              Bulk upload
-            </Button>
-            <Button 
-              className="flex items-center gap-2 h-10 px-6 py-2.5 bg-[#2f52eb] hover:bg-[#1e3a8a] text-white font-semibold text-sm"
-            >
-              <Plus className="h-4 w-4" />
-              Add applicant
-            </Button>
-          </div>
+      <div className='flex justify-between items-center mb-6'>
+        <h1 className='text-base font-semibold text-gray-800 leading-6'>Loan applicants listing</h1>
+        <div className='flex items-center gap-3'>
+          <Button variant='outline' className='flex items-center gap-2' onClick={handleCSVDownload}>
+            <Download className='h-4 w-4' />
+            Download CSV
+          </Button>
+          <Button
+            variant='outline'
+            className='flex items-center gap-2 h-10 px-6 py-2.5 bg-white border-2 border-[#2f52eb] text-[#2f52eb] font-semibold text-sm hover:bg-[#f0f4ff]'
+          >
+            <Upload className='h-4 w-4' />
+            Bulk upload
+          </Button>
+          <Button className='flex items-center gap-2 h-10 px-6 py-2.5 bg-[#2f52eb] hover:bg-[#1e3a8a] text-white font-semibold text-sm'>
+            <Plus className='h-4 w-4' />
+            Add applicant
+          </Button>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="p-6">
-        <Card className="bg-white shadow-sm border border-gray-100">
-          <CardContent className="p-0">
+      <div>
+        <Card className='bg-white shadow-sm border border-gray-100'>
+          <CardContent className='p-0'>
             {/* Filters */}
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-end justify-between gap-4">
+            <div className='p-6 border-b border-gray-200'>
+              <div className='flex items-end justify-between gap-4'>
                 {/* Left side - Search and Filters */}
-                <div className="flex items-end gap-4 flex-1">
+                <div className='flex items-end gap-4 flex-1'>
                   {/* Search Bar */}
-                  <div className="w-[280px]">
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <div className='w-[280px]'>
+                    <div className='relative'>
+                      <Search className='absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400' />
                       <Input
-                        placeholder="Search"
+                        placeholder='Search'
                         value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10 h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]"
+                        onChange={e => setSearchTerm(e.target.value)}
+                        className='pl-10 h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'
                       />
                     </div>
                   </div>
 
                   {/* Lead Stage Filter */}
-                  <div className="w-[169px]">
+                  <div className='w-[169px]'>
                     <Select value={leadStageFilter} onValueChange={setLeadStageFilter}>
-                      <SelectTrigger className="h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]">
-                        <SelectValue placeholder="Select lead stage" />
+                      <SelectTrigger className='h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
+                        <SelectValue placeholder='Select lead stage' />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Lead Stages</SelectItem>
-                        <SelectItem value="in review">In Review</SelectItem>
-                        <SelectItem value="sanctioned">Sanctioned</SelectItem>
-                        <SelectItem value="completed">Completed</SelectItem>
-                        <SelectItem value="failed">Failed</SelectItem>
-                        <SelectItem value="rejected">Rejected</SelectItem>
+                        <SelectItem value='all'>All Lead Stages</SelectItem>
+                        <SelectItem value='in review'>In Review</SelectItem>
+                        <SelectItem value='sanctioned'>Sanctioned</SelectItem>
+                        <SelectItem value='completed'>Completed</SelectItem>
+                        <SelectItem value='failed'>Failed</SelectItem>
+                        <SelectItem value='rejected'>Rejected</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   {/* Intake Filter */}
-                  <div className="w-[138px]">
+                  <div className='w-[138px]'>
                     <Select value={intakeFilter} onValueChange={setIntakeFilter}>
-                      <SelectTrigger className="h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]">
-                        <SelectValue placeholder="Select intake" />
+                      <SelectTrigger className='h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
+                        <SelectValue placeholder='Select intake' />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Intakes</SelectItem>
-                        <SelectItem value="fall 2025">Fall 2025</SelectItem>
-                        <SelectItem value="spring 2025">Spring 2025</SelectItem>
-                        <SelectItem value="summer 2025">Summer 2025</SelectItem>
-                        <SelectItem value="winter 2025">Winter 2025</SelectItem>
+                        <SelectItem value='all'>All Intakes</SelectItem>
+                        <SelectItem value='fall 2025'>Fall 2025</SelectItem>
+                        <SelectItem value='spring 2025'>Spring 2025</SelectItem>
+                        <SelectItem value='summer 2025'>Summer 2025</SelectItem>
+                        <SelectItem value='winter 2025'>Winter 2025</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   {/* Advisor Filter */}
-                  <div className="w-[169px]">
+                  <div className='w-[169px]'>
                     <Select value={advisorFilter} onValueChange={setAdvisorFilter}>
-                      <SelectTrigger className="h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]">
-                        <SelectValue placeholder="Loan advisor" />
+                      <SelectTrigger className='h-10 border-[#edeef0] border rounded-md shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)] focus:border-[#2f52eb] focus:ring-1 focus:ring-[#2f52eb]'>
+                        <SelectValue placeholder='Loan advisor' />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Advisors</SelectItem>
-                        <SelectItem value="sarah wilson">Sarah Wilson</SelectItem>
-                        <SelectItem value="mike johnson">Mike Johnson</SelectItem>
-                        <SelectItem value="emily davis">Emily Davis</SelectItem>
-                        <SelectItem value="david wilson">David Wilson</SelectItem>
-                        <SelectItem value="lisa anderson">Lisa Anderson</SelectItem>
-                        <SelectItem value="tom brown">Tom Brown</SelectItem>
-                        <SelectItem value="anna taylor">Anna Taylor</SelectItem>
-                        <SelectItem value="chris martinez">Chris Martinez</SelectItem>
+                        <SelectItem value='all'>All Advisors</SelectItem>
+                        <SelectItem value='sarah wilson'>Sarah Wilson</SelectItem>
+                        <SelectItem value='mike johnson'>Mike Johnson</SelectItem>
+                        <SelectItem value='emily davis'>Emily Davis</SelectItem>
+                        <SelectItem value='david wilson'>David Wilson</SelectItem>
+                        <SelectItem value='lisa anderson'>Lisa Anderson</SelectItem>
+                        <SelectItem value='tom brown'>Tom Brown</SelectItem>
+                        <SelectItem value='anna taylor'>Anna Taylor</SelectItem>
+                        <SelectItem value='chris martinez'>Chris Martinez</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
 
                 {/* Right side - More Filters and Download */}
-                <div className="flex items-center gap-3">
-                  <Button 
-                    variant="outline" 
+                <div className='flex items-center gap-3'>
+                  <Button
+                    variant='outline'
                     onClick={() => setShowMoreFilters(!showMoreFilters)}
-                    className="flex items-center gap-1.5 h-8 px-3 py-1.5 bg-white border border-gray-200 text-[#2f52eb] font-semibold text-xs hover:bg-gray-50"
+                    className='flex items-center gap-1.5 h-8 px-3 py-1.5 bg-white border border-gray-200 text-[#2f52eb] font-semibold text-xs hover:bg-gray-50'
                   >
-                    <Filter className="h-4 w-4" />
+                    <Filter className='h-4 w-4' />
                     More filters
                   </Button>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant='outline'
                     onClick={handleCSVDownload}
-                    className="flex items-center justify-center w-9 h-9 p-1 bg-[#edeef0] hover:bg-gray-200 border-0"
+                    className='flex items-center justify-center w-9 h-9 p-1 bg-[#edeef0] hover:bg-gray-200 border-0'
                   >
-                    <Download className="h-5 w-5" />
+                    <Download className='h-5 w-5' />
                   </Button>
                 </div>
               </div>
 
               {/* More Filters Section */}
               {showMoreFilters && (
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg">
+                <div className='mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg'>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Lead Stage</label>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
+                      Lead Stage
+                    </label>
                     <Select value={leadStageFilter} onValueChange={setLeadStageFilter}>
-                      <SelectTrigger className="h-10">
-                        <SelectValue placeholder="All Lead Stages" />
+                      <SelectTrigger className='h-10'>
+                        <SelectValue placeholder='All Lead Stages' />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Lead Stages</SelectItem>
-                        <SelectItem value="in review">In Review</SelectItem>
-                        <SelectItem value="sanctioned">Sanctioned</SelectItem>
-                        <SelectItem value="completed">Completed</SelectItem>
-                        <SelectItem value="failed">Failed</SelectItem>
-                        <SelectItem value="rejected">Rejected</SelectItem>
+                        <SelectItem value='all'>All Lead Stages</SelectItem>
+                        <SelectItem value='in review'>In Review</SelectItem>
+                        <SelectItem value='sanctioned'>Sanctioned</SelectItem>
+                        <SelectItem value='completed'>Completed</SelectItem>
+                        <SelectItem value='failed'>Failed</SelectItem>
+                        <SelectItem value='rejected'>Rejected</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Intake</label>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>Intake</label>
                     <Select value={intakeFilter} onValueChange={setIntakeFilter}>
-                      <SelectTrigger className="h-10">
-                        <SelectValue placeholder="All Intakes" />
+                      <SelectTrigger className='h-10'>
+                        <SelectValue placeholder='All Intakes' />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Intakes</SelectItem>
-                        <SelectItem value="fall 2025">Fall 2025</SelectItem>
-                        <SelectItem value="spring 2025">Spring 2025</SelectItem>
-                        <SelectItem value="summer 2025">Summer 2025</SelectItem>
-                        <SelectItem value="winter 2025">Winter 2025</SelectItem>
+                        <SelectItem value='all'>All Intakes</SelectItem>
+                        <SelectItem value='fall 2025'>Fall 2025</SelectItem>
+                        <SelectItem value='spring 2025'>Spring 2025</SelectItem>
+                        <SelectItem value='summer 2025'>Summer 2025</SelectItem>
+                        <SelectItem value='winter 2025'>Winter 2025</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Advisor</label>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>Advisor</label>
                     <Select value={advisorFilter} onValueChange={setAdvisorFilter}>
-                      <SelectTrigger className="h-10">
-                        <SelectValue placeholder="All Advisors" />
+                      <SelectTrigger className='h-10'>
+                        <SelectValue placeholder='All Advisors' />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Advisors</SelectItem>
-                        <SelectItem value="sarah wilson">Sarah Wilson</SelectItem>
-                        <SelectItem value="mike johnson">Mike Johnson</SelectItem>
-                        <SelectItem value="emily davis">Emily Davis</SelectItem>
-                        <SelectItem value="david wilson">David Wilson</SelectItem>
-                        <SelectItem value="lisa anderson">Lisa Anderson</SelectItem>
-                        <SelectItem value="tom brown">Tom Brown</SelectItem>
-                        <SelectItem value="anna taylor">Anna Taylor</SelectItem>
-                        <SelectItem value="chris martinez">Chris Martinez</SelectItem>
+                        <SelectItem value='all'>All Advisors</SelectItem>
+                        <SelectItem value='sarah wilson'>Sarah Wilson</SelectItem>
+                        <SelectItem value='mike johnson'>Mike Johnson</SelectItem>
+                        <SelectItem value='emily davis'>Emily Davis</SelectItem>
+                        <SelectItem value='david wilson'>David Wilson</SelectItem>
+                        <SelectItem value='lisa anderson'>Lisa Anderson</SelectItem>
+                        <SelectItem value='tom brown'>Tom Brown</SelectItem>
+                        <SelectItem value='anna taylor'>Anna Taylor</SelectItem>
+                        <SelectItem value='chris martinez'>Chris Martinez</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -658,326 +724,342 @@ export default function LoanApplicantListing() {
 
               {/* More Filters Section */}
               {showMoreFilters && (
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg">
+                <div className='mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg'>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Application Status</label>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
+                      Application Status
+                    </label>
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                      <SelectTrigger className="h-10">
-                        <SelectValue placeholder="All Status" />
+                      <SelectTrigger className='h-10'>
+                        <SelectValue placeholder='All Status' />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Status</SelectItem>
-                        <SelectItem value="in review">In Review</SelectItem>
-                        <SelectItem value="sanctioned">Sanctioned</SelectItem>
-                        <SelectItem value="completed">Completed</SelectItem>
-                        <SelectItem value="failed">Failed</SelectItem>
-                        <SelectItem value="rejected">Rejected</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Country of Study</label>
-                    <Select>
-                      <SelectTrigger className="h-10">
-                        <SelectValue placeholder="All Countries" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Countries</SelectItem>
-                        <SelectItem value="usa">USA</SelectItem>
-                        <SelectItem value="canada">Canada</SelectItem>
-                        <SelectItem value="uk">UK</SelectItem>
-                        <SelectItem value="australia">Australia</SelectItem>
-                        <SelectItem value="germany">Germany</SelectItem>
+                        <SelectItem value='all'>All Status</SelectItem>
+                        <SelectItem value='in review'>In Review</SelectItem>
+                        <SelectItem value='sanctioned'>Sanctioned</SelectItem>
+                        <SelectItem value='completed'>Completed</SelectItem>
+                        <SelectItem value='failed'>Failed</SelectItem>
+                        <SelectItem value='rejected'>Rejected</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Course</label>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
+                      Country of Study
+                    </label>
                     <Select>
-                      <SelectTrigger className="h-10">
-                        <SelectValue placeholder="All Courses" />
+                      <SelectTrigger className='h-10'>
+                        <SelectValue placeholder='All Countries' />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Courses</SelectItem>
-                        <SelectItem value="mba">MBA</SelectItem>
-                        <SelectItem value="ms computer science">MS Computer Science</SelectItem>
-                        <SelectItem value="bachelors">Bachelors</SelectItem>
-                        <SelectItem value="phd">PhD</SelectItem>
-                        <SelectItem value="masters">Masters</SelectItem>
-                        <SelectItem value="ms data science">MS Data Science</SelectItem>
+                        <SelectItem value='all'>All Countries</SelectItem>
+                        <SelectItem value='usa'>USA</SelectItem>
+                        <SelectItem value='canada'>Canada</SelectItem>
+                        <SelectItem value='uk'>UK</SelectItem>
+                        <SelectItem value='australia'>Australia</SelectItem>
+                        <SelectItem value='germany'>Germany</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>Course</label>
+                    <Select>
+                      <SelectTrigger className='h-10'>
+                        <SelectValue placeholder='All Courses' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='all'>All Courses</SelectItem>
+                        <SelectItem value='mba'>MBA</SelectItem>
+                        <SelectItem value='ms computer science'>MS Computer Science</SelectItem>
+                        <SelectItem value='bachelors'>Bachelors</SelectItem>
+                        <SelectItem value='phd'>PhD</SelectItem>
+                        <SelectItem value='masters'>Masters</SelectItem>
+                        <SelectItem value='ms data science'>MS Data Science</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
               )}
             </div>
-              
-              {/* Bulk Actions */}
-              {selectedApplicants.length > 0 && (
-                <BulkActions 
-                  selectedCount={selectedApplicants.length}
-                  onBulkAction={handleBulkAction}
-                />
-              )}
+
+            {/* Bulk Actions */}
+            {selectedApplicants.length > 0 && (
+              <BulkActions
+                selectedCount={selectedApplicants.length}
+                onBulkAction={handleBulkAction}
+              />
+            )}
 
             {/* Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full border border-gray-200 rounded-[8px]">
-                <thead className="bg-[#f3f6f9]">
+            <div className='overflow-x-auto'>
+              <table className='w-full border border-gray-200 rounded-[8px]'>
+                <thead className='bg-[#f3f6f9]'>
                   <tr>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
                       <Checkbox
                         checked={isAllSelected}
                         onCheckedChange={handleSelectAll}
-                        className="w-4 h-4"
+                        className='w-4 h-4'
                       />
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Applicant name</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Applicant name</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Created date</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Created date</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Mobile no</span>
-                        <button onClick={() => handleSort('mobileNo')} className="ml-1">
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Mobile no</span>
+                        <button onClick={() => handleSort('mobileNo')} className='ml-1'>
                           {sortConfig.key === 'mobileNo' ? (
-                            sortConfig.direction === 'asc' ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />
+                            sortConfig.direction === 'asc' ? (
+                              <ChevronUp className='h-3.5 w-3.5' />
+                            ) : (
+                              <ChevronDown className='h-3.5 w-3.5' />
+                            )
                           ) : (
-                            <ChevronUp className="h-3.5 w-3.5 text-gray-300" />
+                            <ChevronUp className='h-3.5 w-3.5 text-gray-300' />
                           )}
                         </button>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Email</span>
-                        <button onClick={() => handleSort('email')} className="ml-1">
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Email</span>
+                        <button onClick={() => handleSort('email')} className='ml-1'>
                           {sortConfig.key === 'email' ? (
-                            sortConfig.direction === 'asc' ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />
+                            sortConfig.direction === 'asc' ? (
+                              <ChevronUp className='h-3.5 w-3.5' />
+                            ) : (
+                              <ChevronDown className='h-3.5 w-3.5' />
+                            )
                           ) : (
-                            <ChevronUp className="h-3.5 w-3.5 text-gray-300" />
+                            <ChevronUp className='h-3.5 w-3.5 text-gray-300' />
                           )}
                         </button>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Loan required</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Loan required</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Applicant source</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Applicant source</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Target intake</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Target intake</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Country of study</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Country of study</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Course</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Course</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Loan RM</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Loan RM</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Loan Advisor</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Loan Advisor</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Application status</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>
+                          Application status
+                        </span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Lender status</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Lender status</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Relogin count</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Relogin count</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Admit status</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Admit status</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Program of study</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Program of study</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left border-b border-gray-200">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium text-[#353740]">Follow up at</span>
+                    <th className='px-5 py-3 text-left border-b border-gray-200'>
+                      <div className='flex items-center gap-1'>
+                        <span className='text-sm font-medium text-[#353740]'>Follow up at</span>
                       </div>
                     </th>
-                    <th className="px-5 py-3 text-left text-sm font-medium text-[#353740] border-b border-gray-200">
+                    <th className='px-5 py-3 text-left text-sm font-medium text-[#353740] border-b border-gray-200'>
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white">
+                <tbody className='bg-white'>
                   {currentApplicants.map((applicant, index) => (
-                    <tr 
-                      key={applicant.id} 
+                    <tr
+                      key={applicant.id}
                       className={`cursor-pointer border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-gray-100`}
                       onClick={() => handleApplicantClick(applicant.id)}
                     >
-                      <td className="px-5 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <td
+                        className='px-5 py-4 whitespace-nowrap'
+                        onClick={e => e.stopPropagation()}
+                      >
                         <Checkbox
                           checked={selectedApplicants.includes(applicant.id)}
-                          onCheckedChange={(checked) => 
+                          onCheckedChange={checked =>
                             handleSelectApplicant(applicant.id, checked as boolean)
                           }
-                          className="w-4 h-4"
+                          className='w-4 h-4'
                         />
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.firstName} {applicant.lastName}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>
                           {new Date(applicant.createdDate).toLocaleDateString()}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.mobileNo}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
-                          {applicant.email}
-                        </div>
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>{applicant.email}</div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.loanRequired}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84] leading-[1.5]">
-                          <div className="mb-0">{applicant.applicantSource}</div>
-                          <div className="text-xs text-[#7c7e84]">Rl_Loans_USA_Uni_02/10/24</div>
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84] leading-[1.5]'>
+                          <div className='mb-0'>{applicant.applicantSource}</div>
+                          <div className='text-xs text-[#7c7e84]'>Rl_Loans_USA_Uni_02/10/24</div>
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.targetIntake}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className="bg-gray-100 px-2 py-1 rounded text-xs font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='flex items-center'>
+                          <div className='bg-gray-100 px-2 py-1 rounded text-xs font-medium text-[#7c7e84]'>
                             {applicant.countryOfStudy}
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
-                          {applicant.course}
-                        </div>
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>{applicant.course}</div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-normal text-[#353740]">
-                          {applicant.loanRM}
-                        </div>
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-normal text-[#353740]'>{applicant.loanRM}</div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-normal text-[#353740]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-normal text-[#353740]'>
                           {applicant.loanAdvisor}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="bg-[#eaeefd] flex items-center gap-1 px-2 py-1 rounded">
-                          <div className="w-4 h-4 bg-[#353740] rounded-full flex items-center justify-center">
-                            <div className="w-2 h-2 bg-white rounded-full"></div>
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='bg-[#eaeefd] flex items-center gap-1 px-2 py-1 rounded'>
+                          <div className='w-4 h-4 bg-[#353740] rounded-full flex items-center justify-center'>
+                            <div className='w-2 h-2 bg-white rounded-full'></div>
                           </div>
-                          <span className="text-xs font-medium text-[#353740]">{applicant.applicationStatus}</span>
+                          <span className='text-xs font-medium text-[#353740]'>
+                            {applicant.applicationStatus}
+                          </span>
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
+                      <td className='px-5 py-4 whitespace-nowrap'>
                         <StatusBadge status={applicant.lenderStatus} />
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.reLoginCount}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.admitStatus}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84]'>
                           {applicant.programOfStudy}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-[#7c7e84] leading-[1.5]">
+                      <td className='px-5 py-4 whitespace-nowrap'>
+                        <div className='text-sm font-medium text-[#7c7e84] leading-[1.5]'>
                           {applicant.followUpAt === '-' ? (
                             <div>-</div>
                           ) : (
                             <>
                               <div>{new Date(applicant.followUpAt).toLocaleDateString()}</div>
-                              <div className="text-xs">04:26 PM</div>
+                              <div className='text-xs'>04:26 PM</div>
                             </>
                           )}
                         </div>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center gap-1">
-                          <Button 
-                            variant="ghost" 
-                            size="sm"
+                      <td
+                        className='px-5 py-4 whitespace-nowrap'
+                        onClick={e => e.stopPropagation()}
+                      >
+                        <div className='flex items-center gap-1'>
+                          <Button
+                            variant='ghost'
+                            size='sm'
                             onClick={() => handleActionClick('approve', applicant)}
-                            className="h-8 w-8 p-0 text-green-600 hover:text-green-700 hover:bg-green-50"
-                            title="Approve"
+                            className='h-8 w-8 p-0 text-green-600 hover:text-green-700 hover:bg-green-50'
+                            title='Approve'
                           >
-                            <CheckCircle className="h-4 w-4" />
+                            <CheckCircle className='h-4 w-4' />
                           </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm"
+                          <Button
+                            variant='ghost'
+                            size='sm'
                             onClick={() => handleActionClick('reject', applicant)}
-                            className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
-                            title="Reject"
+                            className='h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50'
+                            title='Reject'
                           >
-                            <XCircle className="h-4 w-4" />
+                            <XCircle className='h-4 w-4' />
                           </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm"
+                          <Button
+                            variant='ghost'
+                            size='sm'
                             onClick={() => handleActionClick('review', applicant)}
-                            className="h-8 w-8 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                            title="Assign for Review"
+                            className='h-8 w-8 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50'
+                            title='Assign for Review'
                           >
-                            <AlertCircle className="h-4 w-4" />
+                            <AlertCircle className='h-4 w-4' />
                           </Button>
                         </div>
                       </td>
@@ -988,7 +1070,7 @@ export default function LoanApplicantListing() {
             </div>
 
             {/* Pagination */}
-            <div className="px-6 py-4 border-t border-gray-200">
+            <div className='px-6 py-4 border-t border-gray-200'>
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
