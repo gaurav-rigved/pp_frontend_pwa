@@ -98,22 +98,13 @@ export function AddGstDialog({ partner }: AddGstDialogProps) {
                 required
               />
             </div>
-            <div className='pt-2 flex gap-2'>
-              <Button
-                type='button'
-                variant='outline'
-                onClick={() => setOpen(false)}
-                disabled={updateGstDetails.isPending}
-                className='flex-1'
-              >
-                Cancel
-              </Button>
+            <div className='pt-2 flex justify-start'>
               <Button
                 type='submit'
-                className='bg-[var(--ef-secondary)] hover:opacity-90 rounded-md flex-1'
+                className='bg-[var(--ef-secondary)] hover:opacity-90 rounded-md px-6'
                 disabled={updateGstDetails.isPending || !gst.trim() || !businessName.trim()}
               >
-                {updateGstDetails.isPending ? 'Saving...' : 'Save details'}
+                {updateGstDetails.isPending ? 'Adding...' : 'Add details'}
               </Button>
             </div>
           </div>

@@ -41,9 +41,10 @@ function SidebarMenuContent() {
   const isEduLoanActive = profile?.partner?.profile?.products?.educationLoan?.status === 'ACTIVE';
 
   // Check if user has admin privileges
-  const isAdmin = profile?.partner?.profile?.role === 'ADMIN' || 
-                  profile?.partner?.profile?.isAdmin === true ||
-                  profile?.partner?.profile?.permissions?.includes('ADMIN');
+  const isAdmin =
+    profile?.partner?.profile?.role === 'ADMIN' ||
+    profile?.partner?.profile?.isAdmin === true ||
+    profile?.partner?.profile?.permissions?.includes('ADMIN');
 
   // Track previous pathname to detect actual navigation
   const prevPathnameRef = React.useRef(location.pathname);
@@ -193,10 +194,11 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/mutual-fund')}
+                      isActive={isSubMenuActive('/mutual-fund')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
-                        isActive('/mutual-fund') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                        isSubMenuActive('/mutual-fund') &&
+                          '!bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Dashboard
@@ -205,11 +207,12 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/mutual-fund/clients')}
+                      isActive={isSubMenuActive('/mutual-fund/clients')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         !isMutualFundsActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/mutual-fund/clients') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Clients
@@ -218,11 +221,12 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/mutual-fund/proposal')}
+                      isActive={isSubMenuActive('/mutual-fund/proposal')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         !isMutualFundsActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/mutual-fund/proposal') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Proposal
@@ -231,11 +235,12 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/mutual-fund/transactions')}
+                      isActive={isSubMenuActive('/mutual-fund/transactions')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         !isMutualFundsActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/mutual-fund/transactions') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Transactions
@@ -244,11 +249,12 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/mutual-fund/earnings')}
+                      isActive={isSubMenuActive('/mutual-fund/earnings')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         !isMutualFundsActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/mutual-fund/earnings') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Earnings
@@ -257,11 +263,12 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/mutual-fund/payout')}
+                      isActive={isSubMenuActive('/mutual-fund/payout')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         !isMutualFundsActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/mutual-fund/payout') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Payout
@@ -301,10 +308,11 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/edu-loan')}
+                      isActive={isActive('/edu-loan')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         isActive('/edu-loan') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          '!bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Dashboard
@@ -313,11 +321,12 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/edu-loan/leads')}
+                      isActive={isSubMenuActive('/edu-loan/leads')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         !isEduLoanActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/edu-loan/leads') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Leads
@@ -326,11 +335,12 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/edu-loan/earnings')}
+                      isActive={isSubMenuActive('/edu-loan/earnings')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         !isEduLoanActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/edu-loan/earnings') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Earnings
@@ -339,11 +349,12 @@ function SidebarMenuContent() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       onClick={() => handleNavigation('/edu-loan/payout')}
+                      isActive={isSubMenuActive('/edu-loan/payout')}
                       className={cn(
                         'transition-colors duration-200 h-12 cursor-pointer',
                         !isEduLoanActive && 'opacity-50 cursor-not-allowed text-gray-400',
                         isSubMenuActive('/edu-loan/payout') &&
-                          'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                          'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                       )}
                     >
                       Payout
@@ -384,10 +395,11 @@ function SidebarMenuContent() {
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
                         onClick={() => handleNavigation('/admin')}
+                        isActive={isActive('/admin')}
                         className={cn(
                           'transition-colors duration-200 h-12 cursor-pointer',
                           isActive('/admin') &&
-                            'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                            'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                         )}
                       >
                         Dashboard
@@ -396,10 +408,11 @@ function SidebarMenuContent() {
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
                         onClick={() => handleNavigation('/admin/clients')}
+                        isActive={isSubMenuActive('/admin/clients')}
                         className={cn(
                           'transition-colors duration-200 h-12 cursor-pointer',
                           isSubMenuActive('/admin/clients') &&
-                            'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                            'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                         )}
                       >
                         Clients
@@ -408,10 +421,11 @@ function SidebarMenuContent() {
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
                         onClick={() => handleNavigation('/admin/loans/dashboard')}
+                        isActive={isSubMenuActive('/admin/loans/dashboard')}
                         className={cn(
                           'transition-colors duration-200 h-12 cursor-pointer',
                           isSubMenuActive('/admin/loans/dashboard') &&
-                            'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                            'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                         )}
                       >
                         Loan Dashboard
@@ -420,10 +434,11 @@ function SidebarMenuContent() {
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
                         onClick={() => handleNavigation('/admin/loans/applicants')}
+                        isActive={isSubMenuActive('/admin/loans/applicants')}
                         className={cn(
                           'transition-colors duration-200 h-12 cursor-pointer',
                           isSubMenuActive('/admin/loans/applicants') &&
-                            'bg-[#EAEEFD] text-[#2F52EB] border-l-[5px] border-[#2F52EB]'
+                            'bg-[#EAEEFD] text-[#2F52EB] font-semibold border-l-[5px] border-[#2F52EB]'
                         )}
                       >
                         Loan Applicants
