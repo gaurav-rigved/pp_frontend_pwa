@@ -39,47 +39,157 @@ export default function ProfilePage() {
   const partner = profileData?.partner;
   const partnerType = partner?.partnerType; // "Individual", "Corporate", "HUF"
 
+  // Helper functions to check if sections have data
+  const hasNomineeData = () => {
+    const nominees = partner?.profile?.nominees;
+    return nominees && nominees.length > 0;
+  };
+
+  const hasKartaData = () => {
+    const kartaDetails = partner?.profile?.basicDetails?.kartaDetails;
+    return (
+      kartaDetails &&
+      Object.keys(kartaDetails).length > 0 &&
+      (kartaDetails.name || kartaDetails.mobile || kartaDetails.email || kartaDetails.address)
+    );
+  };
+
+  const hasAuthorizedSignatoryData = () => {
+    const signatory = partner?.profile?.basicDetails?.authorizedSignatory;
+    return (
+      signatory &&
+      Object.keys(signatory).length > 0 &&
+      (signatory.name || signatory.mobile || signatory.email)
+    );
+  };
+
+  const hasBankData = () => {
+    const bankDetails = partner?.profile?.bankDetails;
+    return (
+      bankDetails && (bankDetails.bankName || bankDetails.accountNumber || bankDetails.ifscCode)
+    );
+  };
+
+  const hasRmData = () => {
+    const rmDetails = partner?.profile?.rmDetails;
+    return rmDetails && (rmDetails.name || rmDetails.mobile || rmDetails.email);
+  };
+
+  const hasArnData = () => {
+    const arnDetails = partner?.profile?.arnDetails;
+    return arnDetails && (arnDetails.arnNumber || arnDetails.arnHolderName);
+  };
+
+  const hasProductsData = () => {
+    const products = partner?.profile?.products;
+    if (!products) return false;
+
+    // Check if any product is active
+    const isMfActive = products.mutualFund?.status === 'ACTIVE';
+    const isLoanActive = products.educationLoan?.status === 'ACTIVE';
+
+    return isMfActive || isLoanActive;
+  };
+
+  const hasAgreementsData = () => {
+    const agreements = partner?.profile?.agreements;
+    if (!agreements) return false;
+
+    // Check if any agreement object has data
+    const agreementTypes: (keyof typeof agreements)[] = [
+      'mutualFund',
+      'educationLoan',
+      'platformAgreement',
+      'termsConditions',
+      'privacyPolicy',
+      'disclaimer',
+    ];
+
+    return agreementTypes.some(type => {
+      const agreement = agreements[type];
+      return agreement && Object.keys(agreement).length > 0;
+    });
+  };
+  const isNewUser = () => {
+    // A user is considered "new" if they have no data in any optional sections
+    const hasAnyOptionalData =
+      hasNomineeData() ||
+      hasKartaData() ||
+      hasAuthorizedSignatoryData() ||
+      hasBankData() ||
+      hasRmData() ||
+      hasArnData();
+
+    return !hasAnyOptionalData;
+  };
+
+  const shouldShowProductsAndAgreements = () => {
+    // Show Products and Agreements if:
+    // 1. User has active products OR agreements data, OR
+    // 2. User is NOT a new user (has other section data)
+    return hasProductsData() || hasAgreementsData() || !isNewUser();
+  };
+
   // Function to render sections based on partner type
   const renderSections = () => {
-    const commonSections = [
-      <BasicDetailsSection key='basic' partner={partner} isLoading={isLoading} />,
-    ];
+    const sections = [];
 
-    const endSections = [
-      <ArnDetailsSection key='arn' partner={partner} isLoading={isLoading} />,
-      <BankDetailsSection key='bank' partner={partner} isLoading={isLoading} />,
-      <RmDetailsSection key='rm' partner={partner} isLoading={isLoading} />,
-      <ProductsSection key='products' partner={partner} isLoading={isLoading} />,
-      <AgreementsSection key='agreements' partner={partner} isLoading={isLoading} />,
-    ];
+    // Basic details section (always show)
+    sections.push(<BasicDetailsSection key='basic' partner={partner} isLoading={isLoading} />);
 
-    let middleSections = [];
-
+    // Type-specific sections
     switch (partnerType) {
       case 'Individual':
-        middleSections = [
-          <NomineeDetailsSection key='nominee' partner={partner} isLoading={isLoading} />,
-        ];
+        if (hasNomineeData()) {
+          sections.push(
+            <NomineeDetailsSection key='nominee' partner={partner} isLoading={isLoading} />
+          );
+        }
         break;
       case 'Corporate':
-        middleSections = [
-          <AuthorizedSignatorySection key='signatory' partner={partner} isLoading={isLoading} />,
-        ];
+        if (hasAuthorizedSignatoryData()) {
+          sections.push(
+            <AuthorizedSignatorySection key='signatory' partner={partner} isLoading={isLoading} />
+          );
+        }
         break;
       case 'HUF':
-        middleSections = [
-          <KartaDetailsSection key='karta' partner={partner} isLoading={isLoading} />,
-        ];
+        if (hasKartaData()) {
+          sections.push(
+            <KartaDetailsSection key='karta' partner={partner} isLoading={isLoading} />
+          );
+        }
         break;
       default:
         // Default to Individual if partnerType is not recognized
-        middleSections = [
-          <NomineeDetailsSection key='nominee' partner={partner} isLoading={isLoading} />,
-        ];
+        if (hasNomineeData()) {
+          sections.push(
+            <NomineeDetailsSection key='nominee' partner={partner} isLoading={isLoading} />
+          );
+        }
         break;
     }
 
-    return [...commonSections, ...middleSections, ...endSections];
+    // Conditional end sections
+    if (hasArnData()) {
+      sections.push(<ArnDetailsSection key='arn' partner={partner} isLoading={isLoading} />);
+    }
+
+    if (hasBankData()) {
+      sections.push(<BankDetailsSection key='bank' partner={partner} isLoading={isLoading} />);
+    }
+
+    if (hasRmData()) {
+      sections.push(<RmDetailsSection key='rm' partner={partner} isLoading={isLoading} />);
+    }
+
+    // Products and Agreements sections (conditional based on user status)
+    if (shouldShowProductsAndAgreements()) {
+      sections.push(<ProductsSection key='products' partner={partner} isLoading={isLoading} />);
+      sections.push(<AgreementsSection key='agreements' partner={partner} isLoading={isLoading} />);
+    }
+
+    return sections;
   };
 
   return (
