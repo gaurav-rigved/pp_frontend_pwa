@@ -100,35 +100,35 @@ export default function OtpForm({
               disabled={verifyOtpMutation.isPending || resendOtpMutation.isPending}
               data-otp-input
             >
-              <InputOTPGroup className='gap-8 max-[360px]:gap-0.5'>
+              <InputOTPGroup className='gap-1 sm:h-8 sm:gap-6 max-[360px]:gap-0.5'>
                 <InputOTPSlot
                   index={0}
-                  className={`h-10 w-10 max-[360px]:h-8 max-[360px]:w-8 rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
+                  className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={1}
-                  className={`h-10 w-10 max-[360px]:h-8 max-[360px]:w-8 rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
+                  className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={2}
-                  className={`h-10 w-10 max-[360px]:h-8 max-[360px]:w-8 rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
+                  className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={3}
-                  className={`h-10 w-10 max-[360px]:h-8 max-[360px]:w-8 rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
+                  className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={4}
-                  className={`h-10 w-10 max-[360px]:h-8 max-[360px]:w-8 rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
+                  className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
                 <InputOTPSlot
                   index={5}
-                  className={`h-10 w-10 max-[360px]:h-8 max-[360px]:w-8 rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
+                  className={`h-9 w-9 sm:h-12 sm:w-12 max-[360px]:h-8 max-[360px]:w-8 text-sm sm:text-base rounded-sm border ${errors.otp || apiErrors.verifyOtp ? 'border-red-500' : 'border-gray-300'} bg-white`}
                   aria-invalid={!!errors.otp || !!apiErrors.verifyOtp}
                 />
               </InputOTPGroup>
@@ -162,7 +162,7 @@ export default function OtpForm({
 
         <Button
           type='submit'
-          className='w-full h-12 text-[13px]'
+          className='w-full h-11 sm:h-12 text-sm font-medium'
           disabled={verifyOtpMutation.isPending}
         >
           {verifyOtpMutation.isPending ? (
