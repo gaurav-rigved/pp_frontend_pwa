@@ -48,6 +48,7 @@ export function BankDetailsSection({ partner, isLoading }: BankDetailsSectionPro
   }
 
   const { bankDetails } = partner.profile;
+  const isVerified = bankDetails.status === 'VERIFIED';
   // const verifiedDate = bankDetails.verifiedAt ? formatDate(bankDetails.verifiedAt) : 'Not verified';
 
   return (
@@ -76,13 +77,12 @@ export function BankDetailsSection({ partner, isLoading }: BankDetailsSectionPro
             <dd className='text-slate-900'>
               <Badge
                 className={
-                  // isVerified
-                  // ?
-                  'border border-green-200 bg-green-50 text-green-700'
-                  // : 'border border-orange-200 bg-orange-50 text-orange-700'
+                  isVerified
+                    ? 'border border-green-200 bg-green-50 text-green-700'
+                    : 'border border-orange-200 bg-orange-50 text-orange-700'
                 }
               >
-                {bankDetails.status || 'VERIFIED'}
+                {bankDetails.status || 'PENDING'}
               </Badge>
             </dd>
           </div>
