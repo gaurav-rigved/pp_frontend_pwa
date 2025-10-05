@@ -48,20 +48,10 @@ import EduLoanInactivePage from '@/modules/partner/features/loans/pages/inactive
 // Admin components
 import AdminGuard from '@/modules/admin/components/AdminGuard';
 import AdminLayout from '@/modules/admin/layout/AdminLayout';
-import ExamplePage from '@/modules/admin/features/clients/pages/ExamplePage';
 import LoanDashboard from '@/modules/admin/features/loans/pages/LoanDashboard';
-import LoanApplicantListing from '@/modules/admin/features/loans/pages/LoanApplicantListing';
-import LoanApplicantDetail from '@/modules/admin/features/loans/pages/LoanApplicantDetail';
-import LoanLenders from '@/modules/admin/features/loans/pages/LoanLenders';
-import LoanPayouts from '@/modules/admin/features/loans/pages/LoanPayouts';
-import MFDashboard from '@/modules/admin/features/mutualFunds/pages/MFDashboard';
-import MFClients from '@/modules/admin/features/mutualFunds/pages/MFClients';
-import MFProposals from '@/modules/admin/features/mutualFunds/pages/MFProposals';
-import MFTransactions from '@/modules/admin/features/mutualFunds/pages/MFTransactions';
-import MFEarnings from '@/modules/admin/features/mutualFunds/pages/MFEarnings';
-import MFPayouts from '@/modules/admin/features/mutualFunds/pages/MFPayouts';
-import AllPartners from '@/modules/admin/features/partners/pages/AllPartners';
-import PartnerPerformance from '@/modules/admin/features/partners/pages/PartnerPerformance';
+import ComingSoon from '@/modules/admin/features/loans/pages/ComingSoon';
+import PartnersListing from '@/modules/admin/features/partners/pages/PartnersListing';
+import IndividualPartnerDetail from '@/modules/admin/features/partners/pages/IndividualPartnerDetail';
 import Unauthorized from '@/components/Unauthorized';
 
 export default function AppRoutes() {
@@ -334,27 +324,52 @@ export default function AppRoutes() {
           </AdminGuard>
         }
       >
-        <Route index element={<ExamplePage />} />
-        <Route path='clients' element={<ExamplePage />} />
+        <Route index element={<ComingSoon featureName='Home' />} />
+        <Route path='clients' element={<ComingSoon featureName='Clients' />} />
 
         {/* Loans Routes */}
         <Route path='loans/dashboard' element={<LoanDashboard />} />
-        <Route path='loans/applicants' element={<LoanApplicantListing />} />
-        <Route path='loans/applicants/:id' element={<LoanApplicantDetail />} />
-        <Route path='loans/lenders' element={<LoanLenders />} />
-        <Route path='loans/payouts' element={<LoanPayouts />} />
+        <Route path='loans/applicants' element={<ComingSoon featureName='Loan Applicants' />} />
+        <Route
+          path='loans/applicants/:id'
+          element={<ComingSoon featureName='Loan Applicant Details' />}
+        />
+        <Route path='loans/lenders' element={<ComingSoon featureName='Loan Lenders' />} />
+        <Route path='loans/payouts' element={<ComingSoon featureName='Loan Payouts' />} />
 
         {/* Mutual Funds Routes */}
-        <Route path='mutual-funds/dashboard' element={<MFDashboard />} />
-        <Route path='mutual-funds/clients' element={<MFClients />} />
-        <Route path='mutual-funds/proposals' element={<MFProposals />} />
-        <Route path='mutual-funds/transactions' element={<MFTransactions />} />
-        <Route path='mutual-funds/earnings' element={<MFEarnings />} />
-        <Route path='mutual-funds/payouts' element={<MFPayouts />} />
+        <Route
+          path='mutual-funds/dashboard'
+          element={<ComingSoon featureName='Mutual Funds Dashboard' />}
+        />
+        <Route
+          path='mutual-funds/clients'
+          element={<ComingSoon featureName='Mutual Funds Clients' />}
+        />
+        <Route
+          path='mutual-funds/proposals'
+          element={<ComingSoon featureName='Mutual Funds Proposals' />}
+        />
+        <Route
+          path='mutual-funds/transactions'
+          element={<ComingSoon featureName='Mutual Funds Transactions' />}
+        />
+        <Route
+          path='mutual-funds/earnings'
+          element={<ComingSoon featureName='Mutual Funds Earnings' />}
+        />
+        <Route
+          path='mutual-funds/payouts'
+          element={<ComingSoon featureName='Mutual Funds Payouts' />}
+        />
 
         {/* Partners Routes */}
-        <Route path='partners' element={<AllPartners />} />
-        <Route path='partners/performance' element={<PartnerPerformance />} />
+        <Route path='partners' element={<PartnersListing />} />
+        <Route path='partners/:id' element={<IndividualPartnerDetail />} />
+        <Route
+          path='partners/performance'
+          element={<ComingSoon featureName='Partner Performance' />}
+        />
       </Route>
     </Routes>
   );
